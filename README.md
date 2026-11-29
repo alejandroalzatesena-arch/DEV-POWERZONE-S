@@ -109,7 +109,7 @@ Ver `docs/BRANCHING.md` y `docs/COMMITS.md` para el detalle del proceso.
 
 ## Estado del proyecto
 
-Entrega acumulada hasta el **Sprint 3** (cerrado al 28 de noviembre de 2026):
+Entrega acumulada hasta **Sprint 4.1 / v0.6.0** (complemento M4, cierre t?cnico 2026-12-27):
 
 | Sprint | Fechas | Estado |
 |---|---|---|
@@ -117,9 +117,17 @@ Entrega acumulada hasta el **Sprint 3** (cerrado al 28 de noviembre de 2026):
 | 1 - Autenticacion y usuarios | 19 - 31 oct 2026 | Cerrado |
 | 2 - Rutinas | 02 - 14 nov 2026 | Cerrado |
 | 3 - Pagos y membresias | 16 - 28 nov 2026 | Cerrado |
+| 4 - Administraci?n y CI | 30 nov - 12 dic 2026 | Cerrado (baseline v0.5.0, tag sprint-4) |
+| 4.1 - Complemento M4 | 14 - 27 dic 2026 | En cierre (v0.6.0, tag sprint-4.1) |
 
 Los sprints 4 a 12 estan planificados en Jira y se implementan en las
 siguientes sesiones de trabajo.
+
+### Complemento M4 (Sprint 4.1)
+
+- Multi-tenant: tenant por JWT, override X-Gym-Id solo para SUPER_ADMIN, RLS PostgreSQL y CRUD/config de gimnasios.
+- Administraci?n: KPIs, gesti?n de usuarios/roles/estado y CRUD de planes por gimnasio.
+- Reportes: ingresos, usuarios y rutinas con filtros y exportaci?n CSV/PDF/XLSX.
 
 ### Modulo de pagos
 

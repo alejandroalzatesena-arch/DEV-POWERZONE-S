@@ -102,6 +102,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/members/pz-members').then((m) => m.PzMembers),
       },
       {
+        path: 'reports',
+        title: 'Reportes | PowerZone',
+        canActivate: [roleGuard(['ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () => import('./pages/reports/pz-reports').then((m) => m.PzReports),
+      },
+      {
+        path: 'gyms',
+        title: 'Gimnasios | PowerZone',
+        canActivate: [roleGuard(['SUPER_ADMIN'])],
+        loadComponent: () => import('./pages/gyms/pz-gyms').then((m) => m.PzGyms),
+      },
+      {
         path: 'settings',
         title: 'Ajustes | PowerZone',
         loadComponent: () =>

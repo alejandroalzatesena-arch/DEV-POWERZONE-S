@@ -83,3 +83,22 @@ Motor: PostgreSQL 16. Migraciones versionadas con Flyway.
 - Semillas: tres planes del gimnasio `powerzone-centro` (`MENSUAL` 8.990.000,
   `TRIMESTRAL` 23.990.000 y `ANUAL` 79.990.000 centavos COP) y cuatro metodos
   (`CARD_CREDIT`, `CARD_DEBIT`, `PSE`, `NEQUI`) habilitados para ese gimnasio.
+
+
+## V4 - Multi-tenant admin y RLS (Sprint 4.1 / PPP-27)
+
+| Cambio | Proposito |
+|---|---|
+| gyms extendida | Configuraci?n operativa: legal_name, email, phone, ddress, city, country, logo_url, primary_color, ccent_color, opening_time, closing_time, max_capacity, updated_at. |
+| RLS en tablas tenant | users, 
+outines, membership_plans, gym_payment_methods, payments, memberships, payment_events, payment_receipts, 
+outine_days, 
+outine_exercises, exercise_progress, 
+efresh_tokens, password_reset_tokens. |
+
+### Reglas
+
+- La app establece pp.current_gym_id por conexi?n JDBC antes de ejecutar consultas y lo limpia al cerrar la conexi?n.
+- Pol?ticas RLS permiten operaci?n solo cuando gym_id coincide con current_setting('app.current_gym_id', true); si la GUC est? vac?a se permite para migraciones/bootstrap.
+- Tablas hijas sin gym_id se filtran por existencia de la fila padre en el gimnasio actual.
+- SUPER_ADMIN puede cambiar el tenant objetivo por request con X-Gym-Id; el backend valida rol y existencia del gimnasio.

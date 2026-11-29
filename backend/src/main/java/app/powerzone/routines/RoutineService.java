@@ -47,14 +47,9 @@ public class RoutineService {
                     "Solo un entrenador o administrador puede generar rutinas para otro miembro.");
         }
 
-        UserAccount user = userRepository.findById(userId)
+        UserAccount user = userRepository.findByIdAndGym(userId, requesterGymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-
-        if (user.gymId() != requesterGymId) {
-            throw ApiException.forbidden(
-                    "ROUTINE_FORBIDDEN", "El miembro pertenece a otro gimnasio.");
-        }
 
         RoutinePlan plan = generatorService.generate(user);
         long routineId = persist(user, plan);
@@ -77,13 +72,9 @@ public class RoutineService {
                         "ROUTINE_FORBIDDEN",
                         "No puedes consultar las rutinas de otro miembro.");
             }
-            UserAccount user = userRepository.findById(targetUserId)
+            userRepository.findByIdAndGym(targetUserId, requesterGymId)
                     .orElseThrow(() -> ApiException.notFound(
                             "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-            if (user.gymId() != requesterGymId) {
-                throw ApiException.forbidden(
-                        "ROUTINE_FORBIDDEN", "El miembro pertenece a otro gimnasio.");
-            }
         }
 
         return routineRepository.findByUser(targetUserId).stream()
@@ -128,7 +119,7 @@ public class RoutineService {
                                    long requesterGymId,
                                    long routineExerciseId,
                                    UpdatePrescriptionRequest request) {
-        Routine routine = routineRepository.findById(routineId)
+        Routine routine = routineRepository.findByIdAndGym(routineId, requesterGymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "ROUTINE_NOT_FOUND", "No se encontro la rutina."));
         if (routine.gymId() != requesterGymId) {
@@ -188,15 +179,16 @@ public class RoutineService {
                                          long requesterId,
                                          long requesterGymId,
                                          boolean staff) {
+        Routine routine = routineRepository.findByIdAndGym(routineId, requesterGymId)
+                .orElseThrow(() -> ApiException.notFound(
+                        "ROUTINE_NOT_FOUND", "No se encontro la rutina solicitada."));
         RoutineDetail detail = routineRepository.findDetail(routineId)
                 .orElseThrow(() -> ApiException.notFound(
                         "ROUTINE_NOT_FOUND", "No se encontro la rutina solicitada."));
-
-        Routine routine = detail.routine();
         if (routine.userId() == requesterId) {
             return detail;
         }
-        if (!staff || routine.gymId() != requesterGymId) {
+        if (!staff) {
             throw ApiException.forbidden(
                     "ROUTINE_FORBIDDEN", "No tienes acceso a esta rutina.");
         }

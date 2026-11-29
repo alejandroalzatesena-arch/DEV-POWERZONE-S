@@ -45,4 +45,51 @@ public class PlanRepository {
                  WHERE id = ? AND gym_id = ? AND active = TRUE
                 """, MAPPER, planId, gymId).stream().findFirst();
     }
+
+    public List<Plan> findAllByGym(long gymId) {
+        return jdbc.query("""
+                SELECT id, gym_id, code, name, description, price_cents, currency,
+                       duration_days, active
+                  FROM membership_plans
+                 WHERE gym_id = ?
+                 ORDER BY active DESC, duration_days, price_cents
+                """, MAPPER, gymId);
+    }
+
+    public Optional<Plan> findById(long planId, long gymId) {
+        return jdbc.query("""
+                SELECT id, gym_id, code, name, description, price_cents, currency,
+                       duration_days, active
+                  FROM membership_plans
+                 WHERE id = ? AND gym_id = ?
+                """, MAPPER, planId, gymId).stream().findFirst();
+    }
+
+    public long insert(long gymId, app.powerzone.billing.dto.PlanUpsertRequest r) {
+        Long id = jdbc.query("""
+                INSERT INTO membership_plans (gym_id, code, name, description, price_cents, currency, duration_days, active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """, rs -> rs.next() ? rs.getLong("id") : null,
+                gymId, r.code().trim().toUpperCase(), r.name().trim(), blank(r.description()),
+                r.priceCents(), r.currency().trim().toUpperCase(), r.durationDays(), r.active() == null || r.active());
+        if (id == null) throw new IllegalStateException("No se pudo crear el plan");
+        return id;
+    }
+
+    public void update(long planId, long gymId, app.powerzone.billing.dto.PlanUpsertRequest r) {
+        jdbc.update("""
+                UPDATE membership_plans
+                   SET code=?, name=?, description=?, price_cents=?, currency=?, duration_days=?, active=?
+                 WHERE id=? AND gym_id=?
+                """, r.code().trim().toUpperCase(), r.name().trim(), blank(r.description()),
+                r.priceCents(), r.currency().trim().toUpperCase(), r.durationDays(), r.active() == null || r.active(),
+                planId, gymId);
+    }
+
+    private static String blank(String v) {
+        if (v == null) return null;
+        String t = v.trim();
+        return t.isEmpty() ? null : t;
+    }
 }

@@ -108,7 +108,7 @@ class PaymentServiceTest {
     void createsCheckout() {
         when(planRepository.findActiveById(PLAN, GYM)).thenReturn(Optional.of(plan()));
         when(methodRepository.isEnabled(GYM, "CARD")).thenReturn(true);
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user(USER, GYM)));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user(USER, GYM)));
         when(paymentRepository.countRecentFailures(eq(USER), eq(PLAN), any(Instant.class)))
                 .thenReturn(0);
         when(paymentRepository.countAttempts(USER, PLAN)).thenReturn(2);
@@ -140,7 +140,7 @@ class PaymentServiceTest {
     void sendsGatewayCommand() {
         when(planRepository.findActiveById(PLAN, GYM)).thenReturn(Optional.of(plan()));
         when(methodRepository.isEnabled(GYM, "CARD")).thenReturn(true);
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user(USER, GYM)));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user(USER, GYM)));
         when(paymentRepository.countRecentFailures(eq(USER), eq(PLAN), any(Instant.class)))
                 .thenReturn(0);
         when(paymentRepository.countAttempts(USER, PLAN)).thenReturn(0);
@@ -198,7 +198,7 @@ class PaymentServiceTest {
     void enforcesRetryLimit() {
         when(planRepository.findActiveById(PLAN, GYM)).thenReturn(Optional.of(plan()));
         when(methodRepository.isEnabled(GYM, "CARD")).thenReturn(true);
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user(USER, GYM)));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user(USER, GYM)));
         when(paymentRepository.countRecentFailures(eq(USER), eq(PLAN), any(Instant.class)))
                 .thenReturn(3);
 
@@ -221,7 +221,7 @@ class PaymentServiceTest {
     void translatesGatewayFailure() {
         when(planRepository.findActiveById(PLAN, GYM)).thenReturn(Optional.of(plan()));
         when(methodRepository.isEnabled(GYM, "CARD")).thenReturn(true);
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user(USER, GYM)));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user(USER, GYM)));
         when(paymentRepository.countRecentFailures(eq(USER), eq(PLAN), any(Instant.class)))
                 .thenReturn(0);
         when(paymentRepository.countAttempts(USER, PLAN)).thenReturn(0);
@@ -332,7 +332,7 @@ class PaymentServiceTest {
     @Test
     @DisplayName("el staff puede consultar a un miembro de su propio gimnasio")
     void allowsStaffFromSameGym() {
-        when(userRepository.findById(99L)).thenReturn(Optional.of(user(99L, GYM)));
+        when(userRepository.findByIdAndGym(99L, GYM)).thenReturn(Optional.of(user(99L, GYM)));
         when(paymentRepository.findHistory(99L, GYM, null, null, null, 10, 0))
                 .thenReturn(List.of());
 
@@ -346,13 +346,13 @@ class PaymentServiceTest {
     @Test
     @DisplayName("el staff de otro gimnasio no puede ver pagos ajenos")
     void forbidsStaffFromOtherGym() {
-        when(userRepository.findById(99L)).thenReturn(Optional.of(user(99L, 2L)));
+        when(userRepository.findByIdAndGym(99L, GYM)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.history(
                 USER, GYM, true, 99L, null, null, null, 0, 10))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).code())
-                        .isEqualTo("PAYMENT_FORBIDDEN"));
+                        .isEqualTo("USER_NOT_FOUND"));
     }
 
     @Test

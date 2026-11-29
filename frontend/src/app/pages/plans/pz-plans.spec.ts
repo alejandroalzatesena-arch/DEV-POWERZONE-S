@@ -15,6 +15,8 @@ const plans: BillingPlan[] = [
     priceCents: 8_990_000,
     currency: 'COP',
     durationDays: 30,
+    sortOrder: 1,
+    active: true,
   },
   {
     id: 4,
@@ -24,6 +26,8 @@ const plans: BillingPlan[] = [
     priceCents: 23_990_000,
     currency: 'COP',
     durationDays: 90,
+    sortOrder: 2,
+    active: true,
   },
 ];
 

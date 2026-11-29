@@ -77,12 +77,33 @@ export class PzShell {
       hint: 'Directorio del gimnasio',
       icon: 'members',
     },
+    {
+      label: 'Reportes',
+      path: '/app/reports',
+      exact: false,
+      hint: 'Ingresos y uso',
+      icon: 'progress',
+    },
     ...this.memberNavItems.slice(4),
   ];
 
-  protected readonly visibleNavItems = computed(() =>
-    this.auth.isStaff() ? this.staffNavItems : this.memberNavItems,
-  );
+  private readonly superAdminNavItems: NavItem[] = [
+    ...this.staffNavItems.slice(0, 6),
+    {
+      label: 'Gimnasios',
+      path: '/app/gyms',
+      exact: false,
+      hint: 'Administraci?n multi-gimnasio',
+      icon: 'settings',
+    },
+    ...this.staffNavItems.slice(6),
+  ];
+
+  protected readonly visibleNavItems = computed(() => {
+    const role = this.user()?.role;
+    if (role === 'SUPER_ADMIN') return this.superAdminNavItems;
+    return this.auth.isStaff() ? this.staffNavItems : this.memberNavItems;
+  });
 
   protected logout(): void {
     this.auth.logout();

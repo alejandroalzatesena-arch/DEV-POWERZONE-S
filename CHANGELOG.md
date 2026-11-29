@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0] - 2026-12-27 - Sprint 4.1: Complemento M4 (admin, multi-gimnasio y reportes)
+
+### Agregado
+
+- Base multi-tenant (PPP-27): TenantContext, TenantFilter, SecurityUtils, TenantDataSourcePostProcessor y migraci?n V4__multitenant_admin_rls.sql con configuraci?n de gimnasios y pol?ticas RLS por pp.current_gym_id.
+- Administraci?n de gimnasios (PPP-27): endpoints /api/v1/gyms para Super-admin y /api/v1/gyms/current para configuraci?n del gimnasio actual.
+- Administraci?n de usuarios y planes (PPP-26): KPIs admin, cambio de rol, activar/desactivar usuarios, CRUD de planes por gimnasio y UI de gesti?n en Ajustes/Miembros.
+- Reportes (PPP-28): endpoints de ingresos, usuarios y rutinas con filtros por fecha, exportaci?n CSV/PDF/XLSX y vista de reportes con KPIs.
+
+### Cambiado
+
+- Controladores de dominio usan SecurityUtils/TenantContext en lugar de extraer gymId directamente del JWT.
+- Repositorios/servicios cr?ticos validan pertenencia por gimnasio (indByIdAndGym, filtros por tenant).
+
+### Seguridad
+
+- RLS en PostgreSQL como segunda capa de aislamiento. SUPER_ADMIN puede usar X-Gym-Id; otros roles no.
+- La limpieza de pp.current_gym_id se ejecuta al cerrar conexiones del pool.
+
 Todas las entregas relevantes de PowerZone. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 versionado por sprint.

@@ -55,10 +55,10 @@ class ProgressServiceTest {
                 eq(5L), eq(10L), isNull(), any(LocalDate.class),
                 eq(new BigDecimal("80.5")), eq(8), eq(4), isNull()))
                 .thenReturn(77L);
-        when(progressRepository.findById(77L)).thenReturn(Optional.of(entry(77L, null)));
+        when(progressRepository.findByIdAndGym(77L, 1L)).thenReturn(Optional.of(entry(77L, null)));
 
         var response = progressService.register(
-                5L, new ProgressRequest(10L, null, null, new BigDecimal("80.5"), 8, 4, "  "));
+                5L, 1L, new ProgressRequest(10L, null, null, new BigDecimal("80.5"), 8, 4, "  "));
 
         assertThat(response.id()).isEqualTo(77L);
         assertThat(response.exerciseName()).isEqualTo("Press banca");
@@ -69,7 +69,7 @@ class ProgressServiceTest {
     @DisplayName("rechaza registros sin ninguna metrica")
     void rejectsEmptyProgress() {
         assertThatThrownBy(() -> progressService.register(
-                5L, new ProgressRequest(10L, null, null, null, null, null, "nota")))
+                5L, 1L, new ProgressRequest(10L, null, null, null, null, null, "nota")))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> {
                     ApiException api = (ApiException) error;
@@ -86,7 +86,7 @@ class ProgressServiceTest {
         when(exerciseRepository.findById(10L)).thenReturn(Optional.of(exercise(false)));
 
         assertThatThrownBy(() -> progressService.register(
-                5L, new ProgressRequest(10L, null, null, null, null, 3, null)))
+                5L, 1L, new ProgressRequest(10L, null, null, null, null, 3, null)))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).code())
                         .isEqualTo("EXERCISE_NOT_FOUND"));
@@ -102,7 +102,7 @@ class ProgressServiceTest {
         when(routineRepository.belongsToUser(300L, 5L)).thenReturn(false);
 
         assertThatThrownBy(() -> progressService.register(
-                5L, new ProgressRequest(10L, 300L, null, null, 8, 4, null)))
+                5L, 1L, new ProgressRequest(10L, 300L, null, null, 8, 4, null)))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> {
                     ApiException api = (ApiException) error;
@@ -120,9 +120,9 @@ class ProgressServiceTest {
                 eq(5L), eq(10L), eq(300L), eq(LocalDate.of(2026, 11, 9)),
                 eq(new BigDecimal("82.0")), eq(6), eq(4), eq("Buena tecnica")))
                 .thenReturn(77L);
-        when(progressRepository.findById(77L)).thenReturn(Optional.of(entry(77L, 300L)));
+        when(progressRepository.findByIdAndGym(77L, 1L)).thenReturn(Optional.of(entry(77L, 300L)));
 
-        var response = progressService.register(5L, new ProgressRequest(
+        var response = progressService.register(5L, 1L, new ProgressRequest(
                 10L, 300L, LocalDate.of(2026, 11, 9),
                 new BigDecimal("82.0"), 6, 4, "Buena tecnica"));
 
