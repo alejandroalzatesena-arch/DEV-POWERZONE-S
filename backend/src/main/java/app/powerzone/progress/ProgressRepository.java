@@ -74,6 +74,16 @@ public class ProgressRepository {
                 """, MAPPER, id).stream().findFirst();
     }
 
+    public Optional<ProgressEntry> findByIdAndGym(long id, long gymId) {
+        return jdbc.query("""
+                SELECT p.*, x.name AS exercise_name
+                  FROM exercise_progress p
+                  JOIN exercises x ON x.id = p.exercise_id
+                  JOIN users u ON u.id = p.user_id
+                 WHERE p.id = ? AND u.gym_id = ?
+                """, MAPPER, id, gymId).stream().findFirst();
+    }
+
     /** Historial del usuario, con filtros opcionales por ejercicio y fechas. */
     public List<ProgressEntry> findByUser(long userId,
                                           Long exerciseId,

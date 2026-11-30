@@ -11,8 +11,7 @@ import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import app.powerzone.common.SecurityUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,75 +34,51 @@ public class RoutineController {
 
     /** Genera una rutina para el solicitante o, si es personal, para un miembro. */
     @PostMapping("/generate")
-    public ResponseEntity<RoutineDetailResponse> generate(
-            @AuthenticationPrincipal Jwt jwt,
-            @RequestBody(required = false) GenerateRoutineRequest request) {
+    public ResponseEntity<RoutineDetailResponse> generate(@RequestBody(required = false) GenerateRoutineRequest request) {
         Long targetUserId = request == null ? null : request.userId();
         RoutineDetailResponse routine = routineService.generate(
-                subjectId(jwt), gymId(jwt), staff(jwt), targetUserId);
+                SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff(), targetUserId);
         return ResponseEntity.created(URI.create("/api/v1/routines/" + routine.id()))
                 .body(routine);
     }
 
     @GetMapping
-    public List<RoutineSummaryResponse> list(@AuthenticationPrincipal Jwt jwt,
-                                             @RequestParam(required = false) Long userId) {
-        return routineService.list(subjectId(jwt), gymId(jwt), staff(jwt), userId);
+    public List<RoutineSummaryResponse> list(@RequestParam(required = false) Long userId) {
+        return routineService.list(SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff(), userId);
     }
 
     @GetMapping("/{routineId}")
-    public RoutineDetailResponse detail(@AuthenticationPrincipal Jwt jwt,
-                                        @PathVariable long routineId) {
-        return routineService.detail(routineId, subjectId(jwt), gymId(jwt), staff(jwt));
+    public RoutineDetailResponse detail(@PathVariable long routineId) {
+        return routineService.detail(routineId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
     }
 
     @GetMapping("/{routineId}/week")
-    public RoutineWeekResponse week(@AuthenticationPrincipal Jwt jwt,
-                                    @PathVariable long routineId) {
-        return routineService.week(routineId, subjectId(jwt), gymId(jwt), staff(jwt));
+    public RoutineWeekResponse week(@PathVariable long routineId) {
+        return routineService.week(routineId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
     }
 
     @GetMapping("/{routineId}/days/{dayNumber}")
-    public RoutineDayResponse day(@AuthenticationPrincipal Jwt jwt,
-                                  @PathVariable long routineId,
-                                  @PathVariable int dayNumber) {
+    public RoutineDayResponse day(@PathVariable long routineId, @PathVariable int dayNumber) {
         return routineService.day(
-                routineId, dayNumber, subjectId(jwt), gymId(jwt), staff(jwt));
+                routineId, dayNumber, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
     }
 
     /** Ajuste de series, repeticiones y descanso por entrenador o administrador. */
     @PutMapping("/{routineId}/exercises/{routineExerciseId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'TRAINER', 'SUPER_ADMIN')")
     public ResponseEntity<Void> updatePrescription(
-            @AuthenticationPrincipal Jwt jwt,
             @PathVariable long routineId,
             @PathVariable long routineExerciseId,
             @Valid @RequestBody UpdatePrescriptionRequest request) {
         routineService.updatePrescription(
-                routineId, gymId(jwt), routineExerciseId, request);
+                routineId, SecurityUtils.currentGymId(), routineExerciseId, request);
         return ResponseEntity.noContent().build();
     }
 
     /** Archiva la rutina conservando el historial de progreso asociado. */
     @DeleteMapping("/{routineId}")
-    public ResponseEntity<Void> archive(@AuthenticationPrincipal Jwt jwt,
-                                        @PathVariable long routineId) {
-        routineService.archive(routineId, subjectId(jwt), gymId(jwt), staff(jwt));
+    public ResponseEntity<Void> archive(@PathVariable long routineId) {
+        routineService.archive(routineId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
         return ResponseEntity.noContent().build();
-    }
-
-    static long subjectId(Jwt jwt) {
-        return Long.parseLong(jwt.getSubject());
-    }
-
-    static long gymId(Jwt jwt) {
-        Object claim = jwt.getClaim("gymId");
-        return claim instanceof Number number ? number.longValue() : Long.parseLong(String.valueOf(claim));
-    }
-
-    static boolean staff(Jwt jwt) {
-        List<String> roles = jwt.getClaimAsStringList("roles");
-        return roles != null && (roles.contains("ADMIN") || roles.contains("TRAINER")
-                || roles.contains("SUPER_ADMIN"));
     }
 }

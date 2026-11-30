@@ -12,6 +12,8 @@ export interface BillingPlan {
   priceCents: number;
   currency: string;
   durationDays: number;
+  sortOrder: number;
+  active: boolean;
 }
 
 /** Metodo de pago habilitado para el gimnasio del usuario. */

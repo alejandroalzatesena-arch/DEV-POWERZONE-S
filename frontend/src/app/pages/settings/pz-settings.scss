@@ -178,3 +178,9 @@
     flex-wrap: wrap;
   }
 }
+
+
+.pz-plan-admin__list { margin-top: 1rem; display: grid; gap: .75rem; }
+.pz-plan-admin__item { display:flex; justify-content:space-between; gap:1rem; align-items:center; padding:.75rem 0; border-top:1px solid var(--pz-border); }
+.pz-field--inline { display:flex; gap:.5rem; align-items:center; }
+.pz-field--inline input[type="checkbox"] { width:auto; min-height:auto; }

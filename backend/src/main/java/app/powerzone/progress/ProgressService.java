@@ -32,7 +32,7 @@ public class ProgressService {
     }
 
     @Transactional
-    public ProgressResponse register(long userId, ProgressRequest request) {
+    public ProgressResponse register(long userId, long gymId, ProgressRequest request) {
         if (request.weightKg() == null && request.reps() == null && request.sets() == null) {
             throw ApiException.badRequest(
                     "EMPTY_PROGRESS",
@@ -65,7 +65,7 @@ public class ProgressService {
                 request.sets(),
                 blankToNull(request.notes()));
 
-        return progressRepository.findById(id)
+        return progressRepository.findByIdAndGym(id, gymId)
                 .map(ProgressResponse::from)
                 .orElseThrow(() -> new IllegalStateException(
                         "El progreso registrado no se pudo recuperar"));

@@ -11,4 +11,10 @@ export class UsersService {
   list(): Observable<User[]> {
     return this.api.get<User[]>('users');
   }
+  changeRole(userId: number, role: string): Observable<User> {
+    return this.api.put<User>(`users/${userId}/role`, { role });
+  }
+  setActive(userId: number, active: boolean): Observable<User> {
+    return this.api.put<User>(`users/${userId}/active`, { active });
+  }
 }

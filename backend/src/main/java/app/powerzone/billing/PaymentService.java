@@ -104,6 +104,26 @@ public class PaymentService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PlanResponse> adminPlans(long gymId) {
+        return planRepository.findAllByGym(gymId).stream().map(PlanResponse::from).toList();
+    }
+
+    @Transactional
+    public PlanResponse createPlan(long gymId, app.powerzone.billing.dto.PlanUpsertRequest request) {
+        long id = planRepository.insert(gymId, request);
+        return planRepository.findById(id, gymId).map(PlanResponse::from)
+                .orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+    }
+
+    @Transactional
+    public PlanResponse updatePlan(long gymId, long planId, app.powerzone.billing.dto.PlanUpsertRequest request) {
+        planRepository.findById(planId, gymId).orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+        planRepository.update(planId, gymId, request);
+        return planRepository.findById(planId, gymId).map(PlanResponse::from)
+                .orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+    }
+
     @Transactional
     public CheckoutResponse createCheckout(long userId,
                                            long gymId,
@@ -121,7 +141,7 @@ public class PaymentService {
                     "El metodo de pago no esta habilitado para este gimnasio.");
         }
 
-        UserAccount user = userRepository.findById(userId)
+        UserAccount user = userRepository.findByIdAndGym(userId, gymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario de la sesion."));
 
@@ -187,13 +207,9 @@ public class PaymentService {
                         "PAYMENT_FORBIDDEN",
                         "No puedes consultar los pagos de otro usuario.");
             }
-            UserAccount target = userRepository.findById(targetUserId)
+            UserAccount target = userRepository.findByIdAndGym(targetUserId, requesterGymId)
                     .orElseThrow(() -> ApiException.notFound(
                             "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-            if (target.gymId() != requesterGymId) {
-                throw ApiException.forbidden(
-                        "PAYMENT_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
-            }
         }
 
         if (from != null && to != null && from.isAfter(to)) {

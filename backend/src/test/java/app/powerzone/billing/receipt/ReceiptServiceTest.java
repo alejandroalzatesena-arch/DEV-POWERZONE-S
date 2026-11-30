@@ -62,7 +62,7 @@ class ReceiptServiceTest {
         when(paymentRepository.findById(PAYMENT))
                 .thenReturn(Optional.of(payment(PaymentStatus.COMPLETED)));
         when(receiptRepository.issue(PAYMENT)).thenReturn(new Receipt(PAYMENT, 7L, NOW));
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user()));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user()));
         when(gymRepository.findName(GYM)).thenReturn(Optional.of("PowerZone Centro"));
         when(renderer.render(any(ReceiptData.class))).thenReturn(PDF);
 
@@ -85,7 +85,7 @@ class ReceiptServiceTest {
         when(paymentRepository.findById(PAYMENT))
                 .thenReturn(Optional.of(payment(PaymentStatus.COMPLETED)));
         when(receiptRepository.issue(PAYMENT)).thenReturn(new Receipt(PAYMENT, 7L, NOW));
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user()));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user()));
         when(gymRepository.findName(GYM)).thenReturn(Optional.empty());
         when(renderer.render(any(ReceiptData.class))).thenReturn(PDF);
 
@@ -102,7 +102,7 @@ class ReceiptServiceTest {
         when(paymentRepository.findById(PAYMENT))
                 .thenReturn(Optional.of(payment(PaymentStatus.COMPLETED)));
         when(receiptRepository.issue(PAYMENT)).thenReturn(new Receipt(PAYMENT, 7L, NOW));
-        when(userRepository.findById(USER)).thenReturn(Optional.of(user()));
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.of(user()));
         when(gymRepository.findName(GYM)).thenReturn(Optional.of("PowerZone Centro"));
         when(renderer.render(any(ReceiptData.class))).thenReturn(PDF);
 
@@ -158,7 +158,7 @@ class ReceiptServiceTest {
         when(paymentRepository.findById(PAYMENT))
                 .thenReturn(Optional.of(payment(PaymentStatus.COMPLETED)));
         when(receiptRepository.issue(PAYMENT)).thenReturn(new Receipt(PAYMENT, 7L, NOW));
-        when(userRepository.findById(USER)).thenReturn(Optional.empty());
+        when(userRepository.findByIdAndGym(USER, GYM)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.receipt(PAYMENT, USER, GYM, false))
                 .isInstanceOf(ApiException.class)

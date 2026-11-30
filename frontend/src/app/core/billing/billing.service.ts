@@ -24,6 +24,18 @@ export class BillingService {
     return this.api.get<BillingPlan[]>('billing/plans');
   }
 
+  adminPlans(): Observable<BillingPlan[]> {
+    return this.api.get<BillingPlan[]>('billing/plans/admin');
+  }
+
+  createPlan(payload: Partial<BillingPlan> & { code: string; name: string; priceCents: number; currency: string; durationDays: number }): Observable<BillingPlan> {
+    return this.api.post<BillingPlan>('billing/plans', payload);
+  }
+
+  updatePlan(planId: number, payload: Partial<BillingPlan> & { code: string; name: string; priceCents: number; currency: string; durationDays: number }): Observable<BillingPlan> {
+    return this.api.put<BillingPlan>(`billing/plans/${planId}`, payload);
+  }
+
   paymentMethods(): Observable<PaymentMethodOption[]> {
     return this.api.get<PaymentMethodOption[]>('billing/payment-methods');
   }

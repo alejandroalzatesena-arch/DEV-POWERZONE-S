@@ -43,6 +43,7 @@ public class ReceiptService {
                                    long requesterGymId,
                                    boolean staff) {
         Payment payment = paymentRepository.findById(paymentId)
+                .filter(p -> p.gymId() == requesterGymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "PAYMENT_NOT_FOUND", "No se encontro el pago solicitado."));
 
@@ -58,7 +59,7 @@ public class ReceiptService {
         }
 
         Receipt receipt = receiptRepository.issue(payment.id());
-        UserAccount user = userRepository.findById(payment.userId())
+        UserAccount user = userRepository.findByIdAndGym(payment.userId(), payment.gymId())
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario del pago."));
         String gymName = gymRepository.findName(payment.gymId()).orElse("PowerZone");

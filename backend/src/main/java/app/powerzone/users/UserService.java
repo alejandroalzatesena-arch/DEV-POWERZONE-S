@@ -23,10 +23,26 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public UserResponse findByIdInGym(long gymId, long userId) {
+        return userRepository.findByIdAndGym(userId, gymId)
+                .map(UserResponse::from)
+                .orElseThrow(() -> ApiException.notFound(
+                        "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
+    }
+
+    @Transactional(readOnly = true)
     public List<UserResponse> findAllByGym(long gymId) {
         return userRepository.findAllByGym(gymId).stream()
                 .map(UserResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public UserResponse setActive(long gymId, long userId, boolean active) {
+        userRepository.findByIdAndGym(userId, gymId)
+                .orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND", "No se encontro el usuario solicitado."));
+        userRepository.setActive(userId, active);
+        return findByIdInGym(gymId, userId);
     }
 
     @Transactional
@@ -58,12 +74,16 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse changeRole(long userId, String roleCode) {
-        userRepository.findById(userId)
+    public UserResponse changeRole(long gymId, long userId, String roleCode) {
+        userRepository.findByIdAndGym(userId, gymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-        userRepository.updateRole(userId, roleCode);
-        return findById(userId);
+        String normalized = roleCode == null ? "" : roleCode.trim().toUpperCase();
+        if (!java.util.Set.of("MEMBER","TRAINER","ADMIN","SUPER_ADMIN").contains(normalized)) {
+            throw ApiException.badRequest("INVALID_ROLE", "Rol invalido.");
+        }
+        userRepository.updateRole(userId, normalized);
+        return findByIdInGym(gymId, userId);
     }
 
     private static String blankToNull(String value) {

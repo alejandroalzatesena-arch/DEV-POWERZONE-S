@@ -13,6 +13,8 @@ const plan: BillingPlan = {
   priceCents: 8_990_000,
   currency: 'COP',
   durationDays: 30,
+  sortOrder: 1,
+  active: true,
 };
 
 const payment: Payment = {
