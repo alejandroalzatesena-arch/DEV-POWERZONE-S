@@ -44,6 +44,28 @@ Reglas:
   y se aplica como filtro obligatorio en los repositorios.
 - Flyway mantiene el esquema; nunca se modifican migraciones ya aplicadas.
 
+### Aislamiento en base de datos (RLS)
+
+- `V4__multitenant_admin_rls.sql` habilita RLS y crea una politica por tabla que
+  compara `gym_id` (o el padre) con `app.current_gym_id`.
+- `V5__rls_force.sql` activa `FORCE ROW LEVEL SECURITY` en todas las tablas con
+  politicas. Sin `FORCE`, PostgreSQL deja que el dueno de la tabla ignore RLS.
+- `TenantDataSourcePostProcessor` fija `app.current_gym_id` en cada conexion
+  obtenida del pool y la limpia al devolverla. Si la peticion tiene tenant y el
+  `set_config` falla, la peticion falla: no se continua con la GUC vacia.
+- Requisitos de despliegue:
+  - El rol de la aplicacion no debe ser superusuario ni tener `BYPASSRLS`.
+  - Flyway puede usar un rol migrador distinto al de la aplicacion. Si se usa el
+    mismo rol dueno de las tablas, `FORCE` hace que las politicas se apliquen igual.
+  - Las politicas permiten acceso cuando `app.current_gym_id` esta vacia. Ese modo
+    cubre bootstrap, login/refresh y webhooks, que ocurren antes de resolver el
+    tenant; en esos caminos la autorizacion depende de la logica de auth y de
+    pertenencia (ownership) del recurso.
+- La prueba `TenantRlsIntegrationTest` levanta PostgreSQL 16 con Testcontainers,
+  crea dos gimnasios y valida el filtrado real y la limpieza entre conexiones del
+  pool. Se ejecuta en CI (Docker disponible) y se omite, no se aprueba, cuando no
+  hay Docker.
+
 ## Seguridad
 
 - Contrasenas con BCrypt.
@@ -87,7 +109,7 @@ Detalle del contrato, la firma y las reglas PCI-DSS en `docs/PAYMENTS.md`.
 ## Datos
 
 - PostgreSQL 16.
-- Migraciones `V1__...`, `V2__...`, `V3__...` en `backend/src/main/resources/db/migration`.
+- Migraciones `V1__...`, `V2__...`, `V3__...`, `V4__...`, `V5__...` en `backend/src/main/resources/db/migration`.
 - Zona horaria de referencia: `America/Bogota`; los calculos de membresia usan
   UTC y las fechas se exponen como `LocalDate`.
 

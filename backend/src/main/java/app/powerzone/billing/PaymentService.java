@@ -343,10 +343,14 @@ public class PaymentService {
                                    long requesterGymId,
                                    boolean staff) {
         Payment payment = load(paymentId);
+        if (payment.gymId() != requesterGymId) {
+            throw ApiException.forbidden(
+                    "PAYMENT_FORBIDDEN", "No tienes acceso a este pago.");
+        }
         if (payment.userId() == requesterId) {
             return payment;
         }
-        if (!staff || payment.gymId() != requesterGymId) {
+        if (!staff) {
             throw ApiException.forbidden(
                     "PAYMENT_FORBIDDEN", "No tienes acceso a este pago.");
         }

@@ -1,18 +1,32 @@
 # Changelog
 
+## [Unreleased]
+
+### Agregado
+
+- Exportacion XLSX real en reportes (Apache POI) y boton Excel en la UI, ademas de CSV y PDF.
+- Prueba de integracion RLS con Testcontainers (PostgreSQL 16, dos gimnasios y rol de app sin BYPASSRLS).
+- Pruebas de servicios frontend para reportes, gimnasios y KPIs de administracion.
+
+### Seguridad
+
+- `V5__rls_force.sql` activa `FORCE ROW LEVEL SECURITY` en las tablas con politicas para que RLS aplique tambien al rol dueno.
+- `TenantDataSourcePostProcessor` falla la peticion si no puede fijar el tenant y registra el error al limpiar la conexion.
+- El detalle de pagos valida el gimnasio del solicitante antes de devolver el recurso.
+
 ## [0.6.0] - 2026-12-27 - Sprint 4.1: Complemento M4 (admin, multi-gimnasio y reportes)
 
 ### Agregado
 
-- Base multi-tenant (PPP-27): TenantContext, TenantFilter, SecurityUtils, TenantDataSourcePostProcessor y migraci?n V4__multitenant_admin_rls.sql con configuraci?n de gimnasios y pol?ticas RLS por pp.current_gym_id.
-- Administraci?n de gimnasios (PPP-27): endpoints /api/v1/gyms para Super-admin y /api/v1/gyms/current para configuraci?n del gimnasio actual.
-- Administraci?n de usuarios y planes (PPP-26): KPIs admin, cambio de rol, activar/desactivar usuarios, CRUD de planes por gimnasio y UI de gesti?n en Ajustes/Miembros.
-- Reportes (PPP-28): endpoints de ingresos, usuarios y rutinas con filtros por fecha, exportaci?n CSV/PDF/XLSX y vista de reportes con KPIs.
+- Base multi-tenant (PPP-27): TenantContext, TenantFilter, SecurityUtils, TenantDataSourcePostProcessor y migración V4__multitenant_admin_rls.sql con configuración de gimnasios y políticas RLS por app.current_gym_id.
+- Administración de gimnasios (PPP-27): endpoints /api/v1/gyms para Super-admin y /api/v1/gyms/current para configuración del gimnasio actual.
+- Administración de usuarios y planes (PPP-26): KPIs admin, cambio de rol, activar/desactivar usuarios, CRUD de planes por gimnasio y UI de gestión en Ajustes/Miembros.
+- Reportes (PPP-28): endpoints de ingresos, usuarios y rutinas con filtros por fecha, exportación CSV/PDF/XLSX y vista de reportes con KPIs.
 
 ### Cambiado
 
 - Controladores de dominio usan SecurityUtils/TenantContext en lugar de extraer gymId directamente del JWT.
-- Repositorios/servicios cr?ticos validan pertenencia por gimnasio (indByIdAndGym, filtros por tenant).
+- Repositorios/servicios críticos validan pertenencia por gimnasio (findByIdAndGym, filtros por tenant).
 
 ### Seguridad
 
