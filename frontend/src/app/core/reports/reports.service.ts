@@ -16,7 +16,7 @@ export class ReportsService {
   routines(): Observable<RoutineUsageRow[]> {
     return this.api.get<RoutineUsageRow[]>('reports/routines');
   }
-  export(type: 'revenue' | 'users' | 'routines', format: 'csv' | 'pdf', from?: string, to?: string) {
+  export(type: 'revenue' | 'users' | 'routines', format: 'csv' | 'pdf' | 'xlsx', from?: string, to?: string) {
     return this.api.download(`reports/export?type=${type}&format=${format}${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}`);
   }
 }
