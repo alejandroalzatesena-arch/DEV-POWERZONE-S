@@ -49,4 +49,14 @@ public class ProgressController {
         return progressService.summary(SecurityUtils.currentUserId());
     }
 
+    @GetMapping("/charts")
+    public List<ChartPoint> charts(
+            @RequestParam(required = false) Long exerciseId,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return progressService.chart(SecurityUtils.currentUserId(), exerciseId, from, to);
+    }
+
 }

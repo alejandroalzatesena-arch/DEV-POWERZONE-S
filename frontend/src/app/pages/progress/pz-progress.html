@@ -32,6 +32,47 @@
     </pz-card>
   </section>
 
+  <pz-card title="Evolución" subtitle="Volumen de entrenamiento por sesión">
+    @if (loadingCharts()) {
+      <p class="pz-muted">Cargando gráfico...</p>
+    } @else if (chartPoints().length === 0) {
+      <pz-empty-state
+        heading="Sin datos para graficar"
+        description="Cuando registres sesiones verás aquí la evolución de tu volumen y cargas."
+        mark="G"
+      />
+    } @else {
+      <div class="pz-chart">
+        <div class="pz-chart__head">
+          <p class="pz-chart__peak">
+            Pico <strong>{{ chartPeak() | number: '1.0-0' }}</strong>
+            <small>kg de volumen</small>
+          </p>
+          <p class="pz-muted">{{ chartPoints().length }} sesiones</p>
+        </div>
+        <svg
+          class="pz-chart__svg"
+          viewBox="0 0 600 220"
+          role="img"
+          aria-label="Evolución del volumen de entrenamiento"
+          preserveAspectRatio="none"
+        >
+          <line x1="20" y1="196" x2="580" y2="196" class="pz-chart__axis" />
+          <path [attr.d]="chartPath()" class="pz-chart__line" />
+          @for (point of chartPoints(); track point.date) {
+            <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4" class="pz-chart__dot">
+              <title>{{ point.date }} · {{ point.value | number: '1.0-0' }} kg</title>
+            </circle>
+          }
+        </svg>
+        <div class="pz-chart__legend pz-mono">
+          <span>{{ chartPoints()[0].date }}</span>
+          <span>{{ chartPoints()[chartPoints().length - 1].date }}</span>
+        </div>
+      </div>
+    }
+  </pz-card>
+
   <pz-card title="Resumen por ejercicio" subtitle="Sesiones, mejor y última carga">
     @if (loadingSummary()) {
       <p class="pz-muted">Cargando resumen...</p>

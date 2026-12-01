@@ -1,0 +1,157 @@
+<div class="pz-page pz-goals-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Motivación</p>
+      <h1>Metas y logros</h1>
+      <p>
+        Define objetivos medibles y deja que PowerZone calcule tu avance con los datos
+        de entrenamiento. Los logros se desbloquean solos.
+      </p>
+    </div>
+    <pz-badge tone="success">{{ earnedCount() }} logros</pz-badge>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="pz-alert" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <section class="pz-grid">
+    <pz-card title="Metas" subtitle="Definidas">
+      <p class="pz-stat">{{ goalsList().length }}</p>
+    </pz-card>
+    <pz-card title="Completadas" subtitle="Objetivo alcanzado">
+      <p class="pz-stat">{{ completedCount() }}</p>
+    </pz-card>
+    <pz-card title="Logros" subtitle="Desbloqueados">
+      <p class="pz-stat">{{ earnedCount() }}</p>
+    </pz-card>
+  </section>
+
+  <section class="pz-goals-page__layout">
+    <pz-card title="Nueva meta" subtitle="El avance se calcula con tus registros">
+      <form class="pz-goals__form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+        <label class="pz-field">
+          <span>Título</span>
+          <input type="text" formControlName="title" placeholder="Ej. Press de banca 100 kg" />
+        </label>
+
+        <label class="pz-field">
+          <span>Métrica</span>
+          <select formControlName="metric" (change)="onMetricChange()">
+            @for (option of metricOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        @if (isWeightGoal()) {
+          <label class="pz-field">
+            <span>Ejercicio</span>
+            <select formControlName="exerciseId">
+              <option value="">Selecciona un ejercicio</option>
+              @for (exercise of exercises(); track exercise.id) {
+                <option [value]="exercise.id">{{ exercise.name }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label class="pz-field">
+          <span>Objetivo</span>
+          <input type="number" formControlName="targetValue" min="0.01" step="0.5" />
+        </label>
+
+        <label class="pz-field">
+          <span>Unidad</span>
+          <input type="text" formControlName="unit" />
+        </label>
+
+        <label class="pz-field">
+          <span>Fecha límite (opcional)</span>
+          <input type="date" formControlName="dueDate" />
+        </label>
+
+        <button pz-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Guardando...' : 'Crear meta' }}
+        </button>
+      </form>
+    </pz-card>
+
+    <pz-card title="Logros" subtitle="Se desbloquean con tu actividad">
+      <ul class="pz-achievements">
+        @for (achievement of achievements(); track achievement.code) {
+          <li class="pz-achievements__item" [class.is-earned]="achievement.earned">
+            <span class="pz-achievements__mark" aria-hidden="true">
+              {{ achievement.earned ? '✓' : '·' }}
+            </span>
+            <div>
+              <strong>{{ achievement.title }}</strong>
+              <p>{{ achievement.description }}</p>
+            </div>
+            <pz-badge [tone]="achievement.earned ? 'success' : 'neutral'">
+              {{ achievement.earned ? 'Logrado' : 'Pendiente' }}
+            </pz-badge>
+          </li>
+        }
+      </ul>
+    </pz-card>
+  </section>
+
+  <pz-card title="Tus metas" [subtitle]="goalsList().length + ' registradas'">
+    @if (loading()) {
+      <p class="pz-muted">Cargando metas...</p>
+    } @else if (goalsList().length === 0) {
+      <pz-empty-state
+        data-testid="goals-empty"
+        heading="Aún no tienes metas"
+        description="Crea una meta de sesiones, carga o peso corporal para empezar a medir tu avance."
+        mark="M"
+      />
+    } @else {
+      <ul class="pz-goals">
+        @for (goal of goalsList(); track goal.id) {
+          <li class="pz-goals__item">
+            <div class="pz-goals__head">
+              <div>
+                <strong>{{ goal.title }}</strong>
+                <p class="pz-muted">
+                  {{ metricLabel(goal.metric) }}
+                  @if (goal.exerciseName) {
+                    · {{ goal.exerciseName }}
+                  }
+                </p>
+              </div>
+              <pz-badge [tone]="statusTone(goal)">{{ statusLabels[goal.status] }}</pz-badge>
+            </div>
+
+            <div class="pz-goals__progress" role="progressbar"
+                 [attr.aria-valuenow]="goal.progressPercent" aria-valuemin="0" aria-valuemax="100">
+              <span [style.width.%]="goal.progressPercent"></span>
+            </div>
+
+            <div class="pz-goals__foot">
+              <span class="pz-mono">
+                {{ goal.currentValue }} / {{ goal.targetValue }} {{ goal.unit }}
+                · {{ goal.progressPercent }}%
+              </span>
+              <div class="pz-goals__actions">
+                @if (goal.status === 'ACTIVE') {
+                  <button pz-button size="sm" type="button" (click)="updateStatus(goal, 'COMPLETED')">
+                    Completar
+                  </button>
+                  <button pz-button variant="ghost" size="sm" type="button"
+                          (click)="updateStatus(goal, 'CANCELLED')">
+                    Cancelar
+                  </button>
+                }
+                <button pz-button variant="danger" size="sm" type="button" (click)="remove(goal)">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </pz-card>
+</div>

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import {
+  ChartPoint,
   ProgressEntry,
   ProgressQuery,
   ProgressSummary,
@@ -27,5 +28,13 @@ export class ProgressService {
 
   summary(): Observable<ProgressSummary[]> {
     return this.api.get<ProgressSummary[]>('progress/summary');
+  }
+
+  charts(query: ProgressQuery = {}): Observable<ChartPoint[]> {
+    return this.api.get<ChartPoint[]>('progress/charts', {
+      exerciseId: query.exerciseId,
+      from: query.from,
+      to: query.to,
+    });
   }
 }

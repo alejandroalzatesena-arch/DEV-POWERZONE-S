@@ -1,0 +1,113 @@
+<div class="pz-page pz-nutrition-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Bienestar</p>
+      <h1>Nutrición</h1>
+      <p>
+        Registra tus comidas y controla calorías y macronutrientes del día. El cálculo
+        se hace sobre la porción de cada alimento.
+      </p>
+    </div>
+    <label class="pz-field pz-nutrition__date">
+      <span>Fecha</span>
+      <input type="date" [formControl]="form.controls.date" (change)="onDateChange()" />
+    </label>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="pz-alert" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (daily(); as day) {
+    <section class="pz-grid pz-nutrition__totals">
+      <pz-card title="Calorías" subtitle="Total del día">
+        <p class="pz-stat">{{ day.calories }} <small>kcal</small></p>
+      </pz-card>
+      <pz-card title="Proteína" subtitle="Total del día">
+        <p class="pz-stat">{{ day.proteinG }} <small>g</small></p>
+      </pz-card>
+      <pz-card title="Carbohidratos" subtitle="Total del día">
+        <p class="pz-stat">{{ day.carbsG }} <small>g</small></p>
+      </pz-card>
+      <pz-card title="Grasas" subtitle="Total del día">
+        <p class="pz-stat">{{ day.fatG }} <small>g</small></p>
+      </pz-card>
+    </section>
+  }
+
+  <section class="pz-nutrition__layout">
+    <pz-card title="Registrar comida" subtitle="Elige el alimento y la cantidad">
+      <form class="pz-nutrition__form" [formGroup]="form" (ngSubmit)="addMeal()" novalidate>
+        <label class="pz-field">
+          <span>Comida</span>
+          <select formControlName="mealType">
+            @for (option of mealOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="pz-field pz-nutrition__food">
+          <span>Alimento</span>
+          <select formControlName="foodId">
+            <option value="">Selecciona un alimento</option>
+            @for (food of foods(); track food.id) {
+              <option [value]="food.id">
+                {{ food.name }} · {{ food.calories }} kcal / {{ food.serving }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="pz-field">
+          <span>Porciones</span>
+          <input type="number" formControlName="quantity" min="0.1" max="20" step="0.25" />
+        </label>
+
+        <label class="pz-field pz-nutrition__notes">
+          <span>Nota (opcional)</span>
+          <input type="text" formControlName="notes" placeholder="Ej. con ensalada" />
+        </label>
+
+        <button pz-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Guardando...' : 'Agregar comida' }}
+        </button>
+      </form>
+    </pz-card>
+
+    <pz-card title="Comidas del día" [subtitle]="(daily()?.entries?.length ?? 0) + ' registradas'">
+      @if (loading()) {
+        <p class="pz-muted">Cargando...</p>
+      } @else if (!daily() || daily()!.entries.length === 0) {
+        <pz-empty-state
+          data-testid="nutrition-empty"
+          heading="Sin comidas registradas"
+          description="Agrega tu primera comida del día para ver el resumen de calorías y macros."
+          mark="N"
+        />
+      } @else {
+        <ul class="pz-meals">
+          @for (meal of daily()!.entries; track meal.id) {
+            <li class="pz-meals__item">
+              <div class="pz-meals__head">
+                <div>
+                  <strong>{{ meal.foodName }}</strong>
+                  <p class="pz-muted">
+                    {{ mealLabel(meal.mealType) }} · {{ meal.quantity }} × {{ meal.serving }}
+                  </p>
+                </div>
+                <pz-badge tone="info">{{ meal.calories }} kcal</pz-badge>
+              </div>
+              <div class="pz-meals__macros pz-mono">
+                <span>P {{ meal.proteinG }} g</span>
+                <span>C {{ meal.carbsG }} g</span>
+                <span>G {{ meal.fatG }} g</span>
+              </div>
+              <button class="pz-link" type="button" (click)="removeMeal(meal)">Eliminar</button>
+            </li>
+          }
+        </ul>
+      }
+    </pz-card>
+  </section>
+</div>

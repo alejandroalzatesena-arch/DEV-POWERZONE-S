@@ -79,6 +79,30 @@ export const routes: Routes = [
           import('./pages/progress/pz-progress').then((m) => m.PzProgress),
       },
       {
+        path: 'library',
+        title: 'Biblioteca de ejercicios | PowerZone',
+        loadComponent: () =>
+          import('./pages/library/pz-library').then((m) => m.PzLibrary),
+      },
+      {
+        path: 'goals',
+        title: 'Metas y logros | PowerZone',
+        loadComponent: () => import('./pages/goals/pz-goals').then((m) => m.PzGoals),
+      },
+      {
+        path: 'nutrition',
+        title: 'Nutricion | PowerZone',
+        loadComponent: () =>
+          import('./pages/nutrition/pz-nutrition').then((m) => m.PzNutrition),
+      },
+      {
+        path: 'assignments',
+        title: 'Asignacion de rutinas | PowerZone',
+        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () =>
+          import('./pages/assignments/pz-assignments').then((m) => m.PzAssignments),
+      },
+      {
         path: 'plans',
         title: 'Planes y membresia | PowerZone',
         loadComponent: () => import('./pages/plans/pz-plans').then((m) => m.PzPlans),

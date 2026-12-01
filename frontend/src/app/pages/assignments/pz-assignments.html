@@ -1,0 +1,107 @@
+<div class="pz-page pz-assignments-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Entrenamiento</p>
+      <h1>Asignación de rutinas</h1>
+      <p>
+        Asigna una rutina del gimnasio a un miembro y deja registro del entrenador que
+        la indicó. El miembro verá la rutina activa en su panel.
+      </p>
+    </div>
+    <pz-badge tone="success">{{ activeAssignments() }} activas</pz-badge>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="pz-alert" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <pz-card title="Nueva asignación" subtitle="Rutina y miembro del gimnasio">
+    <form class="pz-assignments__form" [formGroup]="form" (ngSubmit)="assign()" novalidate>
+      <label class="pz-field">
+        <span>Rutina</span>
+        <select formControlName="routineId">
+          <option value="">Selecciona una rutina</option>
+          @for (routine of availableRoutines(); track routine.id) {
+            <option [value]="routine.id">
+              {{ routine.name }} · {{ goalLabels[routine.goal] }} · {{ routine.daysPerWeek }} días
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="pz-field">
+        <span>Miembro</span>
+        <select formControlName="userId">
+          <option value="">Selecciona un miembro</option>
+          @for (member of members(); track member.id) {
+            <option [value]="member.id">{{ member.firstName }} {{ member.lastName }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="pz-field pz-assignments__notes">
+        <span>Indicación (opcional)</span>
+        <input type="text" formControlName="notes" placeholder="Ej. iniciar con 3 series suaves" />
+      </label>
+
+      <button pz-button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Asignando...' : 'Asignar rutina' }}
+      </button>
+    </form>
+  </pz-card>
+
+  <pz-card title="Asignaciones" [subtitle]="list().length + ' registradas'">
+    @if (loading()) {
+      <p class="pz-muted">Cargando asignaciones...</p>
+    } @else if (list().length === 0) {
+      <pz-empty-state
+        data-testid="assignments-empty"
+        heading="Sin asignaciones"
+        description="Asigna la primera rutina a un miembro del gimnasio para que aparezca aquí."
+        mark="A"
+      />
+    } @else {
+      <div class="pz-table-wrap">
+        <table class="pz-table">
+          <thead>
+            <tr>
+              <th>Rutina</th>
+              <th>Miembro</th>
+              <th>Asignada por</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (assignment of list(); track assignment.id) {
+              <tr>
+                <td>
+                  <strong>{{ assignment.routineName || routineName(assignment.routineId) }}</strong>
+                  @if (assignment.notes) {
+                    <p class="pz-assignments__note">{{ assignment.notes }}</p>
+                  }
+                </td>
+                <td>{{ assignment.memberName }}</td>
+                <td>{{ assignment.assignedByName || '—' }}</td>
+                <td>
+                  <pz-badge [tone]="statusTone(assignment.status)">
+                    {{ assignment.status === 'ACTIVE' ? 'Activa' : assignment.status === 'REPLACED' ? 'Reemplazada' : 'Retirada' }}
+                  </pz-badge>
+                </td>
+                <td class="pz-mono">{{ assignment.createdAt | date: 'yyyy-MM-dd' }}</td>
+                <td>
+                  @if (assignment.status === 'ACTIVE') {
+                    <button pz-button variant="danger" size="sm" type="button" (click)="remove(assignment)">
+                      Retirar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </pz-card>
+</div>

@@ -1,0 +1,76 @@
+.pz-assignments-page .pz-eyebrow {
+  color: #ff8899;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.pz-assignments-page h1 {
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.pz-assignments__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: end;
+  gap: var(--pz-space-3);
+}
+
+.pz-assignments__notes {
+  grid-column: 1 / -1;
+}
+
+.pz-assignments__form > button {
+  justify-self: start;
+}
+
+.pz-assignments__note {
+  margin: 0.2rem 0 0;
+  color: var(--pz-muted);
+  font-size: 0.78rem;
+}
+
+.pz-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pz-field > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pz-text);
+}
+
+.pz-field input,
+.pz-field select {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid var(--pz-border);
+  background: var(--pz-surface-alt);
+  color: var(--pz-text);
+  font-size: 0.9rem;
+}
+
+.pz-field input:focus,
+.pz-field select:focus {
+  border-color: var(--pz-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pz-primary-soft);
+}
+
+.pz-table-wrap {
+  overflow-x: auto;
+}
+
+.pz-alert {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid rgba(255, 77, 109, 0.42);
+  background: var(--pz-danger-soft);
+  color: #ffc2cc;
+  font-size: 0.82rem;
+}

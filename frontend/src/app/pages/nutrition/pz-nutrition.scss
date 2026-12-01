@@ -1,0 +1,152 @@
+.pz-nutrition-page .pz-eyebrow {
+  color: #ff8899;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.pz-nutrition-page h1 {
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.pz-stat {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #ff6b7f;
+  line-height: 1;
+}
+
+.pz-stat small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--pz-muted);
+  margin-left: 0.3rem;
+}
+
+.pz-nutrition__totals {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.pz-nutrition__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--pz-space-3);
+}
+
+@media (max-width: 900px) {
+  .pz-nutrition__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pz-nutrition__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pz-space-3);
+  align-items: end;
+}
+
+.pz-nutrition__food,
+.pz-nutrition__notes,
+.pz-nutrition__form > button {
+  grid-column: 1 / -1;
+}
+
+.pz-nutrition__form > button {
+  justify-self: start;
+}
+
+.pz-nutrition__date {
+  min-width: 11rem;
+}
+
+.pz-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pz-field > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pz-text);
+}
+
+.pz-field input,
+.pz-field select {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid var(--pz-border);
+  background: var(--pz-surface-alt);
+  color: var(--pz-text);
+  font-size: 0.9rem;
+}
+
+.pz-field input:focus,
+.pz-field select:focus {
+  border-color: var(--pz-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pz-primary-soft);
+}
+
+.pz-meals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pz-meals__item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--pz-border);
+  border-radius: var(--pz-radius-sm);
+  background: var(--pz-surface-alt);
+}
+
+.pz-meals__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.pz-meals__head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+}
+
+.pz-meals__macros {
+  display: flex;
+  gap: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--pz-muted);
+}
+
+.pz-link {
+  border: 0;
+  background: none;
+  color: #ff8899;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  justify-self: start;
+}
+
+.pz-alert {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid rgba(255, 77, 109, 0.42);
+  background: var(--pz-danger-soft);
+  color: #ffc2cc;
+  font-size: 0.82rem;
+}

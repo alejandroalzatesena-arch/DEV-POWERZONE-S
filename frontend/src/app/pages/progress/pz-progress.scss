@@ -55,6 +55,71 @@
   margin-bottom: var(--pz-space-3);
 }
 
+.pz-chart {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pz-chart__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.pz-chart__head .pz-muted {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.pz-chart__peak {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--pz-muted);
+}
+
+.pz-chart__peak strong {
+  color: #ff6b7f;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-chart__peak small {
+  margin-left: 0.25rem;
+}
+
+.pz-chart__svg {
+  width: 100%;
+  height: clamp(10rem, 24vw, 14rem);
+  overflow: visible;
+}
+
+.pz-chart__axis {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1;
+}
+
+.pz-chart__line {
+  fill: none;
+  stroke: #ff6b7f;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pz-chart__dot {
+  fill: #ffd6dd;
+  stroke: #ff6b7f;
+  stroke-width: 2;
+}
+
+.pz-chart__legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--pz-muted);
+}
+
 .pz-progress-filter__actions {
   display: flex;
   align-items: center;

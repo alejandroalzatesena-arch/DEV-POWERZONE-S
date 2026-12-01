@@ -93,6 +93,19 @@ public class ProgressService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<ChartPoint> chart(long userId,
+                                  Long exerciseId,
+                                  LocalDate from,
+                                  LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw ApiException.badRequest(
+                    "INVALID_DATE_RANGE",
+                    "La fecha inicial no puede ser posterior a la final.");
+        }
+        return progressRepository.chartByUser(userId, exerciseId, from, to);
+    }
+
     private static String blankToNull(String value) {
         if (value == null) {
             return null;

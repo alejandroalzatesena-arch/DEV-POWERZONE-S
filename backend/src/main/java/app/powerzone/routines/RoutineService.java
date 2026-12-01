@@ -82,6 +82,19 @@ public class RoutineService {
                 .toList();
     }
 
+    /** Catalogo de rutinas del gimnasio, solo para el personal. */
+    @Transactional(readOnly = true)
+    public List<RoutineSummaryResponse> catalog(long gymId, boolean staff) {
+        if (!staff) {
+            throw ApiException.forbidden(
+                    "ROUTINE_FORBIDDEN",
+                    "Solo el personal puede consultar el catalogo de rutinas.");
+        }
+        return routineRepository.findByGym(gymId).stream()
+                .map(RoutineSummaryResponse::from)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public RoutineDetailResponse detail(long routineId,
                                         long requesterId,

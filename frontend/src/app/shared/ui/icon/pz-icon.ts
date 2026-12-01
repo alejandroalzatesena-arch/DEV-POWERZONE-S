@@ -4,6 +4,10 @@ export type PzIconName =
   | 'dashboard'
   | 'routines'
   | 'progress'
+  | 'library'
+  | 'goals'
+  | 'nutrition'
+  | 'assignments'
   | 'payments'
   | 'members'
   | 'settings';
@@ -35,6 +39,25 @@ export type PzIconName =
         @case ('progress') {
           <path d="M4 20V5M4 20h16" />
           <path d="M7 15l4-5 3 3 5-7" />
+        }
+        @case ('library') {
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+          <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19" />
+          <path d="M8 7h7M8 11h5" />
+        }
+        @case ('goals') {
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="12" cy="12" r="1" />
+        }
+        @case ('nutrition') {
+          <path d="M12 8c0-2 1.5-4 3.5-4 0 2-1.5 4-3.5 4Z" />
+          <path d="M12 8c2.8 0 5 2.2 5 5 0 3.3-2.2 6-5 6s-5-2.7-5-6c0-2.8 2.2-5 5-5Z" />
+        }
+        @case ('assignments') {
+          <path d="M9 5h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
+          <rect x="8" y="3" width="8" height="4" rx="1.4" />
+          <path d="m8.5 13 2 2 4.5-4.5" />
         }
         @case ('payments') {
           <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />

@@ -53,6 +53,27 @@ export class PzShell {
       icon: 'progress',
     },
     {
+      label: 'Biblioteca',
+      path: '/app/library',
+      exact: false,
+      hint: 'Ejercicios y guias',
+      icon: 'library',
+    },
+    {
+      label: 'Metas',
+      path: '/app/goals',
+      exact: false,
+      hint: 'Objetivos y logros',
+      icon: 'goals',
+    },
+    {
+      label: 'Nutricion',
+      path: '/app/nutrition',
+      exact: false,
+      hint: 'Comidas y macros',
+      icon: 'nutrition',
+    },
+    {
       label: 'Pagos',
       path: '/app/payments',
       exact: false,
@@ -69,7 +90,7 @@ export class PzShell {
   ];
 
   private readonly staffNavItems: NavItem[] = [
-    ...this.memberNavItems.slice(0, 4),
+    ...this.memberNavItems.slice(0, 6),
     {
       label: 'Miembros',
       path: '/app/members',
@@ -78,25 +99,32 @@ export class PzShell {
       icon: 'members',
     },
     {
+      label: 'Asignaciones',
+      path: '/app/assignments',
+      exact: false,
+      hint: 'Rutinas por miembro',
+      icon: 'assignments',
+    },
+    {
       label: 'Reportes',
       path: '/app/reports',
       exact: false,
       hint: 'Ingresos y uso',
       icon: 'progress',
     },
-    ...this.memberNavItems.slice(4),
+    ...this.memberNavItems.slice(6),
   ];
 
   private readonly superAdminNavItems: NavItem[] = [
-    ...this.staffNavItems.slice(0, 6),
+    ...this.staffNavItems.slice(0, 9),
     {
       label: 'Gimnasios',
       path: '/app/gyms',
       exact: false,
-      hint: 'Administraci?n multi-gimnasio',
+      hint: 'Administracion multi-gimnasio',
       icon: 'settings',
     },
-    ...this.staffNavItems.slice(6),
+    ...this.staffNavItems.slice(9),
   ];
 
   protected readonly visibleNavItems = computed(() => {

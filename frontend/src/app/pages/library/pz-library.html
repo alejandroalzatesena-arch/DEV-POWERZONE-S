@@ -1,0 +1,134 @@
+<div class="pz-page pz-library-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Entrenamiento</p>
+      <h1>Biblioteca de ejercicios</h1>
+      <p>
+        Explora el catálogo por grupo muscular, equipo y nivel. Cada ejercicio incluye
+        su guía de ejecución para entrenar con buena técnica.
+      </p>
+    </div>
+    <pz-badge tone="info">{{ exercises().length }} ejercicios</pz-badge>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="pz-alert" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <pz-card title="Buscador" subtitle="Filtra por nombre, músculo, equipo o nivel">
+    <form class="pz-library__filters" [formGroup]="form" (ngSubmit)="applyFilters()">
+      <label class="pz-field pz-library__search">
+        <span>Buscar</span>
+        <input type="search" formControlName="search" placeholder="Press, sentadilla, dominadas..." />
+      </label>
+
+      <label class="pz-field">
+        <span>Grupo muscular</span>
+        <select formControlName="muscleGroup">
+          @for (option of muscleOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="pz-field">
+        <span>Equipo</span>
+        <select formControlName="equipment">
+          @for (option of equipmentOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="pz-field">
+        <span>Nivel</span>
+        <select formControlName="difficulty">
+          @for (option of difficultyOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="pz-library__actions">
+        <button pz-button type="submit">Buscar</button>
+        <button pz-button variant="ghost" type="button" (click)="clearFilters()">Limpiar</button>
+      </div>
+    </form>
+  </pz-card>
+
+  @if (selected(); as exercise) {
+    <pz-card [title]="exercise.name" [subtitle]="muscle(exercise.muscleGroup) + ' · ' + equipment(exercise.equipment)">
+      <div class="pz-library__guide" card-action>
+        <button class="pz-link" type="button" (click)="closeGuide()">Cerrar guía</button>
+      </div>
+
+      @if (loadingGuide()) {
+        <p class="pz-muted">Cargando guía...</p>
+      } @else if (guideError()) {
+        <p class="pz-muted">{{ guideError() }}</p>
+      } @else if (guide(); as item) {
+        <div class="pz-library__guide-body">
+          <section>
+            <h4>Resumen</h4>
+            <p>{{ item.overview }}</p>
+          </section>
+          <section>
+            <h4>Ejecución</h4>
+            <p class="pz-library__instructions">{{ item.instructions }}</p>
+          </section>
+          @if (item.commonMistakes) {
+            <section>
+              <h4>Errores frecuentes</h4>
+              <p>{{ item.commonMistakes }}</p>
+            </section>
+          }
+          @if (item.videoUrl) {
+            <a class="pz-detail__link" [href]="item.videoUrl" target="_blank" rel="noopener">
+              Ver video demostrativo →
+            </a>
+          }
+        </div>
+      }
+    </pz-card>
+  }
+
+  <pz-card title="Catálogo" [subtitle]="loading() ? 'Cargando...' : exercises().length + ' resultados'">
+    @if (loading()) {
+      <p class="pz-muted">Cargando ejercicios...</p>
+    } @else if (exercises().length === 0) {
+      <pz-empty-state
+        data-testid="library-empty"
+        heading="Sin resultados"
+        description="Prueba con otro nombre o limpia los filtros para ver todo el catálogo."
+        mark="B"
+      />
+    } @else {
+      <ul class="pz-library__grid">
+        @for (exercise of exercises(); track exercise.id) {
+          <li class="pz-library__item">
+            <div class="pz-library__item-head">
+              <strong>{{ exercise.name }}</strong>
+              @if (exercise.hasGuide) {
+                <pz-badge tone="success">Guía</pz-badge>
+              }
+            </div>
+            <div class="pz-library__meta">
+              <pz-badge tone="info">{{ muscle(exercise.muscleGroup) }}</pz-badge>
+              <pz-badge>{{ equipment(exercise.equipment) }}</pz-badge>
+              <pz-badge tone="warning">{{ difficulty(exercise.difficulty) }}</pz-badge>
+            </div>
+            @if (exercise.description) {
+              <p class="pz-library__description">{{ exercise.description }}</p>
+            }
+            <div class="pz-library__item-foot">
+              <span class="pz-muted">{{ categoryLabels[exercise.category] ?? exercise.category }}</span>
+              <button class="pz-link" type="button" (click)="openGuide(exercise)">
+                Ver guía →
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </pz-card>
+</div>

@@ -35,3 +35,11 @@ export interface ProgressQuery {
   from?: string;
   to?: string;
 }
+
+/** Punto de la serie diaria para los gráficos de progreso. */
+export interface ChartPoint {
+  date: string;
+  sessions: number;
+  maxWeightKg?: number | null;
+  volumeKg?: number | null;
+}
