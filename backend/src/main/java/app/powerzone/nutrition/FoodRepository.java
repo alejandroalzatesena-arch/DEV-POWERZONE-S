@@ -27,21 +27,54 @@ public class FoodRepository {
         this.jdbc = jdbc;
     }
 
-    public List<Food> search(String term) {
+    /** Catalogo global mas los alimentos personalizados del propio usuario. */
+    public List<Food> search(String term, long userId) {
         if (term == null || term.isBlank()) {
             return jdbc.query(
-                    "SELECT * FROM foods WHERE active = TRUE ORDER BY category, name", MAPPER);
+                    "SELECT * FROM foods WHERE active = TRUE"
+                            + " AND (custom = FALSE OR created_by = ?)"
+                            + " ORDER BY custom DESC, category, name",
+                    MAPPER, userId);
         }
         String like = "%" + term.trim().toLowerCase() + "%";
         return jdbc.query(
                 "SELECT * FROM foods WHERE active = TRUE"
+                        + " AND (custom = FALSE OR created_by = ?)"
                         + " AND (lower(name) LIKE ? OR lower(category) LIKE ?)"
-                        + " ORDER BY category, name",
-                MAPPER, like, like);
+                        + " ORDER BY custom DESC, category, name",
+                MAPPER, userId, like, like);
     }
 
     public Optional<Food> findById(long id) {
         return jdbc.query("SELECT * FROM foods WHERE id = ?", MAPPER, id).stream().findFirst();
+    }
+
+    /** Un usuario solo puede usar alimentos globales o los que el mismo creo. */
+    public Optional<Food> findByIdForUser(long id, long userId) {
+        return jdbc.query(
+                "SELECT * FROM foods WHERE id = ?"
+                        + " AND (custom = FALSE OR created_by = ?)",
+                MAPPER, id, userId).stream().findFirst();
+    }
+
+    public Food insertCustom(long userId,
+                             String name,
+                             String category,
+                             String serving,
+                             int calories,
+                             BigDecimal proteinG,
+                             BigDecimal carbsG,
+                             BigDecimal fatG) {
+        return jdbc.query("""
+                INSERT INTO foods (name, category, serving, calories, protein_g,
+                                   carbs_g, fat_g, active, created_by, custom)
+                VALUES (?, ?, ?, ?, ?, ?, ?, TRUE, ?, TRUE)
+                RETURNING *
+                """,
+                MAPPER, name, category, serving, calories, proteinG, carbsG, fatG, userId)
+                .stream().findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "No se pudo crear el alimento personalizado"));
     }
 
     /** Macros ya multiplicados por la cantidad registrada. */

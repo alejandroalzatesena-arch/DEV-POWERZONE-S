@@ -22,15 +22,47 @@
     <section class="pz-grid pz-nutrition__totals">
       <pz-card title="Calorías" subtitle="Total del día">
         <p class="pz-stat">{{ day.calories }} <small>kcal</small></p>
+        @if (day.target) {
+          <div class="pz-goal">
+            <div class="pz-goal__bar">
+              <span [style.width.%]="targetPercent(day.calories, day.target.calories)"></span>
+            </div>
+            <p class="pz-muted">Meta {{ targetLabel(day.calories, day.target.calories) }} kcal</p>
+          </div>
+        }
       </pz-card>
       <pz-card title="Proteína" subtitle="Total del día">
         <p class="pz-stat">{{ day.proteinG }} <small>g</small></p>
+        @if (day.target) {
+          <div class="pz-goal">
+            <div class="pz-goal__bar">
+              <span [style.width.%]="targetPercent(day.proteinG, day.target.proteinG)"></span>
+            </div>
+            <p class="pz-muted">Meta {{ targetLabel(day.proteinG, day.target.proteinG) }} g</p>
+          </div>
+        }
       </pz-card>
       <pz-card title="Carbohidratos" subtitle="Total del día">
         <p class="pz-stat">{{ day.carbsG }} <small>g</small></p>
+        @if (day.target) {
+          <div class="pz-goal">
+            <div class="pz-goal__bar">
+              <span [style.width.%]="targetPercent(day.carbsG, day.target.carbsG)"></span>
+            </div>
+            <p class="pz-muted">Meta {{ targetLabel(day.carbsG, day.target.carbsG) }} g</p>
+          </div>
+        }
       </pz-card>
       <pz-card title="Grasas" subtitle="Total del día">
         <p class="pz-stat">{{ day.fatG }} <small>g</small></p>
+        @if (day.target) {
+          <div class="pz-goal">
+            <div class="pz-goal__bar">
+              <span [style.width.%]="targetPercent(day.fatG, day.target.fatG)"></span>
+            </div>
+            <p class="pz-muted">Meta {{ targetLabel(day.fatG, day.target.fatG) }} g</p>
+          </div>
+        }
       </pz-card>
     </section>
   }
@@ -107,6 +139,72 @@
             </li>
           }
         </ul>
+      }
+    </pz-card>
+  </section>
+
+  <section class="pz-nutrition__layout">
+    <pz-card title="Objetivo diario" subtitle="Calorías y macros que quieres alcanzar">
+      <form class="pz-nutrition__form" [formGroup]="targetForm" (ngSubmit)="saveTarget()" novalidate>
+        <label class="pz-field">
+          <span>Calorías (kcal)</span>
+          <input type="number" formControlName="calories" min="500" max="20000" step="50" />
+        </label>
+        <label class="pz-field">
+          <span>Proteína (g)</span>
+          <input type="number" formControlName="proteinG" min="0" max="1000" step="5" />
+        </label>
+        <label class="pz-field">
+          <span>Carbohidratos (g)</span>
+          <input type="number" formControlName="carbsG" min="0" max="2000" step="5" />
+        </label>
+        <label class="pz-field">
+          <span>Grasas (g)</span>
+          <input type="number" formControlName="fatG" min="0" max="1000" step="5" />
+        </label>
+        <button pz-button type="submit" [disabled]="savingTarget()">
+          {{ savingTarget() ? 'Guardando...' : 'Guardar objetivo' }}
+        </button>
+      </form>
+    </pz-card>
+
+    <pz-card title="Mis alimentos" subtitle="Crea alimentos propios con sus macros">
+      @if (!showFoodForm()) {
+        <p class="pz-muted">
+          Tus alimentos personalizados aparecen solo para ti en el selector de comidas.
+        </p>
+        <button pz-button type="button" (click)="showFoodForm.set(true)">Nuevo alimento</button>
+      } @else {
+        <form class="pz-nutrition__form" [formGroup]="foodForm" (ngSubmit)="createFood()" novalidate>
+          <label class="pz-field pz-nutrition__food">
+            <span>Nombre</span>
+            <input type="text" formControlName="name" placeholder="Ej. Batido casero" />
+          </label>
+          <label class="pz-field">
+            <span>Porción</span>
+            <input type="text" formControlName="serving" placeholder="100 g" />
+          </label>
+          <label class="pz-field">
+            <span>Calorías</span>
+            <input type="number" formControlName="calories" min="0" max="5000" />
+          </label>
+          <label class="pz-field">
+            <span>Proteína (g)</span>
+            <input type="number" formControlName="proteinG" min="0" max="500" step="0.1" />
+          </label>
+          <label class="pz-field">
+            <span>Carbohidratos (g)</span>
+            <input type="number" formControlName="carbsG" min="0" max="500" step="0.1" />
+          </label>
+          <label class="pz-field">
+            <span>Grasas (g)</span>
+            <input type="number" formControlName="fatG" min="0" max="500" step="0.1" />
+          </label>
+          <button pz-button type="submit" [disabled]="savingFood()">
+            {{ savingFood() ? 'Guardando...' : 'Crear alimento' }}
+          </button>
+          <button class="pz-link" type="button" (click)="showFoodForm.set(false)">Cancelar</button>
+        </form>
       }
     </pz-card>
   </section>

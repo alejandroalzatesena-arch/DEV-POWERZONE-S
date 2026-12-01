@@ -1,6 +1,7 @@
 package app.powerzone.assignments;
 
 import app.powerzone.assignments.dto.CreateAssignmentRequest;
+import app.powerzone.assignments.dto.BulkAssignmentRequest;
 import app.powerzone.common.ApiException;
 import app.powerzone.routines.Routine;
 import app.powerzone.routines.RoutineRepository;
@@ -71,6 +72,17 @@ public class AssignmentService {
         return staff
                 ? assignments.findByGym(gymId)
                 : assignments.findActiveByUser(actorId);
+    }
+
+    /** Asigna la misma rutina a varios miembros; cada asignacion es independiente. */
+    @Transactional
+    public List<AssignmentResponse> assignBulk(long actorId, long gymId, BulkAssignmentRequest request) {
+        List<AssignmentResponse> created = new java.util.ArrayList<>();
+        for (Long userId : request.userIds().stream().distinct().toList()) {
+            created.add(assign(actorId, gymId,
+                    new CreateAssignmentRequest(request.routineId(), userId, request.notes())));
+        }
+        return created;
     }
 
     @Transactional

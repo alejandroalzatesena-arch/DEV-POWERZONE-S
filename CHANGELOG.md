@@ -7,6 +7,20 @@
 - Exportacion XLSX real en reportes (Apache POI) y boton Excel en la UI, ademas de CSV y PDF.
 - Prueba de integracion RLS con Testcontainers (PostgreSQL 16, dos gimnasios y rol de app sin BYPASSRLS).
 - Pruebas de servicios frontend para reportes, gimnasios y KPIs de administracion.
+- Biblioteca de ejercicios con facetas por equipo, grupo muscular y categoria, y sugerencias cuando la busqueda no encuentra resultados.
+- Asignacion masiva de una rutina a varios miembros (`POST /api/v1/assignments/bulk`).
+- Metas y nutricion con objetivo diario de calorias/macros (`PUT /api/v1/nutrition/target`) y alimentos personalizados por usuario.
+- Peso corporal con historial, delta y tendencia (`/api/v1/progress/weights`), estadisticas por ejercicio con 1RM estimado (`/api/v1/progress/stats/{id}`) e insights automaticos (`/api/v1/progress/insights`).
+- Migracion `V7__progress_weight_nutrition_targets.sql` con RLS y `FORCE ROW LEVEL SECURITY` en las tablas nuevas.
+- Vista de progreso con insights, registro de peso y barras de objetivo en nutricion.
+- Listado verificable del corte en `docs/PROGRESS-TRACKING.md` (89 subtareas Done y 72 pendientes en Jira).
+
+### Replanificacion
+
+- Sprint 4.1 creado (2026-11-09 → 2026-11-15) y Sprint 7 extendido hasta el 2026-12-16;
+  entrega final fijada en Sprint 12 (2027-03-31). Las 15 historias del corte y sus
+  subtareas se reasignaron a los sprints del nuevo calendario, sin reescribir los
+  sprints cerrados.
 
 ### Seguridad
 
@@ -14,7 +28,44 @@
 - `TenantDataSourcePostProcessor` falla la peticion si no puede fijar el tenant y registra el error al limpiar la conexion.
 - El detalle de pagos valida el gimnasio del solicitante antes de devolver el recurso.
 
-## [0.6.0] - 2026-12-27 - Sprint 4.1: Complemento M4 (admin, multi-gimnasio y reportes)
+## [0.9.0] - 2026-12-16 - Sprint 7: cierre anual y corte de avance
+
+### Agregado
+
+- Corte de avance medido el **2 de diciembre de 2026**: backend **56/79 (70,9%)**,
+  frontend **33/47 (70,2%)** y global **89/126 (70,6%)**.
+- Biblioteca de ejercicios con CRUD, categorias, etiquetas, busqueda y filtros.
+- Guias de ejercicios y maquinas enlazadas desde rutinas y buscador.
+- Creador manual de rutinas con dias, orden de ejercicios y plantillas reutilizables.
+- Asignacion individual y masiva de rutinas, reemplazo, desasignacion e historial.
+- Metas, logros, registro de peso corporal y graficos de progreso.
+- Registro parcial de comidas y calculo de calorias/macronutrientes.
+
+### Notas
+
+- El cierre anual consolida el avance del 70% y deja el Sprint 8 para el
+  17 de diciembre de 2026.
+- La entrega final se mantiene para el **31 de marzo de 2027**.
+
+## [0.8.0] - 2026-11-29 - Sprint 6: tracking y asignacion
+
+### Agregado
+
+- Asignacion de rutinas a miembros con historial y reemplazo.
+- Metas, logros y seguimiento de peso corporal.
+- Endpoints de graficos e insights de progreso.
+- Base de alimentos y registro parcial de comidas.
+
+## [0.7.0] - 2026-11-22 - Sprint 5: biblioteca y creador
+
+### Agregado
+
+- Catalogo de ejercicios ampliado con categorias y etiquetas.
+- Busqueda avanzada y sugerencias cuando no hay resultados.
+- Guias multimedia de ejercicios y maquinas.
+- Creacion manual de rutinas y guardado como plantilla.
+
+## [0.6.0] - 2026-11-15 - Sprint 4.1: Complemento M4 (admin, multi-gimnasio y reportes)
 
 ### Agregado
 
@@ -37,7 +88,7 @@ Todas las entregas relevantes de PowerZone. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 versionado por sprint.
 
-## [0.5.0] - 2026-12-12 - Sprint 4: Administracion y CI
+## [0.5.0] - 2026-11-08 - Sprint 4: Administracion y CI
 
 ### Agregado
 
@@ -55,7 +106,7 @@ versionado por sprint.
 - Autorización de `SUPER_ADMIN` en reglas de seguridad y controladores de
   usuarios y rutinas (PPP-58).
 
-## [0.4.0] - 2026-11-28 - Sprint 3: Pagos y membresias
+## [0.4.0] - 2026-11-01 - Sprint 3: Pagos y membresias
 
 ### Agregado
 
@@ -97,7 +148,7 @@ versionado por sprint.
   pasarela alojada (ver `docs/PAYMENTS.md`).
 - Los montos se manejan en centavos y el frontend los presenta en COP.
 
-## [0.3.0] - 2026-11-14 - Sprint 2: Rutinas y progreso
+## [0.3.0] - 2026-10-25 - Sprint 2: Rutinas y progreso
 
 ### Agregado
 
@@ -125,10 +176,10 @@ versionado por sprint.
 ### Notas
 
 - Entrega del alcance implementado al corte del 4 de noviembre de 2026. El
-  Sprint 2 permanece en curso en Jira hasta el 14 de noviembre.
+  Sprint 2 permanece en curso en Jira hasta el 25 de octubre.
 - El Sprint 3 (pagos) se implementa en la siguiente sesion de trabajo.
 
-## [0.2.0] - 2026-10-31 - Sprint 1: Autenticacion y usuarios
+## [0.2.0] - 2026-10-18 - Sprint 1: Autenticacion y usuarios
 
 ### Agregado
 
@@ -168,7 +219,7 @@ versionado por sprint.
   adaptador SMTP se configura en el sprint de notificaciones.
 - El modelo y motor de rutinas se incorporan en el Sprint 2.
 
-## [0.1.0] - 2026-10-17 - Sprint 0: Foundation
+## [0.1.0] - 2026-10-11 - Sprint 0: Foundation
 
 ### Agregado
 

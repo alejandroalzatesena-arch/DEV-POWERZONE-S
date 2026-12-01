@@ -1,39 +1,70 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import {
   ChartPoint,
+  Insight,
   ProgressEntry,
   ProgressSummary,
+  WeightEntry,
+  WeightPayload,
 } from '../../core/progress/progress.models';
 import { ProgressService } from '../../core/progress/progress.service';
+import { ToastService } from '../../core/ui/toast.service';
 import { PzBadge } from '../../shared/ui/badge/pz-badge';
+import { PzButton } from '../../shared/ui/button/pz-button';
 import { PzCard } from '../../shared/ui/card/pz-card';
 import { PzEmptyState } from '../../shared/ui/empty-state/pz-empty-state';
 
 @Component({
   selector: 'pz-progress',
-  imports: [ReactiveFormsModule, RouterLink, DecimalPipe, PzCard, PzBadge, PzEmptyState],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    DecimalPipe,
+    PzCard,
+    PzBadge,
+    PzButton,
+    PzEmptyState,
+  ],
   templateUrl: './pz-progress.html',
   styleUrl: './pz-progress.scss',
 })
 export class PzProgress implements OnInit {
   private readonly progress = inject(ProgressService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly toast = inject(ToastService);
 
   protected readonly summary = signal<ProgressSummary[]>([]);
   protected readonly entries = signal<ProgressEntry[]>([]);
   protected readonly charts = signal<ChartPoint[]>([]);
+  protected readonly insights = signal<Insight[]>([]);
+  protected readonly weights = signal<WeightEntry[]>([]);
   protected readonly loadingSummary = signal(false);
   protected readonly loadingEntries = signal(false);
   protected readonly loadingCharts = signal(false);
+  protected readonly loadingInsights = signal(false);
+  protected readonly loadingWeights = signal(false);
+  protected readonly savingWeight = signal(false);
   protected readonly errorMessage = signal('');
+
+  protected readonly today = new Date().toISOString().slice(0, 10);
 
   protected readonly filterForm = this.fb.group({
     exerciseId: [''],
+  });
+
+  protected readonly weightForm = this.fb.group({
+    measuredOn: [this.today, [Validators.required]],
+    weightKg: [null as number | null, [
+      Validators.required,
+      Validators.min(20),
+      Validators.max(400),
+    ]],
+    notes: [''],
   });
 
   protected readonly totalSessions = computed(() =>
@@ -45,6 +76,16 @@ export class PzProgress implements OnInit {
       .map((item) => item.maxWeightKg)
       .filter((value): value is number => typeof value === 'number');
     return weights.length === 0 ? null : Math.max(...weights);
+  });
+
+  protected readonly latestWeight = computed<WeightEntry | null>(() => this.weights()[0] ?? null);
+
+  protected readonly weightDelta = computed(() => {
+    const entries = this.weights();
+    if (entries.length < 2 || entries[0].weightKg == null || entries[1].weightKg == null) {
+      return null;
+    }
+    return Number((Number(entries[0].weightKg) - Number(entries[1].weightKg)).toFixed(1));
   });
 
   protected readonly chartPoints = computed(() => {
@@ -88,6 +129,37 @@ export class PzProgress implements OnInit {
   ngOnInit(): void {
     this.loadSummary();
     this.loadEntries();
+    this.loadInsights();
+    this.loadWeights();
+  }
+
+  protected saveWeight(): void {
+    if (this.weightForm.invalid || this.savingWeight()) {
+      this.weightForm.markAllAsTouched();
+      return;
+    }
+    const value = this.weightForm.getRawValue();
+    if (value.weightKg == null) {
+      return;
+    }
+    const payload: WeightPayload = {
+      measuredOn: value.measuredOn,
+      weightKg: Number(value.weightKg),
+      notes: value.notes.trim() || null,
+    };
+    this.savingWeight.set(true);
+    this.progress
+      .registerWeight(payload)
+      .pipe(finalize(() => this.savingWeight.set(false)))
+      .subscribe({
+        next: () => {
+          this.toast.success('Peso registrado.');
+          this.weightForm.patchValue({ weightKg: null, notes: '' });
+          this.loadWeights();
+          this.loadInsights();
+        },
+        error: (error: unknown) => this.toast.error(ApiError.from(error).message),
+      });
   }
 
   protected applyFilter(): void {
@@ -132,6 +204,28 @@ export class PzProgress implements OnInit {
       .pipe(finalize(() => this.loadingCharts.set(false)))
       .subscribe({
         next: (charts) => this.charts.set(charts),
+        error: (error: unknown) => this.errorMessage.set(ApiError.from(error).message),
+      });
+  }
+
+  private loadInsights(): void {
+    this.loadingInsights.set(true);
+    this.progress
+      .insights()
+      .pipe(finalize(() => this.loadingInsights.set(false)))
+      .subscribe({
+        next: (insights) => this.insights.set(insights),
+        error: (error: unknown) => this.errorMessage.set(ApiError.from(error).message),
+      });
+  }
+
+  private loadWeights(): void {
+    this.loadingWeights.set(true);
+    this.progress
+      .weights(30)
+      .pipe(finalize(() => this.loadingWeights.set(false)))
+      .subscribe({
+        next: (weights) => this.weights.set(weights),
         error: (error: unknown) => this.errorMessage.set(ApiError.from(error).message),
       });
   }

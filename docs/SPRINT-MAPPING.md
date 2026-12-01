@@ -3,23 +3,28 @@
 Fuente de verdad: Jira **PPP - PowerZone Project Planing** y Notion
 "Plan de desarrollo y gobierno de Jira".
 
-Fecha de corte de esta entrega: **28 de noviembre de 2026**.
+Fecha de corte de avance: **2 de diciembre de 2026** (70% backend y frontend).
+
+Último corte del año: **16 de diciembre de 2026** (cierre del Sprint 7, `v0.9.0`).
+
+Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 
 | Sprint | Fechas | Alcance | Estado |
 |---|---|---|---|
-| 0 - Foundation | 2026-10-05 → 2026-10-17 | Estructura, API base, esquema, frontend base, CI, IA | Cerrado |
-| 1 - Auth y Usuarios | 2026-10-19 → 2026-10-31 | Registro, login, JWT, RBAC, recuperacion | Cerrado |
-| 2 - Rutinas | 2026-11-02 → 2026-11-14 | Modelo, motor de rutinas, API, vistas | Cerrado |
-| 3 - Pagos | 2026-11-16 → 2026-11-28 | Pasarela, membresias, historial, comprobantes | Cerrado |
-| 4 - Administracion y CI | 2026-11-30 → 2026-12-12 | Rediseño, Postman, RBAC y panel por rol | Cerrado |
-| 5 - Biblioteca y creador | 2027-01-29 → 2027-02-13 | Pendiente | No iniciado |
-| 6 - Tracking | 2027-02-15 → 2027-02-28 | Pendiente | No iniciado |
-| 7 - Control de acceso | 2027-03-01 → 2027-03-14 | Pendiente | No iniciado |
-| 8 - Clases y reservas | 2027-03-15 → 2027-03-28 | Pendiente | No iniciado |
-| 9 - Notificaciones | 2027-03-29 → 2027-04-14 | Pendiente | No iniciado |
-| 10 - Inventario y guias | 2027-04-05 → 2027-04-11 | Pendiente | No iniciado |
-| 11 - IA y marketing | 2027-04-12 → 2027-04-14 | Pendiente | No iniciado |
-| 12 - Reportes y cierre | 2027-03-16 → 2027-04-21 | Pendiente | No iniciado |
+| 0 - Foundation | 2026-10-05 → 2026-10-11 | Estructura, API base, esquema, frontend base, CI, IA | Cerrado |
+| 1 - Auth y Usuarios | 2026-10-12 → 2026-10-18 | Registro, login, JWT, RBAC, recuperacion | Cerrado |
+| 2 - Rutinas | 2026-10-19 → 2026-10-25 | Modelo, motor de rutinas, API, vistas | Cerrado |
+| 3 - Pagos | 2026-10-26 → 2026-11-01 | Pasarela, membresias, historial, comprobantes | Cerrado |
+| 4 - Administracion y CI | 2026-11-02 → 2026-11-08 | Rediseño, Postman, RBAC y panel por rol | Cerrado |
+| 4.1 - Complemento M4 | 2026-11-09 → 2026-11-15 | Multi-tenant, admin y reportes | Cerrado |
+| 5 - Biblioteca y creador | 2026-11-16 → 2026-11-22 | Catalogo, guias, buscador y rutinas manuales | Cerrado |
+| 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
+| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (70% al 2 dic) |
+| 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Planificado |
+| 9 - Notificaciones | 2027-01-07 → 2027-01-27 | Push, mensajeria y chatbot | Planificado |
+| 10 - Inventario y guias | 2027-01-28 → 2027-02-17 | Inventario y mantenimiento | Planificado |
+| 11 - IA y marketing | 2027-02-18 → 2027-03-10 | Recomendaciones, campanas y segmentacion | Planificado |
+| 12 - Reportes y cierre | 2027-03-11 → 2027-03-31 | Reportes avanzados, dashboard y cierre | Planificado |
 
 ## Sprint 0 - Foundation
 
@@ -84,9 +89,15 @@ Fecha de corte de esta entrega: **28 de noviembre de 2026**.
 
 ## Pendiente para la siguiente sesion
 
-Comenzar en **Sprint 5 - Biblioteca y creador** (2027-01-29 → 2027-02-13) usando el
-mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag
-`sprint-5`.
+El corte de avance del **2 de diciembre de 2026** deja backend y frontend en 70%.
+El **16 de diciembre de 2026** se cierra el Sprint 7 con el release `sprint-7` /
+`v0.9.0`.
 
-Antes de continuar, revisar Jira PPP porque los sprints 9-12 tienen fechas solapadas
-(PPP-302) y deben replanificarse con el equipo.
+Comenzar en **Sprint 8 - Clases y reservas** (2026-12-17 → 2027-01-06) usando el
+mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag
+`sprint-8`.
+
+El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
+esta replanificación. El listado verificable de las 89 subtareas `Done` y las 72
+pendientes está en `docs/PROGRESS-TRACKING.md`; las 15 historias del corte y sus
+subtareas quedaron asignadas a los sprints del nuevo calendario.

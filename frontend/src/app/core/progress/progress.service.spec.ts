@@ -90,4 +90,34 @@ describe('ProgressService', () => {
 
     expect(result?.[0].maxWeightKg).toBe(90);
   });
+
+  it('consulta estadisticas, insights y peso corporal', () => {
+    service.stats(10).subscribe();
+    http.expectOne('/api/v1/progress/stats/10').flush({
+      exerciseId: 10,
+      exerciseName: 'Press banca',
+      sessions: 2,
+      trend: 'SUBE',
+      records: [],
+    });
+
+    service.insights().subscribe();
+    http.expectOne('/api/v1/progress/insights').flush([
+      { tone: 'positive', title: 'Volumen en ascenso', detail: 'Subiste 10%' },
+    ]);
+
+    service.weights(30).subscribe();
+    http.expectOne('/api/v1/progress/weights?limit=30').flush([
+      { id: 9, measuredOn: '2026-11-30', weightKg: 78.4, notes: null },
+    ]);
+  });
+
+  it('registra el peso corporal del dia', () => {
+    service.registerWeight({ measuredOn: '2026-11-30', weightKg: 78.4 }).subscribe();
+
+    const request = http.expectOne('/api/v1/progress/weights');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body.weightKg).toBe(78.4);
+    request.flush({ id: 9, measuredOn: '2026-11-30', weightKg: 78.4, notes: null });
+  });
 });

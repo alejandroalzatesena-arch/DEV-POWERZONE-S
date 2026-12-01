@@ -2,10 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import {
+  CreateFoodPayload,
   CreateMealPayload,
   DailyNutrition,
   Food,
   MealEntry,
+  NutritionTarget,
+  NutritionTargetPayload,
 } from './nutrition.models';
 
 /** Catalogo de alimentos y registro diario de comidas. */
@@ -15,6 +18,18 @@ export class NutritionService {
 
   foods(search?: string): Observable<Food[]> {
     return this.api.get<Food[]>('nutrition/foods', { search });
+  }
+
+  createFood(payload: CreateFoodPayload): Observable<Food> {
+    return this.api.post<Food>('nutrition/foods', payload);
+  }
+
+  target(): Observable<NutritionTarget | null> {
+    return this.api.get<NutritionTarget | null>('nutrition/target');
+  }
+
+  saveTarget(payload: NutritionTargetPayload): Observable<NutritionTarget> {
+    return this.api.put<NutritionTarget>('nutrition/target', payload);
   }
 
   daily(date?: string): Observable<DailyNutrition> {

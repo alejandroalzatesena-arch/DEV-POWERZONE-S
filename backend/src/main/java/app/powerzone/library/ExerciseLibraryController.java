@@ -36,6 +36,21 @@ public class ExerciseLibraryController {
         return service.categories();
     }
 
+    @GetMapping("/facets")
+    public ExerciseFacets facets(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String muscleGroup,
+            @RequestParam(required = false) String equipment,
+            @RequestParam(required = false) String difficulty,
+            @RequestParam(required = false) String category) {
+        return service.facets(search, muscleGroup, equipment, difficulty, category);
+    }
+
+    @GetMapping("/suggestions")
+    public List<String> suggestions(@RequestParam(required = false) String search) {
+        return service.suggestions(search);
+    }
+
     @GetMapping("/{exerciseId}")
     public LibraryExercise detail(@PathVariable long exerciseId) {
         return service.detail(exerciseId);

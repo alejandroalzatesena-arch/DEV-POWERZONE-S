@@ -38,13 +38,15 @@ class ProgressServiceTest {
     private ExerciseRepository exerciseRepository;
     @Mock
     private RoutineRepository routineRepository;
+    @Mock
+    private WeightRepository weightRepository;
 
     private ProgressService progressService;
 
     @BeforeEach
     void setUp() {
         progressService = new ProgressService(
-                progressRepository, exerciseRepository, routineRepository);
+                progressRepository, exerciseRepository, routineRepository, weightRepository);
     }
 
     @Test
@@ -170,6 +172,62 @@ class ProgressServiceTest {
         assertThat(summary.get(0).sessions()).isEqualTo(4);
         assertThat(summary.get(0).maxWeightKg()).isEqualByComparingTo("90.0");
         assertThat(summary.get(0).lastPerformedOn()).isEqualTo(LocalDate.of(2026, 11, 9));
+    }
+
+    @Test
+    @DisplayName("calcula volumen, mejor carga y 1RM estimado por ejercicio")
+    void computesExerciseStats() {
+        when(exerciseRepository.findById(10L)).thenReturn(Optional.of(exercise(true)));
+        when(progressRepository.findByUser(5L, 10L, null, null)).thenReturn(List.of(
+                entry(78L, null),
+                new ProgressEntry(77L, 5L, 10L, "Press banca", null,
+                        LocalDate.of(2026, 11, 2), new BigDecimal("80.0"), 8, 3,
+                        null, Instant.parse("2026-11-02T15:00:00Z"))));
+
+        ProgressStats stats = progressService.stats(5L, 10L);
+
+        assertThat(stats.sessions()).isEqualTo(2);
+        assertThat(stats.bestWeightKg()).isEqualByComparingTo("82.00");
+        assertThat(stats.deltaKg()).isEqualByComparingTo("2.00");
+        assertThat(stats.trend()).isEqualTo("SUBE");
+        assertThat(stats.estimatedOneRepMaxKg()).isEqualByComparingTo("101.34");
+        assertThat(stats.records()).hasSize(2);
+        assertThat(stats.records().get(0).date()).isEqualTo(LocalDate.of(2026, 11, 9));
+    }
+
+    @Test
+    @DisplayName("invita a registrar la primera serie cuando no hay historial")
+    void suggestsFirstEntryWhenEmpty() {
+        when(progressRepository.countByUser(5L)).thenReturn(0);
+        when(progressRepository.chartByUser(eq(5L), isNull(), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of());
+
+        List<Insight> insights = progressService.insights(5L);
+
+        assertThat(insights).hasSize(1);
+        assertThat(insights.get(0).title()).isEqualTo("Empieza tu historial");
+        verify(weightRepository, never()).latest(anyLong());
+    }
+
+    @Test
+    @DisplayName("registra el peso corporal del dia y rechaza pesos invalidos")
+    void registersWeight() {
+        when(weightRepository.upsert(eq(1L), eq(5L), eq(LocalDate.of(2026, 11, 30)),
+                eq(new BigDecimal("78.4")), isNull()))
+                .thenReturn(new WeightEntry(9L, LocalDate.of(2026, 11, 30),
+                        new BigDecimal("78.4"), null));
+
+        WeightEntry entry = progressService.registerWeight(
+                5L, 1L, LocalDate.of(2026, 11, 30), new BigDecimal("78.4"), "  ");
+
+        assertThat(entry.id()).isEqualTo(9L);
+        assertThat(entry.weightKg()).isEqualByComparingTo("78.4");
+
+        assertThatThrownBy(() -> progressService.registerWeight(
+                5L, 1L, null, BigDecimal.ZERO, null))
+                .isInstanceOf(ApiException.class)
+                .satisfies(error -> assertThat(((ApiException) error).code())
+                        .isEqualTo("INVALID_WEIGHT"));
     }
 
     private static Exercise exercise(boolean active) {

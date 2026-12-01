@@ -11,5 +11,6 @@ public record DailyNutritionResponse(
         BigDecimal proteinG,
         BigDecimal carbsG,
         BigDecimal fatG,
+        NutritionTarget target,
         List<MealEntryResponse> entries) {
 }

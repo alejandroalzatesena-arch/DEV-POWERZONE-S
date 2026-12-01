@@ -104,24 +104,38 @@ Ver `docs/BRANCHING.md` y `docs/COMMITS.md` para el detalle del proceso.
 | `docs/DATA-MODEL.md` | Tablas y reglas de persistencia |
 | `docs/PAYMENTS.md` | Contrato de pagos, pasarela, membresias y PCI-DSS |
 | `docs/SPRINT-MAPPING.md` | Alcance y estado de cada sprint |
+| `docs/PROGRESS-TRACKING.md` | Listado de subtareas Done y pendientes del corte del 2 dic |
 | `docs/BRANCHING.md` | Ramas, PR, releases y protecciones |
 | `docs/COMMITS.md` | Convencion de mensajes y trazabilidad |
 
 ## Estado del proyecto
 
-Entrega acumulada hasta **Sprint 4.1 / v0.6.0** (complemento M4, cierre t?cnico 2026-12-27):
+Entrega acumulada hasta **Sprint 7 / v0.9.0** (corte de avance 2026-12-02,
+cierre anual 2026-12-16):
+
+- Backend: **56 / 79 subtareas (70,9%)**.
+- Frontend: **33 / 47 subtareas (70,2%)**.
+- Global: **89 / 126 subtareas (70,6%)**.
 
 | Sprint | Fechas | Estado |
 |---|---|---|
-| 0 - Foundation | 05 - 17 oct 2026 | Cerrado |
-| 1 - Autenticacion y usuarios | 19 - 31 oct 2026 | Cerrado |
-| 2 - Rutinas | 02 - 14 nov 2026 | Cerrado |
-| 3 - Pagos y membresias | 16 - 28 nov 2026 | Cerrado |
-| 4 - Administraci?n y CI | 30 nov - 12 dic 2026 | Cerrado (baseline v0.5.0, tag sprint-4) |
-| 4.1 - Complemento M4 | 14 - 27 dic 2026 | En cierre (v0.6.0, tag sprint-4.1) |
+| 0 - Foundation | 05 - 11 oct 2026 | Cerrado |
+| 1 - Autenticacion y usuarios | 12 - 18 oct 2026 | Cerrado |
+| 2 - Rutinas | 19 - 25 oct 2026 | Cerrado |
+| 3 - Pagos y membresias | 26 oct - 01 nov 2026 | Cerrado |
+| 4 - Administracion y CI | 02 - 08 nov 2026 | Cerrado (v0.5.0, tag sprint-4) |
+| 4.1 - Complemento M4 | 09 - 15 nov 2026 | Cerrado (v0.6.0, tag sprint-4.1) |
+| 5 - Biblioteca y creador | 16 - 22 nov 2026 | Cerrado (v0.7.0, tag sprint-5) |
+| 6 - Tracking | 23 - 29 nov 2026 | Cerrado (v0.8.0, tag sprint-6) |
+| 7 - Control de acceso | 30 nov - 16 dic 2026 | En curso (v0.9.0, tag sprint-7) |
+| 8 - Clases y reservas | 17 dic 2026 - 06 ene 2027 | Planificado |
+| 9 - Notificaciones | 07 - 27 ene 2027 | Planificado |
+| 10 - Inventario y guias | 28 ene - 17 feb 2027 | Planificado |
+| 11 - IA y marketing | 18 feb - 10 mar 2027 | Planificado |
+| 12 - Reportes y cierre | 11 - 31 mar 2027 | Planificado (entrega final) |
 
-Los sprints 4 a 12 estan planificados en Jira y se implementan en las
-siguientes sesiones de trabajo.
+Los sprints 8 a 12 quedan planificados en Jira para el cierre del 31 de marzo
+de 2027.
 
 ### Complemento M4 (Sprint 4.1)
 

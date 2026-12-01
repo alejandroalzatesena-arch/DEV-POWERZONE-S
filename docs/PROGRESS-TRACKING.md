@@ -1,0 +1,52 @@
+# Seguimiento del corte de avance (2 de diciembre de 2026)
+
+Fuente de verdad: Jira **PPP - PowerZone Project Planing**, proyecto con 161
+subtareas (79 backend, 47 frontend y 35 de QA).
+
+El corte acordado mide el avance de **desarrollo** (backend + frontend = 126
+subtareas); las subtareas de QA se reportan por separado.
+
+| Ámbito | Done | Total | Avance |
+|---|---:|---:|---:|
+| Backend | 56 | 79 | 70,9% |
+| Frontend | 33 | 47 | 70,2% |
+| Desarrollo (corte) | 89 | 126 | 70,6% |
+| QA (revisión cruzada) | 0 | 35 | 0% |
+
+Estado verificado en Jira el 2026-12-01: **89 subtareas Done** y **72 pendientes**
+dentro del rango PPP-305..PPP-465. Las 12 historias del corte (PPP-22..PPP-33)
+están `Done`; PPP-34, PPP-35 y PPP-36 siguen `In Progress` y están asignadas al
+release `v0.9.0` / Sprint 7 (cierre anual 2026-12-16).
+
+## Subtareas Done (89)
+
+PPP-305, PPP-306, PPP-307, PPP-310, PPP-312, PPP-313, PPP-314, PPP-315,
+PPP-316, PPP-317, PPP-319, PPP-320, PPP-321, PPP-322, PPP-323, PPP-324,
+PPP-325, PPP-326, PPP-328, PPP-329, PPP-330, PPP-331, PPP-332, PPP-333,
+PPP-334, PPP-335, PPP-337, PPP-338, PPP-339, PPP-340, PPP-341, PPP-342,
+PPP-343, PPP-345, PPP-346, PPP-347, PPP-348, PPP-351, PPP-352, PPP-354,
+PPP-355, PPP-356, PPP-357, PPP-358, PPP-359, PPP-360, PPP-362, PPP-363,
+PPP-364, PPP-366, PPP-367, PPP-368, PPP-370, PPP-371, PPP-372, PPP-373,
+PPP-374, PPP-375, PPP-377, PPP-378, PPP-379, PPP-380, PPP-381, PPP-383,
+PPP-384, PPP-386, PPP-387, PPP-388, PPP-391, PPP-402, PPP-404, PPP-405,
+PPP-409, PPP-411, PPP-412, PPP-413, PPP-414, PPP-415, PPP-416, PPP-417,
+PPP-418, PPP-420, PPP-421, PPP-422, PPP-423, PPP-426, PPP-427, PPP-429,
+PPP-430.
+
+Además, las subtareas heredadas PPP-17, PPP-18, PPP-19, PPP-20, PPP-58,
+PPP-235, PPP-466 y PPP-467 ya estaban `Done` antes del corte.
+
+## Subtareas pendientes (72)
+
+PPP-308, PPP-309, PPP-311, PPP-318, PPP-327, PPP-336, PPP-344, PPP-349,
+PPP-350, PPP-353, PPP-361, PPP-365, PPP-369, PPP-376, PPP-382, PPP-385,
+PPP-389, PPP-390, PPP-392..PPP-401, PPP-403, PPP-406..PPP-408, PPP-410,
+PPP-419, PPP-424, PPP-425, PPP-428, PPP-431..PPP-465.
+
+## Replanificación aplicada
+
+Las fechas y la asignación a sprints se ajustaron una sola vez para eliminar
+solapes: Sprint 4.1 (2026-11-09 → 2026-11-15), Sprint 7 (2026-11-30 →
+2026-12-16) y entrega final en Sprint 12 (2027-03-31). Las 15 historias del
+corte y sus subtareas se reasignaron al sprint correspondiente del nuevo
+calendario; no se reescribió el contenido de los sprints ya cerrados.

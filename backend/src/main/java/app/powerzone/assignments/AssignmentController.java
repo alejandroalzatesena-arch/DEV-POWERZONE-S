@@ -1,6 +1,7 @@
 package app.powerzone.assignments;
 
 import app.powerzone.assignments.dto.CreateAssignmentRequest;
+import app.powerzone.assignments.dto.BulkAssignmentRequest;
 import app.powerzone.common.SecurityUtils;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -44,6 +45,16 @@ public class AssignmentController {
                 SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), request);
         return ResponseEntity.created(URI.create("/api/v1/assignments/" + response.id()))
                 .body(response);
+    }
+
+    /** Asigna la misma rutina a varios miembros en una sola operacion. */
+    @PostMapping("/bulk")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TRAINER', 'SUPER_ADMIN')")
+    public ResponseEntity<List<AssignmentResponse>> assignBulk(
+            @Valid @RequestBody BulkAssignmentRequest request) {
+        List<AssignmentResponse> response = service.assignBulk(
+                SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), request);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{assignmentId}")

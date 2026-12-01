@@ -4,8 +4,8 @@
       <p class="pz-eyebrow">Seguimiento</p>
       <h1>Progreso</h1>
       <p>
-        Historial de cargas por ejercicio y resumen de evolución. Cada registro queda
-        asociado a tu cuenta y a la rutina que lo originó.
+        Historial de cargas por ejercicio, peso corporal e insights de evolución. Cada
+        registro queda asociado a tu cuenta y a la rutina que lo originó.
       </p>
     </div>
     <a class="pz-detail__link" routerLink="/app/routines">Ir a rutinas &rarr;</a>
@@ -29,6 +29,19 @@
           <small>kg</small>
         }
       </p>
+    </pz-card>
+    <pz-card title="Peso actual" subtitle="Último registro">
+      <p class="pz-stat">
+        {{ latestWeight()?.weightKg ?? '—' }}
+        @if (latestWeight()) {
+          <small>kg</small>
+        }
+      </p>
+      @if (weightDelta() !== null) {
+        <pz-badge [tone]="weightDelta()! > 0 ? 'warning' : weightDelta()! < 0 ? 'success' : 'info'">
+          {{ weightDelta()! > 0 ? '+' : '' }}{{ weightDelta() }} kg
+        </pz-badge>
+      }
     </pz-card>
   </section>
 
@@ -72,6 +85,59 @@
       </div>
     }
   </pz-card>
+
+  <section class="pz-progress__split">
+    <pz-card title="Insights" subtitle="Lectura automática de tu evolución">
+      @if (loadingInsights()) {
+        <p class="pz-muted">Analizando tu historial...</p>
+      } @else if (insights().length === 0) {
+        <p class="pz-muted">Aún no hay suficientes datos para generar insights.</p>
+      } @else {
+        <ul class="pz-insights">
+          @for (insight of insights(); track insight.title) {
+            <li class="pz-insights__item" [class]="'pz-insights__item pz-insights__item--' + insight.tone">
+              <strong>{{ insight.title }}</strong>
+              <p>{{ insight.detail }}</p>
+            </li>
+          }
+        </ul>
+      }
+    </pz-card>
+
+    <pz-card title="Peso corporal" subtitle="Un registro por día">
+      <form class="pz-weight-form" [formGroup]="weightForm" (ngSubmit)="saveWeight()" novalidate>
+        <label class="pz-field">
+          <span>Fecha</span>
+          <input type="date" formControlName="measuredOn" />
+        </label>
+        <label class="pz-field">
+          <span>Peso (kg)</span>
+          <input type="number" formControlName="weightKg" min="20" max="400" step="0.1" />
+        </label>
+        <label class="pz-field pz-weight-form__notes">
+          <span>Nota (opcional)</span>
+          <input type="text" formControlName="notes" placeholder="Ej. en ayunas" />
+        </label>
+        <button pz-button type="submit" [disabled]="savingWeight()">
+          {{ savingWeight() ? 'Guardando...' : 'Registrar peso' }}
+        </button>
+      </form>
+
+      @if (loadingWeights()) {
+        <p class="pz-muted">Cargando historial de peso...</p>
+      } @else if (weights().length > 0) {
+        <ul class="pz-weight-list">
+          @for (weight of weights().slice(0, 6); track weight.id) {
+            <li>
+              <span class="pz-mono">{{ weight.measuredOn }}</span>
+              <strong>{{ weight.weightKg }} kg</strong>
+              <span class="pz-muted">{{ weight.notes || '' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </pz-card>
+  </section>
 
   <pz-card title="Resumen por ejercicio" subtitle="Sesiones, mejor y última carga">
     @if (loadingSummary()) {

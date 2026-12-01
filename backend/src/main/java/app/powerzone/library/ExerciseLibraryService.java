@@ -45,4 +45,18 @@ public class ExerciseLibraryService {
     public List<String> categories() {
         return repository.categories();
     }
+
+    @Transactional(readOnly = true)
+    public ExerciseFacets facets(String term,
+                                 String muscleGroup,
+                                 String equipment,
+                                 String difficulty,
+                                 String category) {
+        return repository.facets(term, muscleGroup, equipment, difficulty, category);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> suggestions(String term) {
+        return repository.suggestions(term, 6);
+    }
 }

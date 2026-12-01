@@ -30,18 +30,20 @@ class NutritionServiceTest {
     private FoodRepository foods;
     @Mock
     private MealRepository meals;
+    @Mock
+    private NutritionTargetRepository targets;
 
     private NutritionService service;
 
     @BeforeEach
     void setUp() {
-        service = new NutritionService(foods, meals);
+        service = new NutritionService(foods, meals, targets);
     }
 
     @Test
     @DisplayName("registra una comida con el alimento y la cantidad indicados")
     void registersMeal() {
-        when(foods.findById(3L)).thenReturn(Optional.of(food(3L)));
+        when(foods.findByIdForUser(3L, 5L)).thenReturn(Optional.of(food(3L)));
         when(meals.insert(1L, 5L, LocalDate.of(2026, 11, 30),
                 "LUNCH", 3L, new BigDecimal("1.5"), "Con ensalada")).thenReturn(11L);
         when(meals.findByIdAndUser(11L, 5L)).thenReturn(Optional.of(entry(11L)));
@@ -58,7 +60,7 @@ class NutritionServiceTest {
     @Test
     @DisplayName("rechaza alimentos inexistentes")
     void rejectsUnknownFood() {
-        when(foods.findById(99L)).thenReturn(Optional.empty());
+        when(foods.findByIdForUser(99L, 5L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.register(5L, 1L, new CreateMealRequest(
                 null, "SNACK", 99L, BigDecimal.ONE, null)))
@@ -96,6 +98,40 @@ class NutritionServiceTest {
                         .isEqualTo("MEAL_NOT_FOUND"));
 
         verify(meals, never()).delete(11L, 5L);
+    }
+
+    @Test
+    @DisplayName("guarda el objetivo diario con macros por defecto en cero")
+    void savesTargetWithDefaults() {
+        when(targets.upsert(1L, 5L, 2200, BigDecimal.ZERO,
+                new BigDecimal("250"), BigDecimal.ZERO))
+                .thenReturn(new NutritionTarget(5L, 2200, BigDecimal.ZERO,
+                        new BigDecimal("250"), BigDecimal.ZERO));
+
+        var target = service.saveTarget(5L, 1L,
+                new app.powerzone.nutrition.dto.NutritionTargetRequest(
+                        2200, null, new BigDecimal("250"), null));
+
+        assertThat(target.calories()).isEqualTo(2200);
+        assertThat(target.carbsG()).isEqualByComparingTo("250");
+        assertThat(target.proteinG()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    @DisplayName("crea un alimento personalizado del usuario")
+    void createsCustomFood() {
+        when(foods.insertCustom(5L, "Batido casero", "CUSTOM", "1 vaso", 320,
+                new BigDecimal("30"), new BigDecimal("20"), new BigDecimal("12")))
+                .thenReturn(new Food(90L, "Batido casero", "CUSTOM", "1 vaso", 320,
+                        new BigDecimal("30"), new BigDecimal("20"), new BigDecimal("12"), true));
+
+        Food food = service.createFood(5L, new app.powerzone.nutrition.dto.CreateFoodRequest(
+                " Batido casero ", null, "1 vaso", 320,
+                new BigDecimal("30"), new BigDecimal("20"), new BigDecimal("12")));
+
+        assertThat(food.id()).isEqualTo(90L);
+        assertThat(food.name()).isEqualTo("Batido casero");
+        assertThat(food.category()).isEqualTo("CUSTOM");
     }
 
     private static Food food(long id) {

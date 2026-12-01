@@ -57,4 +57,51 @@ describe('NutritionService', () => {
       entries: [],
     });
   });
+
+  it('guarda el objetivo diario', () => {
+    service
+      .saveTarget({ calories: 2200, proteinG: 150, carbsG: 250, fatG: 70 })
+      .subscribe();
+
+    const request = http.expectOne('/api/v1/nutrition/target');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body.calories).toBe(2200);
+    request.flush({
+      userId: 5,
+      calories: 2200,
+      proteinG: 150,
+      carbsG: 250,
+      fatG: 70,
+    });
+  });
+
+  it('consulta el objetivo y crea alimentos personalizados', () => {
+    service.target().subscribe();
+    http.expectOne('/api/v1/nutrition/target').flush({
+      userId: 5,
+      calories: 2200,
+      proteinG: 150,
+      carbsG: 250,
+      fatG: 70,
+    });
+
+    service
+      .createFood({ name: 'Batido casero', serving: '1 vaso', calories: 320 })
+      .subscribe();
+
+    const request = http.expectOne('/api/v1/nutrition/foods');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body.name).toBe('Batido casero');
+    request.flush({
+      id: 90,
+      name: 'Batido casero',
+      category: 'CUSTOM',
+      serving: '1 vaso',
+      calories: 320,
+      proteinG: 30,
+      carbsG: 20,
+      fatG: 12,
+      active: true,
+    });
+  });
 });

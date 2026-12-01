@@ -33,7 +33,33 @@ export interface DailyNutrition {
   proteinG: number;
   carbsG: number;
   fatG: number;
+  target?: NutritionTarget | null;
   entries: MealEntry[];
+}
+
+export interface NutritionTarget {
+  userId: number;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+}
+
+export interface NutritionTargetPayload {
+  calories: number;
+  proteinG?: number | null;
+  carbsG?: number | null;
+  fatG?: number | null;
+}
+
+export interface CreateFoodPayload {
+  name: string;
+  category?: string | null;
+  serving: string;
+  calories: number;
+  proteinG?: number | null;
+  carbsG?: number | null;
+  fatG?: number | null;
 }
 
 export interface CreateMealPayload {

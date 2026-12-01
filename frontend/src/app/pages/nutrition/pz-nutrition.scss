@@ -95,6 +95,32 @@
   box-shadow: 0 0 0 3px var(--pz-primary-soft);
 }
 
+.pz-goal {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pz-goal__bar {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--pz-surface-alt);
+  border: 1px solid var(--pz-border);
+  overflow: hidden;
+}
+
+.pz-goal__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff6b7f, #ff8899);
+}
+
+.pz-goal .pz-muted {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
 .pz-meals {
   list-style: none;
   margin: 0;
