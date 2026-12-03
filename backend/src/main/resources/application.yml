@@ -36,6 +36,7 @@ springdoc:
     path: /api/docs-json
   swagger-ui:
     path: /api/docs
+    url: /api/docs-json
     operations-sorter: method
 
 powerzone:
