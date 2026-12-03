@@ -9,6 +9,14 @@ Fecha de corte de avance: **2 de diciembre de 2026** (70% backend y frontend).
 
 Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 
+## Estado del tablero en Jira (2026-12-03)
+
+- **Sprint 7** esta **activo** en Jira (iniciado el 3 de diciembre, cierre el 16 de diciembre).
+- **Sprint 5** tenia fechas erroneas (`2027-01-29 -> 2027-02-13`); quedaron corregidas a `2026-11-16 -> 2026-11-23`.
+- Los sprints 0 a 6 siguen en estado `future` en Jira aunque este documento los marca como cerrados: el trabajo se ejecuto, pero el tablero nunca se inicio. No se cerraron en masa porque el cierre es irreversible y reubica subtareas abiertas.
+- Se cerraron 28 subtareas duplicadas y se marcaron 9 canonicos entregados. Detalle en `docs/JIRA-SUBTASK-AUDIT.md`.
+- Quedan **36 subtareas unicas** en el alcance del Sprint 7 y **71 subtareas historicas** pendientes de verificacion contra el codigo.
+
 | Sprint | Fechas | Alcance | Estado |
 |---|---|---|---|
 | 0 - Foundation | 2026-10-05 → 2026-10-11 | Estructura, API base, esquema, frontend base, CI, IA | Cerrado |
