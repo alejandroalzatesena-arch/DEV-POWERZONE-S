@@ -14,6 +14,12 @@
 - Migracion `V7__progress_weight_nutrition_targets.sql` con RLS y `FORCE ROW LEVEL SECURITY` en las tablas nuevas.
 - Vista de progreso con insights, registro de peso y barras de objetivo en nutricion.
 - Listado verificable del corte en `docs/PROGRESS-TRACKING.md` (89 subtareas Done y 72 pendientes en Jira).
+- Control de acceso por QR dinamico firmado con HMAC-SHA256, TTL configurable y `jti` de un solo uso (`GET /api/v1/me/access-qr`, `POST /api/v1/access/validate`).
+- Asistencia automatica: el primer escaneo registra la entrada y el segundo la salida; historial por usuario y por sede (`GET /api/v1/attendance`).
+- Aforo en tiempo real y historico por hora (`/api/v1/attendance/occupancy` y `/occupancy/history`), capacidad maxima por sede y bloqueo de fila para evitar sobrecupo por concurrencia.
+- Auditoria de intentos ALLOW/DENY y administracion de dispositivos de recepcion (`/api/v1/access/attempts`, `/api/v1/access/devices`).
+- Pantallas Angular `/app/access` (QR del miembro), `/app/reception` (escaneo con camara), `/app/attendance` (aforo e historial) y `/app/access-devices`.
+- Migracion `V8__access_attendance_occupancy.sql` con RLS y `FORCE ROW LEVEL SECURITY`; suite backend en **201 tests, 0 fallos**.
 
 ### Replanificacion
 

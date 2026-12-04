@@ -102,3 +102,27 @@ efresh_tokens, password_reset_tokens. |
 - Pol?ticas RLS permiten operaci?n solo cuando gym_id coincide con current_setting('app.current_gym_id', true); si la GUC est? vac?a se permite para migraciones/bootstrap.
 - Tablas hijas sin gym_id se filtran por existencia de la fila padre en el gimnasio actual.
 - SUPER_ADMIN puede cambiar el tenant objetivo por request con X-Gym-Id; el backend valida rol y existencia del gimnasio.
+
+## V8 - Acceso QR, asistencia y aforo (Sprint 7)
+
+| Tabla | Proposito |
+|---|---|
+| `access_devices` | Tablets o celulares de recepcion autorizados por sede (`gym_id`, `code` unico). |
+| `access_credentials` | Credencial de acceso por miembro; revocarla invalida sus QR emitidos. |
+| `access_attempts` | Auditoria de cada intento con `result` ALLOW/DENY y `reason`. |
+| `attendance_sessions` | Sesion de asistencia con `check_in_at`, `check_out_at` y dispositivos de entrada/salida. |
+
+### Reglas
+
+- `access_devices` usa `uq_access_devices_gym_code`; una fila inactiva no se
+  acepta al validar.
+- `access_credentials` usa `uq_access_credentials_user` por sede y un `CHECK`
+  que exige `revoked_at` cuando `active = false`.
+- `uq_access_attempts_jti` (parcial, solo `ALLOW`) impide aceptar dos veces el
+  mismo token; los intentos `DENY` se registran sin romper la unicidad.
+- `uq_attendance_open_session` impide mas de una sesion abierta por usuario; el
+  segundo escaneo cierra la sesion existente.
+- `gyms.max_capacity` (V4) define el aforo; `AccessService` bloquea la fila del
+  gimnasio con `SELECT ... FOR UPDATE` antes de contar y abrir sesion.
+- Las cuatro tablas tienen RLS por `app.current_gym_id` y `FORCE ROW LEVEL
+  SECURITY`, verificado en `TenantRlsIntegrationTest`.

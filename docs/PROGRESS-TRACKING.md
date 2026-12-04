@@ -1,5 +1,8 @@
 # Seguimiento del corte de avance (2 de diciembre de 2026)
 
+> Actualizado el **4 de diciembre de 2026** con el avance real del Sprint 7.
+> Ver la seccion "Actualizacion Sprint 7" mas abajo.
+
 Fuente de verdad: Jira **PPP - PowerZone Project Planing**, proyecto con 161
 subtareas (79 backend, 47 frontend y 35 de QA).
 
@@ -13,10 +16,41 @@ subtareas); las subtareas de QA se reportan por separado.
 | Desarrollo (corte) | 89 | 126 | 70,6% |
 | QA (revisión cruzada) | 0 | 35 | 0% |
 
-Estado verificado en Jira el 2026-12-01: **89 subtareas Done** y **72 pendientes**
+Estado del corte historico (2026-12-01): **89 subtareas Done** y **72 pendientes**
 dentro del rango PPP-305..PPP-465. Las 12 historias del corte (PPP-22..PPP-33)
-están `Done`; PPP-34, PPP-35 y PPP-36 siguen `In Progress` y están asignadas al
-release `v0.9.0` / Sprint 7 (cierre anual 2026-12-16).
+están `Done`. En Jira, PPP-34, PPP-35 y PPP-36 ya figuran `Done`, aunque varias
+de sus subtareas siguen `To Do`; esa inconsistencia se documenta abajo.
+
+## Actualizacion Sprint 7 (2026-12-04)
+
+El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26
+subtareas**. Tras revisar el codigo y las pruebas se actualizo Jira con evidencia
+real:
+
+| Estado | Cantidad | Subtareas |
+|---|---:|---|
+| Done | 20 | PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 438, 439, 440, 442, 443, 445, 447, 449 |
+| In Progress | 5 | PPP-253, 441, 444, 446, 450 |
+| To Do | 1 | PPP-448 |
+
+- **In Progress:** PPP-441/446/450 tienen backend y pruebas, pero faltan specs
+  Angular (y concurrencia en 450); PPP-253 tiene niveles y badges, pero no
+  notificacion proactiva; PPP-444 expone sesiones y ocupacion por hora, pero no
+  un endpoint de agregados operativos.
+- **To Do:** PPP-448 no tiene reconciliacion ni reinicio del contador.
+- **Fuera de alcance:** PPP-239 `Done` (`descartado`, `sin-hardware`) y PPP-242
+  diferida al Sprint 8 (`diferido-sprint-8`).
+- **Subtareas ajenas al alcance:** PPP-389, 390, 392, 393, 419, 403, 406, 407,
+  408 y 410 pertenecen a PPP-34/35/36 (progreso, comidas y alimentos), historias
+  ya `Done`. Requieren verificacion y reubicacion de sprint.
+
+Evidencia: `develop` `5c82738` (rama `feat/PPP-34-46-access-qr-attendance`),
+migracion `V8`, modulo `app.powerzone.access` y pantallas `access-qr`,
+`reception`, `attendance` y `access-devices`. Suite backend: **201 tests, 0
+fallos**.
+
+Inventario Jira al 2026-12-04: **245 issues** (147 `Done`, 8 `In Progress`,
+90 `To Do`).
 
 ## Subtareas Done (89)
 
