@@ -13,7 +13,7 @@
 - Peso corporal con historial, delta y tendencia (`/api/v1/progress/weights`), estadisticas por ejercicio con 1RM estimado (`/api/v1/progress/stats/{id}`) e insights automaticos (`/api/v1/progress/insights`).
 - Migracion `V7__progress_weight_nutrition_targets.sql` con RLS y `FORCE ROW LEVEL SECURITY` en las tablas nuevas.
 - Vista de progreso con insights, registro de peso y barras de objetivo en nutricion.
-- Listado verificable del corte en `docs/PROGRESS-TRACKING.md` (89 subtareas Done y 72 pendientes en Jira).
+- Reconciliacion de las 79 subtareas historicas abiertas de S1-S6: 63 cerradas con evidencia de codigo y pruebas, 16 abiertas con deuda documentada; total **169/185 Done** (`docs/JIRA-HISTORICAL-AUDIT.md`).
 - Control de acceso por QR dinamico firmado con HMAC-SHA256, TTL configurable y `jti` de un solo uso (`GET /api/v1/me/access-qr`, `POST /api/v1/access/validate`).
 - Asistencia automatica: el primer escaneo registra la entrada y el segundo la salida; historial por usuario y por sede (`GET /api/v1/attendance`).
 - Aforo en tiempo real y historico por hora (`/api/v1/attendance/occupancy` y `/occupancy/history`), capacidad maxima por sede y bloqueo de fila para evitar sobrecupo por concurrencia.
@@ -33,6 +33,11 @@
 - `V5__rls_force.sql` activa `FORCE ROW LEVEL SECURITY` en las tablas con politicas para que RLS aplique tambien al rol dueno.
 - `TenantDataSourcePostProcessor` falla la peticion si no puede fijar el tenant y registra el error al limpiar la conexion.
 - El detalle de pagos valida el gimnasio del solicitante antes de devolver el recurso.
+
+### Documentacion
+
+- Nuevo `docs/JIRA-HISTORICAL-AUDIT.md` con la matriz de las 79 subtareas abiertas de S1-S6: 63 cerradas, 16 abiertas y evidencia por issue.
+- `README.md`, `docs/PROGRESS-TRACKING.md`, `docs/SPRINT-MAPPING.md` y `docs/JIRA-SUBTASK-AUDIT.md` actualizados al estado real (169/185 en S1-S6 y 20/26 en Sprint 7).
 
 ## [0.9.0] - 2026-12-16 - Sprint 7: cierre anual y corte de avance
 

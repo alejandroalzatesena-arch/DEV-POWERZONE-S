@@ -15,6 +15,9 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 - **Sprint 5** tenia fechas erroneas (`2027-01-29 -> 2027-02-13`); quedaron corregidas a `2026-11-16 -> 2026-11-23`.
 - Los sprints 0 a 6 siguen en estado `future` en Jira aunque este documento los marca como cerrados: el trabajo se ejecuto, pero el tablero nunca se inicio. No se cerraron en masa porque el cierre es irreversible y reubica subtareas abiertas.
 - Se cerraron 28 subtareas duplicadas y se marcaron 9 canonicos entregados. Detalle en `docs/JIRA-SUBTASK-AUDIT.md`.
+- **Reconciliacion historica (2026-12-04):** de las 79 subtareas abiertas de S1-S6, **63 se cerraron con codigo y pruebas** y **16 siguen abiertas**. Total S1-S6: **169/185 Done**. Detalle por issue en `docs/JIRA-HISTORICAL-AUDIT.md`.
+- Las 16 abiertas estan en S1 (PPP-59, 258), S2 (PPP-279, 282), S3 (PPP-71, 74), S5 (PPP-78, 349, 350, 424, 428, 431, 432) y S6 (PPP-365, 382, 385). Son cifrado en reposo, correo real, estado completado por ejercicio, CD, almacenamiento/media, catalogo ampliado y notificaciones.
+- Historias de S1-S6: **15 `Done`**; PPP-21 "Registro de Pagos (Backend)" sigue `To Do`.
 - El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26 subtareas**: **20 Done**, **5 In Progress** y **1 To Do**. PPP-239 se descarto (sin hardware) y PPP-242 se difirio al Sprint 8 (modo offline).
 - Las otras **10 subtareas** que Jira muestra en el Sprint 7 pertenecen a PPP-34/35/36 (progreso, comidas y base de alimentos), historias ya `Done`; estan fuera del alcance de acceso y requieren verificacion y reubicacion de sprint.
 
@@ -131,6 +134,8 @@ mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag
 `sprint-8`.
 
 El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
-esta replanificación. El listado verificable de las 89 subtareas `Done` y las 72
-pendientes está en `docs/PROGRESS-TRACKING.md`; las 15 historias del corte y sus
-subtareas quedaron asignadas a los sprints del nuevo calendario.
+esta replanificación. El estado verificable de las subtareas está en
+`docs/PROGRESS-TRACKING.md` (corte histórico) y en
+`docs/JIRA-HISTORICAL-AUDIT.md` (reconciliación 2026-12-04: 169/185 en S1-S6);
+las 15 historias del corte y sus subtareas quedaron asignadas a los sprints del
+nuevo calendario.

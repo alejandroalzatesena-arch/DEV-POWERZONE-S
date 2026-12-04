@@ -104,7 +104,9 @@ Ver `docs/BRANCHING.md` y `docs/COMMITS.md` para el detalle del proceso.
 | `docs/DATA-MODEL.md` | Tablas y reglas de persistencia |
 | `docs/PAYMENTS.md` | Contrato de pagos, pasarela, membresias y PCI-DSS |
 | `docs/SPRINT-MAPPING.md` | Alcance y estado de cada sprint |
-| `docs/PROGRESS-TRACKING.md` | Listado de subtareas Done y pendientes del corte del 2 dic |
+| `docs/PROGRESS-TRACKING.md` | Avance actual, Sprint 7 y reconciliacion historica |
+| `docs/JIRA-SUBTASK-AUDIT.md` | Auditoria de duplicados, canonicos y Sprint 7 |
+| `docs/JIRA-HISTORICAL-AUDIT.md` | Reconciliacion de las 79 subtareas abiertas de S1-S6 |
 | `docs/BRANCHING.md` | Ramas, PR, releases y protecciones |
 | `docs/COMMITS.md` | Convencion de mensajes y trazabilidad |
 
@@ -113,11 +115,15 @@ Ver `docs/BRANCHING.md` y `docs/COMMITS.md` para el detalle del proceso.
 Entrega acumulada hasta **Sprint 7 / v0.9.0** (corte actualizado 2026-12-04,
 cierre anual 2026-12-16):
 
-- Backend: **72 / 79 subtareas (91,1%)**.
-- Frontend: **37 / 47 subtareas (78,7%)**.
-- Global: **109 / 126 subtareas (86,5%)**.
+- Historico S1-S6: **169 / 185 subtareas Done (91,4%)** tras la reconciliacion
+  del 2026-12-04; quedan **16 abiertas** con deuda documentada.
 - Sprint 7 (acceso, asistencia y aforo): **20 / 26 subtareas Done**, 5 `In
   Progress` y 1 `To Do`.
+- Historias S1-S6: **15 / 16 Done**; PPP-21 "Registro de Pagos (Backend)"
+  sigue `To Do`.
+- Deuda historica abierta: cifrado en reposo, correo real, estado completado
+  por ejercicio, CD, almacenamiento/media, catalogo ampliado y notificaciones.
+  Detalle en `docs/JIRA-HISTORICAL-AUDIT.md`.
 
 | Sprint | Fechas | Estado |
 |---|---|---|
