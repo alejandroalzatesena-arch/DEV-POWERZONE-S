@@ -1,10 +1,38 @@
 # Seguimiento del corte de avance (2 de diciembre de 2026)
 
-> Actualizado el **4 de diciembre de 2026** con el avance real del Sprint 7.
-> Ver la seccion "Actualizacion Sprint 7" mas abajo.
+> Actualizado el **4 de diciembre de 2026** con el avance real del Sprint 7 y
+> la reconciliacion de las subtareas historicas de S1-S6.
 
-Fuente de verdad: Jira **PPP - PowerZone Project Planing**, proyecto con 161
-subtareas (79 backend, 47 frontend y 35 de QA).
+## Reconciliacion 2026-12-04 (estado actual)
+
+Se auditaron las **79 subtareas historicas abiertas** de los sprints 1 a 6
+contra codigo y pruebas automatizadas: **63 se cerraron con evidencia** y **16
+siguen abiertas**. El total historico S1-S6 queda en **169/185 Done**.
+
+| Sprint | Done | Total |
+|---|---:|---:|
+| S1 - Auth y usuarios | 25 | 27 |
+| S2 - Rutinas | 18 | 20 |
+| S3 - Pagos | 30 | 32 |
+| S4.1 - Complemento M4 | 34 | 34 |
+| S5 - Biblioteca y creador | 35 | 42 |
+| S6 - Tracking | 27 | 30 |
+| **Total S1-S6** | **169** | **185** |
+
+- Sprint 7: **20/26 Done**, 5 `In Progress` y 1 `To Do` (detalle abajo).
+- Historias: **15 `Done`**; PPP-21 "Registro de Pagos (Backend)" sigue `To Do`.
+- Inventario Jira: **466 issues**; 404 subtareas (211 `Done`, 193 abiertas) y
+  40 historias (19 `Done`, 21 abiertas).
+- Las 16 abiertas son: PPP-59, 258, 279, 282, 71, 74, 78, 349, 350, 424, 428,
+  431, 432, 365, 382 y 385. Motivos y evidencia en
+  `docs/JIRA-HISTORICAL-AUDIT.md`.
+
+El resto de este documento describe el **corte historico del 2026-12-01** y se
+conserva como registro. Ese corte midio un subconjunto de 161 subtareas
+(PPP-305..PPP-465); el proyecto completo tiene hoy 404.
+
+Fuente de verdad: Jira **PPP - PowerZone Project Planing**. El corte historico
+uso 161 subtareas (79 backend, 47 frontend y 35 de QA).
 
 El corte acordado mide el avance de **desarrollo** (backend + frontend = 126
 subtareas); las subtareas de QA se reportan por separado.
@@ -49,8 +77,8 @@ migracion `V8`, modulo `app.powerzone.access` y pantallas `access-qr`,
 `reception`, `attendance` y `access-devices`. Suite backend: **201 tests, 0
 fallos**.
 
-Inventario Jira al 2026-12-04: **245 issues** (147 `Done`, 8 `In Progress`,
-90 `To Do`).
+Inventario Jira tras la reconciliacion del 2026-12-04: **466 issues**; 404
+subtareas (211 `Done`, 193 abiertas) y 40 historias (19 `Done`, 21 abiertas).
 
 ## Subtareas Done (89)
 

@@ -1,5 +1,10 @@
 # Auditoria de subtareas en Jira
 
+> **Actualizado el 2026-12-04.** Las cifras de este documento son el snapshot
+> del 2026-12-03 (limpieza de duplicados y Sprint 7). La reconciliacion final de
+> las 79 subtareas historicas esta en `docs/JIRA-HISTORICAL-AUDIT.md`: **63
+> cerradas con evidencia y 16 abiertas**, total S1-S6 **169/185 Done**.
+
 Fecha: 2026-12-03
 Proyecto: PPP (PowerZone)
 Alcance: subtareas de las historias PPP-17 a PPP-36 y PPP-44 a PPP-46
@@ -162,7 +167,7 @@ Fuera de alcance: PPP-239 (descartado, sin hardware) y PPP-242 (diferido al Spri
 
 Las historias de los sprints 1 a 6 tienen una segunda generacion de subtareas detalladas (por ejemplo PPP-257 a PPP-291, PPP-270 a PPP-284, PPP-292 a PPP-300) que **siguen en `To Do`** aunque el codigo y los tests existen segun `docs/SPRINT-MAPPING.md`.
 
-No se marcaron en masa porque la regla del proyecto es no pasar a `Done` sin verificar codigo y tests uno por uno. Quedan **71 subtareas historicas sin verificar**. El repositorio y `SPRINT-MAPPING.md` siguen siendo la fuente de verdad del trabajo entregado hasta que se haga esa verificacion.
+No se marcaron en masa porque la regla del proyecto es no pasar a `Done` sin verificar codigo y tests uno por uno. Quedaban **71 subtareas historicas sin verificar**; la reconciliacion del 2026-12-04 cerro 63 de las 79 abiertas y dejo 16 con deuda documentada (`docs/JIRA-HISTORICAL-AUDIT.md`).
 
 ## Correccion al conteo anterior
 
@@ -194,4 +199,27 @@ de evidencia por subtarea:
   verificacion y reubicacion de sprint.
 - **Fuera de alcance:** PPP-239 `Done` (sin hardware) y PPP-242 diferida.
 
-Inventario Jira al 2026-12-04: **245 issues** (147 `Done`, 8 `In Progress`, 90 `To Do`).
+Inventario Jira al 2026-12-04: **466 issues**; 404 subtareas (211 `Done`, 193
+abiertas) y 40 historias (19 `Done`, 21 abiertas).
+
+## Actualizacion 2026-12-04: reconciliacion historica
+
+Se auditaron una por una las 79 subtareas historicas abiertas de S1-S6 contra
+codigo y pruebas. Resultado: **63 cerradas con comentario de evidencia** y
+**16 abiertas** con comentario de faltante.
+
+| Sprint | Done final | Total | Abiertas |
+|---|---:|---:|---:|
+| S1 - Auth y usuarios | 25 | 27 | 2 |
+| S2 - Rutinas | 18 | 20 | 2 |
+| S3 - Pagos | 30 | 32 | 2 |
+| S4.1 - Complemento M4 | 34 | 34 | 0 |
+| S5 - Biblioteca y creador | 35 | 42 | 7 |
+| S6 - Tracking | 27 | 30 | 3 |
+| **Total** | **169** | **185** | **16** |
+
+Abiertas: PPP-59, 258, 279, 282, 71, 74, 78, 349, 350, 424, 428, 431, 432,
+365, 382 y 385. El detalle por issue y la evidencia estan en
+`docs/JIRA-HISTORICAL-AUDIT.md`. Las historias de S1-S6 quedan en 15 `Done` y
+PPP-21 en `To Do`. Los sprints siguen en `future` para no falsear la fecha de
+cierre.
