@@ -168,6 +168,30 @@ No se marcaron en masa porque la regla del proyecto es no pasar a `Done` sin ver
 
 El informe inicial decia "116 pendientes unicas". Tras cerrar duplicados y verificar canonicos, el numero real es:
 
-- **36** pendientes unicas de Sprint 7 (en alcance).
+- **36** pendientes unicas de Sprint 7 (26 de acceso + 10 ajenas al alcance).
 - **71** historicas sin verificar (sprints 1 a 6).
 - **11** etiquetadas como obsoletas, diferidas o pendientes de verificacion.
+
+## Actualizacion 2026-12-04: Sprint 7 con evidencia
+
+Se reviso el codigo y las pruebas del modulo de acceso (`develop` `5c82738`,
+rama `feat/PPP-34-46-access-qr-attendance`) y se actualizo Jira con comentario
+de evidencia por subtarea:
+
+| Estado | Cantidad | Subtareas |
+|---|---:|---|
+| Done | 20 | PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 438, 439, 440, 442, 443, 445, 447, 449 |
+| In Progress | 5 | PPP-253, 441, 444, 446, 450 |
+| To Do | 1 | PPP-448 |
+
+- **PPP-441/446/450:** backend y pruebas listos; faltan specs Angular (y prueba
+  de concurrencia en 450).
+- **PPP-253:** niveles y badges implementados; falta notificacion proactiva.
+- **PPP-444:** sesiones y ocupacion por hora; falta endpoint de agregados.
+- **PPP-448:** sin reconciliacion ni reinicio del contador.
+- **Cuentas:** PPP-34/35/36 siguen `Done`; sus 10 subtareas (389, 390, 392, 393,
+  419, 403, 406, 407, 408, 410) quedan fuera del alcance de acceso y requieren
+  verificacion y reubicacion de sprint.
+- **Fuera de alcance:** PPP-239 `Done` (sin hardware) y PPP-242 diferida.
+
+Inventario Jira al 2026-12-04: **245 issues** (147 `Done`, 8 `In Progress`, 90 `To Do`).

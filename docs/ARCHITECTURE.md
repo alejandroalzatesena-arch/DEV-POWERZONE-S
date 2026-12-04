@@ -24,8 +24,9 @@ app.powerzone
 ├── users/      perfiles, roles y administracion de usuarios
 ├── routines/   catalogo de ejercicios, motor de generacion, progreso
 ├── billing/    planes, pagos, pasarela, membresias y comprobantes
+├── access/     QR dinamico, validacion de acceso, asistencia y aforo
 ├── realtime/   WebSocket nativo (notificaciones y aforo)
-└── ...         modulos de sprints futuros (access, classes, reports, ...)
+└── ...         modulos de sprints futuros (classes, reports, ...)
 ```
 
 Reglas:

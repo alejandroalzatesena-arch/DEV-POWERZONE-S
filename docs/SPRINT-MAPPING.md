@@ -3,19 +3,20 @@
 Fuente de verdad: Jira **PPP - PowerZone Project Planing** y Notion
 "Plan de desarrollo y gobierno de Jira".
 
-Fecha de corte de avance: **2 de diciembre de 2026** (70% backend y frontend).
+Fecha de corte de avance: **4 de diciembre de 2026** (Sprint 7 en curso).
 
 Último corte del año: **16 de diciembre de 2026** (cierre del Sprint 7, `v0.9.0`).
 
 Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 
-## Estado del tablero en Jira (2026-12-03)
+## Estado del tablero en Jira (2026-12-04)
 
-- **Sprint 7** esta **activo** en Jira (iniciado el 3 de diciembre, cierre el 16 de diciembre).
+- **Sprint 7** esta **activo** en Jira (`2026-11-30T10:00Z -> 2026-12-17T04:59Z`) y cierra el 16 de diciembre de 2026.
 - **Sprint 5** tenia fechas erroneas (`2027-01-29 -> 2027-02-13`); quedaron corregidas a `2026-11-16 -> 2026-11-23`.
 - Los sprints 0 a 6 siguen en estado `future` en Jira aunque este documento los marca como cerrados: el trabajo se ejecuto, pero el tablero nunca se inicio. No se cerraron en masa porque el cierre es irreversible y reubica subtareas abiertas.
 - Se cerraron 28 subtareas duplicadas y se marcaron 9 canonicos entregados. Detalle en `docs/JIRA-SUBTASK-AUDIT.md`.
-- Quedan **36 subtareas unicas** en el alcance del Sprint 7 y **71 subtareas historicas** pendientes de verificacion contra el codigo.
+- El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26 subtareas**: **20 Done**, **5 In Progress** y **1 To Do**. PPP-239 se descarto (sin hardware) y PPP-242 se difirio al Sprint 8 (modo offline).
+- Las otras **10 subtareas** que Jira muestra en el Sprint 7 pertenecen a PPP-34/35/36 (progreso, comidas y base de alimentos), historias ya `Done`; estan fuera del alcance de acceso y requieren verificacion y reubicacion de sprint.
 
 | Sprint | Fechas | Alcance | Estado |
 |---|---|---|---|
@@ -27,7 +28,7 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 | 4.1 - Complemento M4 | 2026-11-09 → 2026-11-15 | Multi-tenant, admin y reportes | Cerrado |
 | 5 - Biblioteca y creador | 2026-11-16 → 2026-11-22 | Catalogo, guias, buscador y rutinas manuales | Cerrado |
 | 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
-| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (70% al 2 dic) |
+| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (20/26 Done al 4 dic) |
 | 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Planificado |
 | 9 - Notificaciones | 2027-01-07 → 2027-01-27 | Push, mensajeria y chatbot | Planificado |
 | 10 - Inventario y guias | 2027-01-28 → 2027-02-17 | Inventario y mantenimiento | Planificado |
@@ -95,11 +96,35 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 | PPP-323 | Navegacion por rol, `roleGuard` y service de autenticación por rol |
 | PPP-235 | Panel de miembro y panel de staff con datos reales de la API |
 
+## Sprint 7 - Control de acceso (en curso al 2026-12-04)
+
+Implementado en `develop` (`5c82738`, rama `feat/PPP-34-46-access-qr-attendance`):
+
+| Jira | Entregable | Estado |
+|---|---|---|
+| PPP-240, PPP-241, PPP-243, PPP-244 | Verificacion de membresia, API de validacion, auditoria y mensajes de decision | Done |
+| PPP-438, PPP-439, PPP-440 | Dispositivos y credenciales, comunicacion con la API y administracion Angular | Done |
+| PPP-245, PPP-246, PPP-247, PPP-248 | Servicio, esquema y consultas de asistencia; check-in automatico | Done |
+| PPP-442, PPP-443, PPP-445 | Check-out, anti-duplicados y historial Angular | Done |
+| PPP-249, PPP-250, PPP-251, PPP-252, PPP-447, PPP-449 | Aforo actual, capacidad, panel staff e historico por hora | Done |
+| PPP-441, PPP-446, PPP-450 | Pruebas del flujo QR, asistencia y aforo | In Progress (backend listo; faltan specs Angular y concurrencia) |
+| PPP-253 | Alertas por cercania o superacion de aforo | In Progress (niveles y badges; falta notificacion) |
+| PPP-444 | Agregados operativos para reportes | In Progress (listado y ocupacion por hora; falta endpoint de agregados) |
+| PPP-448 | Reconciliar / reiniciar contador de aforo | To Do |
+| PPP-239 | Integracion con hardware fisico | Done (descartado, `sin-hardware`) |
+| PPP-242 | Modo offline con sincronizacion | Diferido al Sprint 8 (`diferido-sprint-8`) |
+
+Evidencia tecnica: `V8__access_attendance_occupancy.sql`, `AccessService`,
+`AttendanceService`, `AccessController`, `QrTokenService` y las pantallas
+`access-qr`, `reception`, `attendance` y `access-devices`. Suite backend:
+**201 tests, 0 fallos**.
+
 ## Pendiente para la siguiente sesion
 
-El corte de avance del **2 de diciembre de 2026** deja backend y frontend en 70%.
-El **16 de diciembre de 2026** se cierra el Sprint 7 con el release `sprint-7` /
-`v0.9.0`.
+El Sprint 7 cierra el **16 de diciembre de 2026** con el release `sprint-7` /
+`v0.9.0`. Antes del cierre falta: specs Angular del modulo de acceso, smoke test
+real del flujo QR con camara, endpoint de agregados operativos (PPP-444),
+reconciliacion de aforo (PPP-448) y alertas proactivas (PPP-253).
 
 Comenzar en **Sprint 8 - Clases y reservas** (2026-12-17 → 2027-01-06) usando el
 mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag

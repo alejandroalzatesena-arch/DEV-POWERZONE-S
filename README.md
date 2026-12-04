@@ -110,12 +110,14 @@ Ver `docs/BRANCHING.md` y `docs/COMMITS.md` para el detalle del proceso.
 
 ## Estado del proyecto
 
-Entrega acumulada hasta **Sprint 7 / v0.9.0** (corte de avance 2026-12-02,
+Entrega acumulada hasta **Sprint 7 / v0.9.0** (corte actualizado 2026-12-04,
 cierre anual 2026-12-16):
 
-- Backend: **56 / 79 subtareas (70,9%)**.
-- Frontend: **33 / 47 subtareas (70,2%)**.
-- Global: **89 / 126 subtareas (70,6%)**.
+- Backend: **72 / 79 subtareas (91,1%)**.
+- Frontend: **37 / 47 subtareas (78,7%)**.
+- Global: **109 / 126 subtareas (86,5%)**.
+- Sprint 7 (acceso, asistencia y aforo): **20 / 26 subtareas Done**, 5 `In
+  Progress` y 1 `To Do`.
 
 | Sprint | Fechas | Estado |
 |---|---|---|
@@ -127,7 +129,7 @@ cierre anual 2026-12-16):
 | 4.1 - Complemento M4 | 09 - 15 nov 2026 | Cerrado (v0.6.0, tag sprint-4.1) |
 | 5 - Biblioteca y creador | 16 - 22 nov 2026 | Cerrado (v0.7.0, tag sprint-5) |
 | 6 - Tracking | 23 - 29 nov 2026 | Cerrado (v0.8.0, tag sprint-6) |
-| 7 - Control de acceso | 30 nov - 16 dic 2026 | En curso (v0.9.0, tag sprint-7) |
+| 7 - Control de acceso | 30 nov - 16 dic 2026 | En curso (20/26 Done al 4 dic; v0.9.0, tag sprint-7) |
 | 8 - Clases y reservas | 17 dic 2026 - 06 ene 2027 | Planificado |
 | 9 - Notificaciones | 07 - 27 ene 2027 | Planificado |
 | 10 - Inventario y guias | 28 ene - 17 feb 2027 | Planificado |
@@ -136,6 +138,22 @@ cierre anual 2026-12-16):
 
 Los sprints 8 a 12 quedan planificados en Jira para el cierre del 31 de marzo
 de 2027.
+
+### Control de acceso (Sprint 7)
+
+- QR dinamico firmado con HMAC-SHA256, TTL configurable y token de un solo uso;
+  el miembro lo muestra en `/app/access`.
+- Recepcion escanea con la camara desde `/app/reception`; el primer escaneo
+  registra entrada y el segundo salida.
+- Aforo en tiempo real e historico por hora en `/app/attendance`, con capacidad
+  maxima por sede y bloqueo de fila para evitar sobrecupo por concurrencia.
+- Auditoria de intentos ALLOW/DENY y administracion de dispositivos autorizados
+  en `/app/access-devices` (SUPER_ADMIN).
+- Endpoints: `GET /api/v1/me/access-qr`, `POST /api/v1/access/validate`,
+  `GET /api/v1/access/attempts`, `GET|POST /api/v1/access/devices`,
+  `PATCH /api/v1/access/devices/{id}`, `GET /api/v1/attendance`,
+  `GET /api/v1/attendance/occupancy` y
+  `GET /api/v1/attendance/occupancy/history`.
 
 ### Complemento M4 (Sprint 4.1)
 
