@@ -79,6 +79,33 @@ export const routes: Routes = [
           import('./pages/progress/pz-progress').then((m) => m.PzProgress),
       },
       {
+        path: 'access',
+        title: 'Mi QR de acceso | PowerZone',
+        loadComponent: () =>
+          import('./pages/access-qr/pz-access-qr').then((m) => m.PzAccessQr),
+      },
+      {
+        path: 'reception',
+        title: 'Recepcion | PowerZone',
+        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () =>
+          import('./pages/reception/pz-reception').then((m) => m.PzReception),
+      },
+      {
+        path: 'attendance',
+        title: 'Asistencia y aforo | PowerZone',
+        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () =>
+          import('./pages/attendance/pz-attendance').then((m) => m.PzAttendance),
+      },
+      {
+        path: 'access-devices',
+        title: 'Dispositivos de acceso | PowerZone',
+        canActivate: [roleGuard(['SUPER_ADMIN'])],
+        loadComponent: () =>
+          import('./pages/access-devices/pz-access-devices').then((m) => m.PzAccessDevices),
+      },
+      {
         path: 'library',
         title: 'Biblioteca de ejercicios | PowerZone',
         loadComponent: () =>

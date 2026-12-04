@@ -127,6 +127,11 @@ public class QrTokenService {
                 expiresAt);
     }
 
+    /** Vigencia configurada de cada token, en segundos. */
+    public long ttlSeconds() {
+        return ttlSeconds;
+    }
+
     private String sign(String data) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);

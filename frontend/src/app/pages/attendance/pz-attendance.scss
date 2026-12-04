@@ -1,0 +1,78 @@
+.pz-stat {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #ff6b7f;
+  line-height: 1;
+}
+.pz-stat small { font-size: 0.42em; color: var(--pz-muted); margin-left: 0.25rem; letter-spacing: 0; }
+
+.pz-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+.pz-field { display: grid; gap: 0.4rem; }
+.pz-field > span { font-size: 0.78rem; font-weight: 600; color: var(--pz-text); }
+.pz-field input {
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid var(--pz-border);
+  background: var(--pz-surface-alt);
+  color: var(--pz-text);
+  color-scheme: dark;
+}
+.pz-field input:focus { outline: none; border-color: rgba(200,16,46,.7); box-shadow: 0 0 0 3px var(--pz-primary-soft); }
+
+.pz-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(48px, 1fr);
+  gap: 0.6rem;
+  align-items: end;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  min-height: 220px;
+}
+.pz-bar-col { display: grid; gap: 0.5rem; justify-items: center; min-width: 48px; }
+.pz-bar-track {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pz-bar-fill {
+  width: 100%;
+  min-height: 2px;
+  background: linear-gradient(180deg, #ff6b7f, #c8102e);
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+}
+.pz-bar-value {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fff;
+  padding-top: 0.25rem;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.pz-bar-label {
+  font-size: 0.62rem;
+  color: var(--pz-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pz-table-wrap { overflow-x: auto; }
+.pz-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.pz-table th, .pz-table td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--pz-border); }
+.pz-table th { color: var(--pz-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }

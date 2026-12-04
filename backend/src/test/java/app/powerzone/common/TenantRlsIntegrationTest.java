@@ -134,7 +134,9 @@ class TenantRlsIntegrationTest {
                 "users", "routines", "membership_plans", "gym_payment_methods",
                 "payments", "memberships", "payment_events", "payment_receipts",
                 "routine_days", "routine_exercises", "exercise_progress",
-                "refresh_tokens", "password_reset_tokens");
+                "refresh_tokens", "password_reset_tokens",
+                "access_devices", "access_credentials", "access_attempts",
+                "attendance_sessions");
 
         try (Connection owner = ownerConnection();
              Statement st = owner.createStatement();

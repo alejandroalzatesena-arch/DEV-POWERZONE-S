@@ -1,0 +1,23 @@
+.pz-device-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+.pz-field { display: grid; gap: 0.4rem; min-width: 200px; }
+.pz-field > span { font-size: 0.78rem; font-weight: 600; color: var(--pz-text); }
+.pz-field input {
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid var(--pz-border);
+  background: var(--pz-surface-alt);
+  color: var(--pz-text);
+}
+.pz-field input:focus { outline: none; border-color: rgba(200,16,46,.7); box-shadow: 0 0 0 3px var(--pz-primary-soft); }
+.pz-alert { padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.9rem; }
+.pz-alert--error { background: var(--pz-danger-soft); color: #ff9aaa; border: 1px solid rgba(255,77,109,.25); }
+.pz-table-wrap { overflow-x: auto; }
+.pz-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.pz-table th, .pz-table td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--pz-border); }
+.pz-table th { color: var(--pz-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
