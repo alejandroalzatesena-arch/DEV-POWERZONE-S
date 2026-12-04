@@ -39,6 +39,13 @@ export class PzShell {
   private readonly memberNavItems: NavItem[] = [
     { label: 'Panel', path: '/app/dashboard', exact: true, hint: 'Resumen general', icon: 'dashboard' },
     {
+      label: 'Mi QR',
+      path: '/app/access',
+      exact: false,
+      hint: 'Entrada y salida por QR',
+      icon: 'access',
+    },
+    {
       label: 'Rutinas',
       path: '/app/routines',
       exact: false,
@@ -90,7 +97,21 @@ export class PzShell {
   ];
 
   private readonly staffNavItems: NavItem[] = [
-    ...this.memberNavItems.slice(0, 6),
+    ...this.memberNavItems.slice(0, 7),
+    {
+      label: 'Recepcion',
+      path: '/app/reception',
+      exact: false,
+      hint: 'Escaneo QR de acceso',
+      icon: 'access',
+    },
+    {
+      label: 'Asistencia',
+      path: '/app/attendance',
+      exact: false,
+      hint: 'Entradas, salidas y aforo',
+      icon: 'attendance',
+    },
     {
       label: 'Miembros',
       path: '/app/members',
@@ -112,11 +133,18 @@ export class PzShell {
       hint: 'Ingresos y uso',
       icon: 'progress',
     },
-    ...this.memberNavItems.slice(6),
+    ...this.memberNavItems.slice(7),
   ];
 
   private readonly superAdminNavItems: NavItem[] = [
-    ...this.staffNavItems.slice(0, 9),
+    ...this.staffNavItems.slice(0, 12),
+    {
+      label: 'Dispositivos',
+      path: '/app/access-devices',
+      exact: false,
+      hint: 'Tablets y celulares de recepcion',
+      icon: 'settings',
+    },
     {
       label: 'Gimnasios',
       path: '/app/gyms',
@@ -124,7 +152,7 @@ export class PzShell {
       hint: 'Administracion multi-gimnasio',
       icon: 'settings',
     },
-    ...this.staffNavItems.slice(9),
+    ...this.staffNavItems.slice(12),
   ];
 
   protected readonly visibleNavItems = computed(() => {

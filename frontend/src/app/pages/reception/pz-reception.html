@@ -1,0 +1,111 @@
+<div class="pz-page pz-reception-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Recepcion</p>
+      <h1>Escaner de acceso</h1>
+      <p>Escanea el QR del miembro con la camara. El primer escaneo marca entrada; el segundo, salida.</p>
+    </div>
+    <div class="pz-reception__actions">
+      @if (scanning()) {
+        <button pz-button variant="ghost" type="button" (click)="stopScanner()">Detener camara</button>
+      } @else {
+        <button pz-button type="button" (click)="startScanner()">Iniciar camara</button>
+      }
+    </div>
+  </header>
+
+  <section class="pz-reception-layout">
+    <pz-card title="Camara" subtitle="Apunta al codigo QR del miembro">
+      <div class="pz-scan-frame" [class.pz-scan-frame--active]="scanning()">
+        <video id="pz-scan-video" class="pz-scan-video" autoplay playsinline muted></video>
+        @if (!scanning()) {
+          <div class="pz-scan-overlay">
+            <p>{{ cameraError() || 'La camara esta detenida.' }}</p>
+            <button pz-button type="button" (click)="startScanner()">Activar camara</button>
+          </div>
+        }
+      </div>
+      <div class="pz-device-row">
+        <label class="pz-field">
+          <span>Codigo de dispositivo (opcional)</span>
+          <input type="text" [ngModel]="deviceCode()" (ngModelChange)="deviceCode.set($event)" placeholder="tablet-recepcion-1" />
+        </label>
+        <button pz-button variant="ghost" type="button" (click)="saveDeviceCode()">Guardar</button>
+      </div>
+      <p class="pz-muted pz-scan-hint">Si el navegador pide permiso de camara, concedelo. El codigo de dispositivo permite identificar la tablet en la auditoria.</p>
+      @if (cameraError()) {
+        <p class="pz-alert pz-alert--error" role="alert">{{ cameraError() }}</p>
+      }
+    </pz-card>
+
+    <div class="pz-reception-side">
+      <pz-card title="Resultado" [subtitle]="stateLabel(decision())">
+        @if (decision(); as d) {
+          <div class="pz-decision" [class.pz-decision--allow]="d.allowed" [class.pz-decision--deny]="!d.allowed">
+            <div class="pz-decision__badge">
+              <pz-badge [tone]="d.allowed ? 'success' : 'danger'">{{ d.allowed ? 'AUTORIZADO' : 'DENEGADO' }}</pz-badge>
+              <span class="pz-decision__reason">{{ reasonLabel(d.reason) }}</span>
+            </div>
+            <p class="pz-decision__name">{{ d.memberName || 'Miembro no identificado' }}</p>
+            <p class="pz-decision__message">{{ d.message }}</p>
+            <dl class="pz-decision__meta">
+              <div><dt>Miembro</dt><dd>{{ d.userId ?? '—' }}</dd></div>
+              <div><dt>Membresia</dt><dd>{{ d.membershipState || '—' }}</dd></div>
+              <div><dt>Hora</dt><dd>{{ d.attendanceSince ? (d.attendanceSince | date:'shortTime') : '—' }}</dd></div>
+            </dl>
+          </div>
+        } @else {
+          <pz-empty-state heading="Listo para escanear" description="Cuando se lea un QR valido, aqui veras si la entrada fue autorizada." mark="SCAN" />
+        }
+      </pz-card>
+
+      <pz-card title="Aforo" subtitle="Ocupacion actual de la sede">
+        @if (occupancy(); as occ) {
+          <div class="pz-occupancy">
+            <p class="pz-occupancy__value">
+              {{ occ.current }}<span class="pz-occupancy__sep">/</span><small>{{ occ.maxCapacity || '—' }}</small>
+            </p>
+            <pz-badge [tone]="occupancyTone()">{{ occupancyLabel() }}</pz-badge>
+            @if (occ.maxCapacity > 0) {
+              <div class="pz-occupancy__bar" aria-hidden="true">
+                <span class="pz-occupancy__fill" [style.width.%]="occ.percent > 100 ? 100 : occ.percent"></span>
+              </div>
+              <p class="pz-muted">{{ occ.percent }}% de capacidad</p>
+            } @else {
+              <p class="pz-muted">La sede no tiene capacidad maxima configurada.</p>
+            }
+          </div>
+        } @else {
+          <p class="pz-muted">El aforo aparece despues del primer escaneo.</p>
+        }
+      </pz-card>
+    </div>
+  </section>
+
+  <pz-card title="Ultimos intentos" subtitle="Auditoria reciente">
+    @if (loadingAttempts()) {
+      <p class="pz-muted">Cargando intentos...</p>
+    } @else if (attempts().length === 0) {
+      <p class="pz-muted">Aun no hay intentos registrados.</p>
+    } @else {
+      <div class="pz-table-wrap">
+        <table class="pz-table">
+          <thead>
+            <tr><th>Hora</th><th>Miembro</th><th>Resultado</th><th>Motivo</th><th>Dispositivo</th></tr>
+          </thead>
+          <tbody>
+            @for (a of attempts(); track a.id) {
+              <tr>
+                <td class="pz-muted">{{ a.occurredAt | date:'short' }}</td>
+                <td>{{ a.memberName || ('Usuario #' + (a.userId ?? '—')) }}</td>
+                <td><pz-badge [tone]="a.result === 'ALLOW' ? 'success' : 'danger'">{{ a.result === 'ALLOW' ? 'Permitido' : 'Denegado' }}</pz-badge></td>
+                <td>{{ reasonLabel(a.reason) }}</td>
+                <td class="pz-muted">{{ a.deviceName || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </pz-card>
+</div>

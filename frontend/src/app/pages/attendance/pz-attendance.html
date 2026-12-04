@@ -1,0 +1,101 @@
+<div class="pz-page pz-attendance-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Asistencia</p>
+      <h1>Control de asistencia</h1>
+      <p>{{ isStaff() ? 'Historial de entradas y salidas de la sede, con aforo actual e historico.' : 'Tu historial de entradas y salidas en el gimnasio.' }}</p>
+    </div>
+  </header>
+
+  <section class="pz-grid">
+    <pz-card title="Aforo actual" subtitle="Personas dentro ahora">
+      @if (occupancy(); as occ) {
+        <p class="pz-stat">
+          {{ occ.current }}
+          @if (occ.maxCapacity > 0) { <small>/ {{ occ.maxCapacity }}</small> }
+        </p>
+        <pz-badge [tone]="occupancyTone()">{{ occupancyLabel() }}</pz-badge>
+      } @else {
+        <p class="pz-muted">Sin datos.</p>
+      }
+    </pz-card>
+    <pz-card title="Sesiones" subtitle="Registros en la vista">
+      <p class="pz-stat">{{ sessions().length }}</p>
+    </pz-card>
+    <pz-card title="Dentro ahora" subtitle="Sesiones abiertas">
+      <p class="pz-stat">{{ occupancy()?.current ?? '—' }}</p>
+    </pz-card>
+  </section>
+
+  @if (isStaff()) {
+    <pz-card title="Filtro" subtitle="Rango de fechas">
+      <div class="pz-filter-row">
+        <label class="pz-field">
+          <span>Desde</span>
+          <input type="datetime-local" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+        </label>
+        <label class="pz-field">
+          <span>Hasta</span>
+          <input type="datetime-local" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+        </label>
+        <button pz-button type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando...' : 'Aplicar' }}</button>
+      </div>
+    </pz-card>
+
+    <pz-card title="Historial de aforo" subtitle="Ocupacion por hora">
+      @if (history().length === 0) {
+        <pz-empty-state heading="Sin datos de aforo" description="Cuando haya entradas y salidas registradas veras la ocupacion por hora." mark="A" />
+      } @else {
+        <div class="pz-bars" aria-label="Ocupacion por hora">
+          @for (point of history(); track point.bucket) {
+            <div class="pz-bar-col">
+              <div class="pz-bar-track">
+                <div class="pz-bar-fill" [style.height.%]="(point.occupancy / maxHistory()) * 100" [title]="point.occupancy + ' personas'">
+                  <span class="pz-bar-value">{{ point.occupancy }}</span>
+                </div>
+              </div>
+              <span class="pz-bar-label">{{ point.bucket | date:'dd/MM HH:mm' }}</span>
+            </div>
+          }
+        </div>
+      }
+    </pz-card>
+  }
+
+  <pz-card title="Historial de sesiones" subtitle="Entradas y salidas">
+    @if (loading()) {
+      <p class="pz-muted">Cargando asistencia...</p>
+    } @else if (sessions().length === 0) {
+      <pz-empty-state heading="Sin asistencias" description="Aun no hay sesiones registradas en este rango." mark="H" />
+    } @else {
+      <div class="pz-table-wrap">
+        <table class="pz-table">
+          <thead>
+            <tr>
+              @if (isStaff()) { <th>Miembro</th> }
+              <th>Entrada</th>
+              <th>Salida</th>
+              <th>Duracion</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of sessions(); track s.id) {
+              <tr>
+                @if (isStaff()) { <td>{{ s.memberName }}</td> }
+                <td>{{ s.checkInAt | date:'short' }}</td>
+                <td>{{ s.checkOutAt ? (s.checkOutAt | date:'short') : '—' }}</td>
+                <td>{{ formatMinutes(s.minutes) }}</td>
+                <td>
+                  <pz-badge [tone]="s.checkOutAt ? 'neutral' : 'success'">
+                    {{ s.checkOutAt ? 'Cerrada' : 'Dentro' }}
+                  </pz-badge>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </pz-card>
+</div>

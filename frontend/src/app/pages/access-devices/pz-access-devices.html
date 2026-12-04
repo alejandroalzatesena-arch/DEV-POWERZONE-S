@@ -1,0 +1,50 @@
+<div class="pz-page pz-devices-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Administracion</p>
+      <h1>Dispositivos de acceso</h1>
+      <p>Registra las tablets o celulares de recepcion autorizados a validar QR en esta sede.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="pz-alert pz-alert--error" role="alert">{{ error() }}</p>
+  }
+
+  <pz-card title="Nuevo dispositivo" subtitle="Codigo unico dentro de la sede">
+    <div class="pz-device-form">
+      <label class="pz-field"><span>Nombre</span><input type="text" [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="Recepcion principal" /></label>
+      <label class="pz-field"><span>Codigo</span><input type="text" [ngModel]="code()" (ngModelChange)="code.set($event)" placeholder="tablet-recepcion-1" /></label>
+      <button pz-button type="button" (click)="create()" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Registrar' }}</button>
+    </div>
+  </pz-card>
+
+  <pz-card title="Dispositivos" subtitle="Estado y ultimo uso">
+    @if (loading()) {
+      <p class="pz-muted">Cargando dispositivos...</p>
+    } @else if (devices().length === 0) {
+      <pz-empty-state heading="Sin dispositivos" description="Registra el primero para poder escanear QR en recepcion." mark="D" />
+    } @else {
+      <div class="pz-table-wrap">
+        <table class="pz-table">
+          <thead><tr><th>Nombre</th><th>Codigo</th><th>Estado</th><th>Ultimo uso</th><th>Accion</th></tr></thead>
+          <tbody>
+            @for (d of devices(); track d.id) {
+              <tr>
+                <td><strong>{{ d.name }}</strong></td>
+                <td class="pz-mono">{{ d.code }}</td>
+                <td><pz-badge [tone]="d.active ? 'success' : 'neutral'">{{ d.active ? 'Activo' : 'Inactivo' }}</pz-badge></td>
+                <td class="pz-muted">{{ d.lastSeenAt ? (d.lastSeenAt | date:'short') : 'Nunca' }}</td>
+                <td>
+                  <button pz-button variant="ghost" size="sm" type="button" (click)="toggle(d)" [disabled]="busyId() === d.id">
+                    {{ d.active ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </pz-card>
+</div>
