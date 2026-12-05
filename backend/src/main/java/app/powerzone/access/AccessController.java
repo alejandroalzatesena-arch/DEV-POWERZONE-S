@@ -5,8 +5,11 @@ import app.powerzone.access.dto.AttemptResponse;
 import app.powerzone.access.dto.AttendanceResponse;
 import app.powerzone.access.dto.CreateDeviceRequest;
 import app.powerzone.access.dto.DeviceResponse;
+import app.powerzone.access.dto.OccupancyAggregateResponse;
 import app.powerzone.access.dto.OccupancyResponse;
 import app.powerzone.access.dto.QrResponse;
+import app.powerzone.access.dto.ReconcileOccupancyRequest;
+import app.powerzone.access.dto.ReconcileOccupancyResponse;
 import app.powerzone.access.dto.ValidateAccessRequest;
 import app.powerzone.common.SecurityUtils;
 import jakarta.validation.Valid;
@@ -129,5 +132,35 @@ public class AccessController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
         return attendanceService.occupancyHistory(SecurityUtils.currentGymId(), from, to);
+    }
+
+    /**
+     * Agregados operativos del rango: entradas, salidas, miembros unicos,
+     * pico y promedio de ocupacion, con franjas por hora o por dia.
+     */
+    @GetMapping("/attendance/occupancy/aggregates")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','SUPER_ADMIN')")
+    public OccupancyAggregateResponse occupancyAggregates(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @RequestParam(defaultValue = "hour") String granularity) {
+        return attendanceService.aggregates(
+                SecurityUtils.currentGymId(), from, to, granularity);
+    }
+
+    /**
+     * Reconcilia el aforo cerrando sesiones abiertas obsoletas. Es una accion
+     * administrativa y queda auditada como un intento manual.
+     */
+    @PostMapping("/attendance/occupancy/reconcile")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public ReconcileOccupancyResponse reconcileOccupancy(
+            @RequestBody(required = false) ReconcileOccupancyRequest request) {
+        Instant closeBefore = request == null ? null : request.closeBefore();
+        AttendanceService.Reconciliation reconciliation = attendanceService.reconcile(
+                SecurityUtils.currentGymId(), closeBefore, SecurityUtils.currentUserId());
+        return ReconcileOccupancyResponse.from(reconciliation, Instant.now());
     }
 }

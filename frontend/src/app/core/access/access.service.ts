@@ -7,8 +7,10 @@ import {
   AccessDevice,
   AttendanceSession,
   Occupancy,
+  OccupancyAggregates,
   OccupancyPoint,
   QrResponse,
+  ReconcileOccupancyResponse,
 } from './access.models';
 
 @Injectable({ providedIn: 'root' })
@@ -52,5 +54,17 @@ export class AccessService {
 
   occupancyHistory(from?: string, to?: string): Observable<OccupancyPoint[]> {
     return this.api.get<OccupancyPoint[]>('attendance/occupancy/history', { from, to });
+  }
+
+  occupancyAggregates(
+    params: { from?: string; to?: string; granularity?: 'hour' | 'day' } = {},
+  ): Observable<OccupancyAggregates> {
+    return this.api.get<OccupancyAggregates>('attendance/occupancy/aggregates', params);
+  }
+
+  reconcileOccupancy(closeBefore?: string): Observable<ReconcileOccupancyResponse> {
+    return this.api.post<ReconcileOccupancyResponse>('attendance/occupancy/reconcile', {
+      closeBefore: closeBefore ?? null,
+    });
   }
 }

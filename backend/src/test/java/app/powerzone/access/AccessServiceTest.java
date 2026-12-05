@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -264,6 +265,31 @@ class AccessServiceTest {
         assertThat(decision.allowed()).isFalse();
         assertThat(decision.reason()).isEqualTo("OCCUPANCY_FULL");
         verify(attendanceRepository, never()).open(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    @DisplayName("toma el lock de la sede antes de consultar el aforo y abrir la sesion")
+    void serializaCheckIn() {
+        String token = qrTokenService.generate(USER, GYM, CREDENTIAL);
+
+        when(credentialRepository.findById(GYM, CREDENTIAL))
+                .thenReturn(Optional.of(credential(true)));
+        when(memberRepository.find(GYM, USER)).thenReturn(Optional.of(member("MEMBER")));
+        when(attemptRepository.existsAllowed(eq(GYM), anyString())).thenReturn(false);
+        when(membershipRepository.findByUser(GYM, USER))
+                .thenReturn(Optional.of(membership(LocalDate.of(2026, 12, 31))));
+        when(attendanceRepository.findOpen(GYM, USER)).thenReturn(Optional.empty());
+        when(attendanceService.occupancy(GYM))
+                .thenReturn(new Occupancy(GYM, 0, 1, 0, "DISPONIBLE"));
+        when(attendanceRepository.open(GYM, USER, null))
+                .thenReturn(new AttendanceSession(11L, GYM, USER, NOW, null, null, null));
+
+        service.validate(GYM, new ValidateAccessRequest(token, null));
+
+        InOrder order = org.mockito.Mockito.inOrder(attendanceRepository, attendanceService);
+        order.verify(attendanceRepository).lockGym(GYM);
+        order.verify(attendanceService).occupancy(GYM);
+        order.verify(attendanceRepository).open(GYM, USER, null);
     }
 
     @Test

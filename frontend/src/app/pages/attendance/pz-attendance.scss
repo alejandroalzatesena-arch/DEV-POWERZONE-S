@@ -26,7 +26,30 @@
   color: var(--pz-text);
   color-scheme: dark;
 }
+.pz-field select {
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--pz-radius-sm);
+  border: 1px solid var(--pz-border);
+  background: var(--pz-surface-alt);
+  color: var(--pz-text);
+  color-scheme: dark;
+}
 .pz-field input:focus { outline: none; border-color: rgba(200,16,46,.7); box-shadow: 0 0 0 3px var(--pz-primary-soft); }
+.pz-field select:focus { outline: none; border-color: rgba(200,16,46,.7); box-shadow: 0 0 0 3px var(--pz-primary-soft); }
+
+.pz-aggregate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+.pz-aggregate { display: grid; gap: 0.35rem; }
+.pz-aggregate__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pz-muted);
+}
 
 .pz-bars {
   display: grid;

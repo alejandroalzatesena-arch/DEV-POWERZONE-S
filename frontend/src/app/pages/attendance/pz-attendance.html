@@ -15,6 +15,11 @@
           @if (occ.maxCapacity > 0) { <small>/ {{ occ.maxCapacity }}</small> }
         </p>
         <pz-badge [tone]="occupancyTone()">{{ occupancyLabel() }}</pz-badge>
+        @if (isStaff()) {
+          <button pz-button variant="ghost" size="sm" type="button" (click)="reconcile()" [disabled]="reconciling()">
+            {{ reconciling() ? 'Reconciliando...' : 'Reconciliar aforo' }}
+          </button>
+        }
       } @else {
         <p class="pz-muted">Sin datos.</p>
       }
@@ -38,9 +43,74 @@
           <span>Hasta</span>
           <input type="datetime-local" [ngModel]="to()" (ngModelChange)="to.set($event)" />
         </label>
+        <label class="pz-field">
+          <span>Granularidad</span>
+          <select [ngModel]="granularity()" (ngModelChange)="granularity.set($event)">
+            <option value="hour">Por hora</option>
+            <option value="day">Por dia</option>
+          </select>
+        </label>
         <button pz-button type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando...' : 'Aplicar' }}</button>
       </div>
     </pz-card>
+
+    @if (aggregates(); as agg) {
+      <pz-card title="Resumen del periodo" subtitle="Agregados operativos">
+        <div class="pz-aggregate-grid">
+          <div class="pz-aggregate">
+            <span class="pz-aggregate__label">Entradas</span>
+            <p class="pz-stat">{{ agg.totalEntries }}</p>
+          </div>
+          <div class="pz-aggregate">
+            <span class="pz-aggregate__label">Salidas</span>
+            <p class="pz-stat">{{ agg.totalExits }}</p>
+          </div>
+          <div class="pz-aggregate">
+            <span class="pz-aggregate__label">Miembros unicos</span>
+            <p class="pz-stat">{{ agg.uniqueMembers }}</p>
+          </div>
+          <div class="pz-aggregate">
+            <span class="pz-aggregate__label">Pico de aforo</span>
+            <p class="pz-stat">{{ agg.peakOccupancy }}</p>
+          </div>
+          <div class="pz-aggregate">
+            <span class="pz-aggregate__label">Promedio</span>
+            <p class="pz-stat">{{ averageLabel() }}</p>
+          </div>
+        </div>
+      </pz-card>
+
+      <pz-card title="Agregados" [subtitle]="agg.granularity === 'day' ? 'Por dia' : 'Por hora'">
+        @if (agg.buckets.length === 0) {
+          <pz-empty-state heading="Sin agregados" description="No hay entradas ni salidas en el rango seleccionado." mark="A" />
+        } @else {
+          <div class="pz-table-wrap">
+            <table class="pz-table">
+              <thead>
+                <tr>
+                  <th>{{ agg.granularity === 'day' ? 'Dia' : 'Hora' }}</th>
+                  <th>Entradas</th>
+                  <th>Salidas</th>
+                  <th>Miembros</th>
+                  <th>Ocupacion</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (bucket of agg.buckets; track bucket.bucket) {
+                  <tr>
+                    <td>{{ bucket.bucket | date:(agg.granularity === 'day' ? 'dd/MM/yyyy' : 'dd/MM HH:mm') }}</td>
+                    <td>{{ bucket.entries }}</td>
+                    <td>{{ bucket.exits }}</td>
+                    <td>{{ bucket.uniqueMembers }}</td>
+                    <td>{{ bucket.occupancy }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </pz-card>
+    }
 
     <pz-card title="Historial de aforo" subtitle="Ocupacion por hora">
       @if (history().length === 0) {
