@@ -15,6 +15,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class AttendanceRepository {
 
+    /** Franja cruda de los agregados, sin la ocupacion acumulada. */
+    public record BucketRow(Instant bucket, int entries, int exits, int uniqueMembers) {
+    }
+
+    /** Totales del rango, independientes de la granularidad. */
+    public record Totals(long totalEntries, long totalExits, long uniqueMembers) {
+    }
+
     private static final RowMapper<AttendanceSession> MAPPER = (rs, rowNum) -> new AttendanceSession(
             rs.getLong("id"),
             rs.getLong("gym_id"),
@@ -78,6 +86,23 @@ public class AttendanceRepository {
                    SET check_out_at = now(), check_out_device_id = ?
                  WHERE id = ? AND check_out_at IS NULL
                 """, deviceId, sessionId);
+    }
+
+    /**
+     * Cierra las sesiones que siguen abiertas y empezaron antes del umbral.
+     * Se usa en la reconciliacion manual del aforo para liberar plazas de
+     * miembros que olvidaron marcar su salida.
+     */
+    public int closeOpenBefore(long gymId, Instant before) {
+        Timestamp limit = Timestamp.from(before);
+        return jdbc.update("""
+                UPDATE attendance_sessions
+                   SET check_out_at = ?,
+                       check_out_device_id = NULL
+                 WHERE gym_id = ?
+                   AND check_out_at IS NULL
+                   AND check_in_at < ?
+                """, limit, gymId, limit);
     }
 
     public int countOpen(long gymId) {
@@ -171,6 +196,62 @@ public class AttendanceRepository {
                 rs.getInt("entries"),
                 rs.getInt("exits"),
                 0),
+                gymId, Timestamp.from(from), Timestamp.from(to),
+                gymId, Timestamp.from(from), Timestamp.from(to));
+    }
+
+    /** Entradas, salidas y miembros unicos agrupados por hora o por dia. */
+    public List<BucketRow> aggregateBuckets(long gymId,
+                                            Instant from,
+                                            Instant to,
+                                            String granularity) {
+        return jdbc.query("""
+                SELECT date_trunc(?, ts) AS bucket,
+                       SUM(CASE WHEN kind = 'in' THEN 1 ELSE 0 END) AS entries,
+                       SUM(CASE WHEN kind = 'out' THEN 1 ELSE 0 END) AS exits,
+                       COUNT(DISTINCT user_id) AS unique_members
+                  FROM (
+                        SELECT check_in_at AS ts, 'in' AS kind, user_id
+                          FROM attendance_sessions
+                         WHERE gym_id = ? AND check_in_at >= ? AND check_in_at <= ?
+                        UNION ALL
+                        SELECT check_out_at AS ts, 'out' AS kind, user_id
+                          FROM attendance_sessions
+                         WHERE gym_id = ? AND check_out_at IS NOT NULL
+                           AND check_out_at >= ? AND check_out_at <= ?
+                       ) events
+                 GROUP BY bucket
+                 ORDER BY bucket
+                """, (rs, rowNum) -> new BucketRow(
+                rs.getTimestamp("bucket").toInstant(),
+                rs.getInt("entries"),
+                rs.getInt("exits"),
+                rs.getInt("unique_members")),
+                granularity,
+                gymId, Timestamp.from(from), Timestamp.from(to),
+                gymId, Timestamp.from(from), Timestamp.from(to));
+    }
+
+    /** Totales del rango: entradas, salidas y miembros que entraron. */
+    public Totals aggregateTotals(long gymId, Instant from, Instant to) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(CASE WHEN kind = 'in' THEN 1 ELSE 0 END), 0) AS entries,
+                       COALESCE(SUM(CASE WHEN kind = 'out' THEN 1 ELSE 0 END), 0) AS exits,
+                       COUNT(DISTINCT CASE WHEN kind = 'in' THEN user_id END) AS unique_members
+                  FROM (
+                        SELECT check_in_at AS ts, 'in' AS kind, user_id
+                          FROM attendance_sessions
+                         WHERE gym_id = ? AND check_in_at >= ? AND check_in_at <= ?
+                        UNION ALL
+                        SELECT check_out_at AS ts, 'out' AS kind, user_id
+                          FROM attendance_sessions
+                         WHERE gym_id = ? AND check_out_at IS NOT NULL
+                           AND check_out_at >= ? AND check_out_at <= ?
+                       ) events
+                """, (rs, rowNum) -> new Totals(
+                rs.getLong("entries"),
+                rs.getLong("exits"),
+                rs.getLong("unique_members")),
                 gymId, Timestamp.from(from), Timestamp.from(to),
                 gymId, Timestamp.from(from), Timestamp.from(to));
     }

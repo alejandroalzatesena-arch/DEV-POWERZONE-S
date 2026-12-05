@@ -61,6 +61,33 @@ export interface OccupancyPoint {
   occupancy: number;
 }
 
+export interface OccupancyBucket {
+  bucket: string;
+  entries: number;
+  exits: number;
+  uniqueMembers: number;
+  occupancy: number;
+}
+
+export interface OccupancyAggregates {
+  from: string;
+  to: string;
+  granularity: 'hour' | 'day';
+  totalEntries: number;
+  totalExits: number;
+  uniqueMembers: number;
+  peakOccupancy: number;
+  averageOccupancy: number;
+  buckets: OccupancyBucket[];
+}
+
+export interface ReconcileOccupancyResponse {
+  closedSessions: number;
+  closedBefore: string;
+  occupancy: Occupancy;
+  reconciledAt: string;
+}
+
 export function occupancyTone(level: Occupancy['level'] | undefined): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {
   switch (level) {
     case 'DISPONIBLE':
