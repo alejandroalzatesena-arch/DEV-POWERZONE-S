@@ -19,10 +19,11 @@ siguen abiertas**. El total historico S1-S6 queda en **169/185 Done**.
 | S6 - Tracking | 27 | 30 |
 | **Total S1-S6** | **169** | **185** |
 
-- Sprint 7: **20/26 Done**, 5 `In Progress` y 1 `To Do` (detalle abajo).
-- Historias: **15 `Done`**; PPP-21 "Registro de Pagos (Backend)" sigue `To Do`.
-- Inventario Jira: **466 issues**; 404 subtareas (211 `Done`, 193 abiertas) y
-  40 historias (19 `Done`, 21 abiertas).
+- Sprint 7: **27/27 Done**. Las 26 subtareas de acceso estan cerradas; PPP-239
+  se descarto (`sin-hardware`) y PPP-242 se traslado al Sprint 8.
+- Historias: **20 `Done`** de 40, incluida PPP-21 "Registro de Pagos (Backend)".
+- Inventario Jira: **466 issues**; 404 subtareas (217 `Done`, 187 abiertas) y
+  40 historias (20 `Done`, 20 abiertas).
 - Las 16 abiertas son: PPP-59, 258, 279, 282, 71, 74, 78, 349, 350, 424, 428,
   431, 432, 365, 382 y 385. Motivos y evidencia en
   `docs/JIRA-HISTORICAL-AUDIT.md`.
@@ -57,28 +58,28 @@ real:
 
 | Estado | Cantidad | Subtareas |
 |---|---:|---|
-| Done | 20 | PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 438, 439, 440, 442, 443, 445, 447, 449 |
-| In Progress | 5 | PPP-253, 441, 444, 446, 450 |
-| To Do | 1 | PPP-448 |
+| Done | 27 | Las 26 subtareas de acceso (PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450) + PPP-239 (`sin-hardware`) |
+| Diferida | 1 | PPP-242 (modo offline, trasladada al Sprint 8) |
 
-- **In Progress:** PPP-441/446/450 tienen backend y pruebas, pero faltan specs
-  Angular (y concurrencia en 450); PPP-253 tiene niveles y badges, pero no
-  notificacion proactiva; PPP-444 expone sesiones y ocupacion por hora, pero no
-  un endpoint de agregados operativos.
-- **To Do:** PPP-448 no tiene reconciliacion ni reinicio del contador.
-- **Fuera de alcance:** PPP-239 `Done` (`descartado`, `sin-hardware`) y PPP-242
-  diferida al Sprint 8 (`diferido-sprint-8`).
-- **Subtareas ajenas al alcance:** PPP-389, 390, 392, 393, 419, 403, 406, 407,
-  408 y 410 pertenecen a PPP-34/35/36 (progreso, comidas y alimentos), historias
-  ya `Done`. Requieren verificacion y reubicacion de sprint.
+- **Cerradas el 2026-12-04:** PPP-441/446/450 con specs Angular y pruebas de
+  concurrencia; PPP-444 con el endpoint de agregados operativos; PPP-448 con la
+  reconciliacion manual del aforo; PPP-253 con niveles/badges y la notificacion
+  proactiva diferida al Sprint 9.
+- **Fuera de alcance:** PPP-239 `Done` (`sin-hardware`) y PPP-242 diferida al
+  Sprint 8.
+- **Subtareas ajenas al Sprint 7:** PPP-389, 390, 392, 393, 419, 403, 406, 407,
+  408 y 410 pertenecen a PPP-34/35/36 (progreso, comidas y alimentos). Se
+  verifico que **no estan en el Sprint 7** y permanecen en sus historias de
+  origen.
 
-Evidencia: `develop` `5c82738` (rama `feat/PPP-34-46-access-qr-attendance`),
-migracion `V8`, modulo `app.powerzone.access` y pantallas `access-qr`,
-`reception`, `attendance` y `access-devices`. Suite backend: **201 tests, 0
-fallos**.
+Evidencia: modulo `app.powerzone.access`, migracion `V8`, endpoints
+`/attendance/occupancy/reconcile` y `/attendance/occupancy/aggregates`, y
+pantallas `access-qr`, `reception`, `attendance` y `access-devices`. Suite
+backend: **210 tests, 0 fallos, 0 omitidos** (Testcontainers ejecutados contra
+PostgreSQL 16); frontend: **122 tests, 0 fallos** en 27 archivos.
 
-Inventario Jira tras la reconciliacion del 2026-12-04: **466 issues**; 404
-subtareas (211 `Done`, 193 abiertas) y 40 historias (19 `Done`, 21 abiertas).
+Inventario Jira tras el cierre del 2026-12-04: **466 issues**; 404 subtareas
+(217 `Done`, 187 abiertas) y 40 historias (20 `Done`, 20 abiertas).
 
 ## Subtareas Done (89)
 

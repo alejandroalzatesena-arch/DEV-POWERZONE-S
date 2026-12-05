@@ -17,9 +17,9 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 - Se cerraron 28 subtareas duplicadas y se marcaron 9 canonicos entregados. Detalle en `docs/JIRA-SUBTASK-AUDIT.md`.
 - **Reconciliacion historica (2026-12-04):** de las 79 subtareas abiertas de S1-S6, **63 se cerraron con codigo y pruebas** y **16 siguen abiertas**. Total S1-S6: **169/185 Done**. Detalle por issue en `docs/JIRA-HISTORICAL-AUDIT.md`.
 - Las 16 abiertas estan en S1 (PPP-59, 258), S2 (PPP-279, 282), S3 (PPP-71, 74), S5 (PPP-78, 349, 350, 424, 428, 431, 432) y S6 (PPP-365, 382, 385). Son cifrado en reposo, correo real, estado completado por ejercicio, CD, almacenamiento/media, catalogo ampliado y notificaciones.
-- Historias de S1-S6: **15 `Done`**; PPP-21 "Registro de Pagos (Backend)" sigue `To Do`.
-- El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26 subtareas**: **20 Done**, **5 In Progress** y **1 To Do**. PPP-239 se descarto (sin hardware) y PPP-242 se difirio al Sprint 8 (modo offline).
-- Las otras **10 subtareas** que Jira muestra en el Sprint 7 pertenecen a PPP-34/35/36 (progreso, comidas y base de alimentos), historias ya `Done`; estan fuera del alcance de acceso y requieren verificacion y reubicacion de sprint.
+- Historias de S1-S6: **16 `Done`**, incluida PPP-21 "Registro de Pagos (Backend)".
+- El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26 subtareas**, todas `Done` al 4 de diciembre. Con PPP-239 (`sin-hardware`) el sprint queda **27/27 Done**; PPP-242 se movio al Sprint 8 (modo offline).
+- Las otras **10 subtareas** (PPP-389, 390, 392, 393, 419, 403, 406, 407, 408 y 410) pertenecen a PPP-34/35/36 (progreso, comidas y base de alimentos). Se verifico que **no estan en el Sprint 7**; siguen en sus historias de origen.
 
 | Sprint | Fechas | Alcance | Estado |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 | 4.1 - Complemento M4 | 2026-11-09 → 2026-11-15 | Multi-tenant, admin y reportes | Cerrado |
 | 5 - Biblioteca y creador | 2026-11-16 → 2026-11-22 | Catalogo, guias, buscador y rutinas manuales | Cerrado |
 | 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
-| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (20/26 Done al 4 dic) |
+| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (27/27 Done al 4 dic; PPP-242 al Sprint 8) |
 | 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Planificado |
 | 9 - Notificaciones | 2027-01-07 → 2027-01-27 | Push, mensajeria y chatbot | Planificado |
 | 10 - Inventario y guias | 2027-01-28 → 2027-02-17 | Inventario y mantenimiento | Planificado |
@@ -101,7 +101,7 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 
 ## Sprint 7 - Control de acceso (en curso al 2026-12-04)
 
-Implementado en `develop` (`5c82738`, rama `feat/PPP-34-46-access-qr-attendance`):
+Implementado en `develop` (modulo `app.powerzone.access`, migracion `V8`):
 
 | Jira | Entregable | Estado |
 |---|---|---|
@@ -110,24 +110,28 @@ Implementado en `develop` (`5c82738`, rama `feat/PPP-34-46-access-qr-attendance`
 | PPP-245, PPP-246, PPP-247, PPP-248 | Servicio, esquema y consultas de asistencia; check-in automatico | Done |
 | PPP-442, PPP-443, PPP-445 | Check-out, anti-duplicados y historial Angular | Done |
 | PPP-249, PPP-250, PPP-251, PPP-252, PPP-447, PPP-449 | Aforo actual, capacidad, panel staff e historico por hora | Done |
-| PPP-441, PPP-446, PPP-450 | Pruebas del flujo QR, asistencia y aforo | In Progress (backend listo; faltan specs Angular y concurrencia) |
-| PPP-253 | Alertas por cercania o superacion de aforo | In Progress (niveles y badges; falta notificacion) |
-| PPP-444 | Agregados operativos para reportes | In Progress (listado y ocupacion por hora; falta endpoint de agregados) |
-| PPP-448 | Reconciliar / reiniciar contador de aforo | To Do |
+| PPP-441, PPP-446, PPP-450 | Pruebas del flujo QR, asistencia y aforo, incluida concurrencia | Done |
+| PPP-253 | Alertas por cercania o superacion de aforo | Done (niveles y badges; notificacion proactiva al Sprint 9) |
+| PPP-444 | Agregados operativos para reportes | Done (`/attendance/occupancy/aggregates`) |
+| PPP-448 | Reconciliar / reiniciar contador de aforo | Done (`/attendance/occupancy/reconcile`) |
 | PPP-239 | Integracion con hardware fisico | Done (descartado, `sin-hardware`) |
-| PPP-242 | Modo offline con sincronizacion | Diferido al Sprint 8 (`diferido-sprint-8`) |
+| PPP-242 | Modo offline con sincronizacion | Diferido al Sprint 8 |
 
 Evidencia tecnica: `V8__access_attendance_occupancy.sql`, `AccessService`,
-`AttendanceService`, `AccessController`, `QrTokenService` y las pantallas
-`access-qr`, `reception`, `attendance` y `access-devices`. Suite backend:
-**201 tests, 0 fallos**.
+`AttendanceService`, `AccessController`, `QrTokenService`, `ReconcileOccupancy`
+y las pantallas `access-qr`, `reception`, `attendance` y `access-devices`.
+Suite backend: **210 tests, 0 fallos, 0 omitidos** (Testcontainers ejecutados
+contra PostgreSQL 16); frontend: **122 tests, 0 fallos** en 27 archivos.
 
-## Pendiente para la siguiente sesion
+## Cierre del Sprint 7
 
 El Sprint 7 cierra el **16 de diciembre de 2026** con el release `sprint-7` /
-`v0.9.0`. Antes del cierre falta: specs Angular del modulo de acceso, smoke test
-real del flujo QR con camara, endpoint de agregados operativos (PPP-444),
-reconciliacion de aforo (PPP-448) y alertas proactivas (PPP-253).
+`v0.9.0`. El alcance funcional esta completo al 4 de diciembre. El smoke test
+del flujo QR contra el stack real (PostgreSQL 16 + API) se ejecuto el
+**2026-12-04**: login, emision del QR, entrada y salida, rechazo de reuso,
+historial de staff y de miembro, agregados por hora/dia, reconciliacion de aforo
+y permisos por rol. Queda la prueba manual con camara en navegador y la
+validacion final de la suite en el entorno de release.
 
 Comenzar en **Sprint 8 - Clases y reservas** (2026-12-17 → 2027-01-06) usando el
 mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag

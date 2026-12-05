@@ -117,10 +117,11 @@ cierre anual 2026-12-16):
 
 - Historico S1-S6: **169 / 185 subtareas Done (91,4%)** tras la reconciliacion
   del 2026-12-04; quedan **16 abiertas** con deuda documentada.
-- Sprint 7 (acceso, asistencia y aforo): **20 / 26 subtareas Done**, 5 `In
-  Progress` y 1 `To Do`.
-- Historias S1-S6: **15 / 16 Done**; PPP-21 "Registro de Pagos (Backend)"
-  sigue `To Do`.
+- Sprint 7 (acceso, asistencia y aforo): **27 / 27 subtareas Done**. Las 26
+  subtareas de acceso estan cerradas y PPP-239 se descarto por falta de
+  hardware; PPP-242 (modo offline) se traslado al Sprint 8.
+- Historias S1-S6: **16 / 16 Done**, incluida PPP-21 "Registro de Pagos
+  (Backend)".
 - Deuda historica abierta: cifrado en reposo, correo real, estado completado
   por ejercicio, CD, almacenamiento/media, catalogo ampliado y notificaciones.
   Detalle en `docs/JIRA-HISTORICAL-AUDIT.md`.
@@ -135,7 +136,7 @@ cierre anual 2026-12-16):
 | 4.1 - Complemento M4 | 09 - 15 nov 2026 | Cerrado (v0.6.0, tag sprint-4.1) |
 | 5 - Biblioteca y creador | 16 - 22 nov 2026 | Cerrado (v0.7.0, tag sprint-5) |
 | 6 - Tracking | 23 - 29 nov 2026 | Cerrado (v0.8.0, tag sprint-6) |
-| 7 - Control de acceso | 30 nov - 16 dic 2026 | En curso (20/26 Done al 4 dic; v0.9.0, tag sprint-7) |
+| 7 - Control de acceso | 30 nov - 16 dic 2026 | En curso (27/27 Done al 4 dic; cierra el 16 dic con v0.9.0, tag sprint-7) |
 | 8 - Clases y reservas | 17 dic 2026 - 06 ene 2027 | Planificado |
 | 9 - Notificaciones | 07 - 27 ene 2027 | Planificado |
 | 10 - Inventario y guias | 28 ene - 17 feb 2027 | Planificado |
@@ -155,11 +156,21 @@ de 2027.
   maxima por sede y bloqueo de fila para evitar sobrecupo por concurrencia.
 - Auditoria de intentos ALLOW/DENY y administracion de dispositivos autorizados
   en `/app/access-devices` (SUPER_ADMIN).
+- Reconciliacion manual del aforo (PPP-448): `POST
+  /api/v1/attendance/occupancy/reconcile` cierra sesiones abiertas obsoletas y
+  audita la accion; boton «Reconciliar aforo» en `/app/attendance`.
+- Agregados operativos (PPP-444): `GET
+  /api/v1/attendance/occupancy/aggregates?from&to&granularity=hour|day` con
+  entradas/salidas, miembros unicos, pico y promedio, y tabla en
+  `/app/attendance`.
 - Endpoints: `GET /api/v1/me/access-qr`, `POST /api/v1/access/validate`,
   `GET /api/v1/access/attempts`, `GET|POST /api/v1/access/devices`,
   `PATCH /api/v1/access/devices/{id}`, `GET /api/v1/attendance`,
-  `GET /api/v1/attendance/occupancy` y
-  `GET /api/v1/attendance/occupancy/history`.
+  `GET /api/v1/attendance/occupancy`,
+  `GET /api/v1/attendance/occupancy/history` y
+  `GET /api/v1/attendance/occupancy/aggregates`.
+- Pruebas: backend **210 tests, 0 fallos, 0 omitidos** (Testcontainers contra
+  PostgreSQL 16 real) y frontend **122 tests, 0 fallos** en 27 archivos.
 
 ### Complemento M4 (Sprint 4.1)
 

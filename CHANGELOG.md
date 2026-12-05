@@ -17,9 +17,17 @@
 - Control de acceso por QR dinamico firmado con HMAC-SHA256, TTL configurable y `jti` de un solo uso (`GET /api/v1/me/access-qr`, `POST /api/v1/access/validate`).
 - Asistencia automatica: el primer escaneo registra la entrada y el segundo la salida; historial por usuario y por sede (`GET /api/v1/attendance`).
 - Aforo en tiempo real y historico por hora (`/api/v1/attendance/occupancy` y `/occupancy/history`), capacidad maxima por sede y bloqueo de fila para evitar sobrecupo por concurrencia.
+- Reconciliacion manual del aforo (PPP-448): `POST /api/v1/attendance/occupancy/reconcile` cierra sesiones abiertas obsoletas, audita la accion en `access_attempts` y devuelve el aforo resultante; boton «Reconciliar aforo» en `/app/attendance`.
+- Agregados operativos (PPP-444): `GET /api/v1/attendance/occupancy/aggregates?from&to&granularity=hour|day` con entradas/salidas totales, miembros unicos, pico y promedio, y tabla en `/app/attendance`.
+- Pruebas del flujo QR, asistencia y aforo: specs Angular de `access-qr`, `reception`, `attendance` y `access-devices`, y prueba de concurrencia del check-in (Testcontainers + orden de bloqueo).
 - Auditoria de intentos ALLOW/DENY y administracion de dispositivos de recepcion (`/api/v1/access/attempts`, `/api/v1/access/devices`).
 - Pantallas Angular `/app/access` (QR del miembro), `/app/reception` (escaneo con camara), `/app/attendance` (aforo e historial) y `/app/access-devices`.
-- Migracion `V8__access_attendance_occupancy.sql` con RLS y `FORCE ROW LEVEL SECURITY`; suite backend en **201 tests, 0 fallos**.
+- Migracion `V8__access_attendance_occupancy.sql` con RLS y `FORCE ROW LEVEL SECURITY`; suite backend en **210 tests, 0 fallos, 0 omitidos** (Testcontainers ejecutados contra PostgreSQL 16) y frontend en **122 tests, 0 fallos**.
+
+### Corregido
+
+- `GET /api/v1/attendance` devolvia 500 cuando el personal consultaba el historial sin filtro de usuario: el ternario mezclaba `Long` y `long`, Java desembolsaba el `userId` nulo y lanzaba `NullPointerException` en `AttendanceService.history`. Se fijo el tipo de retorno y se agrego una prueba de regresion.
+- Smoke test del Sprint 7 contra PostgreSQL 16 y la API reales: check-in/check-out por QR, rechazo de reuso, historial de staff y de miembro, agregados por hora y dia, reconciliacion de aforo y permisos por rol verificados el 2026-12-04.
 
 ### Replanificacion
 
@@ -37,7 +45,7 @@
 ### Documentacion
 
 - Nuevo `docs/JIRA-HISTORICAL-AUDIT.md` con la matriz de las 79 subtareas abiertas de S1-S6: 63 cerradas, 16 abiertas y evidencia por issue.
-- `README.md`, `docs/PROGRESS-TRACKING.md`, `docs/SPRINT-MAPPING.md` y `docs/JIRA-SUBTASK-AUDIT.md` actualizados al estado real (169/185 en S1-S6 y 20/26 en Sprint 7).
+- `README.md`, `docs/PROGRESS-TRACKING.md`, `docs/SPRINT-MAPPING.md` y `docs/JIRA-SUBTASK-AUDIT.md` actualizados al estado real (169/185 en S1-S6 y 27/27 en Sprint 7).
 
 ## [0.9.0] - 2026-12-16 - Sprint 7: cierre anual y corte de avance
 

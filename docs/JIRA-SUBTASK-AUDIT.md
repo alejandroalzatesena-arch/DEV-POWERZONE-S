@@ -179,28 +179,30 @@ El informe inicial decia "116 pendientes unicas". Tras cerrar duplicados y verif
 
 ## Actualizacion 2026-12-04: Sprint 7 con evidencia
 
-Se reviso el codigo y las pruebas del modulo de acceso (`develop` `5c82738`,
-rama `feat/PPP-34-46-access-qr-attendance`) y se actualizo Jira con comentario
-de evidencia por subtarea:
+Se reviso el codigo y las pruebas del modulo de acceso y se cerro el alcance
+funcional con comentario de evidencia por subtarea:
 
 | Estado | Cantidad | Subtareas |
 |---|---:|---|
-| Done | 20 | PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 438, 439, 440, 442, 443, 445, 447, 449 |
-| In Progress | 5 | PPP-253, 441, 444, 446, 450 |
-| To Do | 1 | PPP-448 |
+| Done | 27 | Las 26 de acceso (PPP-240, 241, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450) + PPP-239 (`sin-hardware`) |
+| Diferida | 1 | PPP-242 (modo offline, trasladada al Sprint 8) |
 
-- **PPP-441/446/450:** backend y pruebas listos; faltan specs Angular (y prueba
-  de concurrencia en 450).
-- **PPP-253:** niveles y badges implementados; falta notificacion proactiva.
-- **PPP-444:** sesiones y ocupacion por hora; falta endpoint de agregados.
-- **PPP-448:** sin reconciliacion ni reinicio del contador.
-- **Cuentas:** PPP-34/35/36 siguen `Done`; sus 10 subtareas (389, 390, 392, 393,
-  419, 403, 406, 407, 408, 410) quedan fuera del alcance de acceso y requieren
-  verificacion y reubicacion de sprint.
-- **Fuera de alcance:** PPP-239 `Done` (sin hardware) y PPP-242 diferida.
+- **PPP-441/446/450:** cerradas con specs Angular (`access-qr`, `reception`,
+  `attendance`, `access-devices`) y prueba de concurrencia del check-in
+  (`OccupancyConcurrencyIntegrationTest` + orden de bloqueo en
+  `AccessServiceTest`).
+- **PPP-253:** niveles y badges implementados; notificacion proactiva diferida
+  al Sprint 9.
+- **PPP-444:** endpoint `/attendance/occupancy/aggregates` y UI de resumen.
+- **PPP-448:** endpoint `/attendance/occupancy/reconcile` y boton de
+  reconciliacion con auditoria.
+- **Suma de control:** las 10 subtareas de PPP-34/35/36 (389, 390, 392, 393,
+  419, 403, 406, 407, 408, 410) se verificaron fuera del Sprint 7 y siguen en
+  sus historias de origen.
+- **Fuera de alcance:** PPP-239 `Done` (sin hardware) y PPP-242 al Sprint 8.
 
-Inventario Jira al 2026-12-04: **466 issues**; 404 subtareas (211 `Done`, 193
-abiertas) y 40 historias (19 `Done`, 21 abiertas).
+Inventario Jira al 2026-12-04 tras el cierre: **466 issues**; 404 subtareas
+(217 `Done`, 187 abiertas) y 40 historias (20 `Done`, 20 abiertas).
 
 ## Actualizacion 2026-12-04: reconciliacion historica
 
@@ -220,6 +222,7 @@ codigo y pruebas. Resultado: **63 cerradas con comentario de evidencia** y
 
 Abiertas: PPP-59, 258, 279, 282, 71, 74, 78, 349, 350, 424, 428, 431, 432,
 365, 382 y 385. El detalle por issue y la evidencia estan en
-`docs/JIRA-HISTORICAL-AUDIT.md`. Las historias de S1-S6 quedan en 15 `Done` y
-PPP-21 en `To Do`. Los sprints siguen en `future` para no falsear la fecha de
+`docs/JIRA-HISTORICAL-AUDIT.md`. Las historias de S1-S6 quedan en 15 `Done` al
+momento de esa reconciliacion; el cierre posterior de PPP-21 (2026-12-04) lleva
+el total a 16 `Done`. Los sprints siguen en `future` para no falsear la fecha de
 cierre.
