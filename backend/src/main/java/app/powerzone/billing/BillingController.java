@@ -19,8 +19,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import app.powerzone.common.SecurityUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,28 +45,28 @@ public class BillingController {
     }
 
     @GetMapping("/plans")
-    public List<PlanResponse> plans(@AuthenticationPrincipal Jwt jwt) {
-        return paymentService.plans(gymId(jwt));
+    public List<PlanResponse> plans() {
+        return paymentService.plans(SecurityUtils.currentGymId());
     }
 
     @GetMapping("/payment-methods")
-    public List<PaymentMethodResponse> paymentMethods(@AuthenticationPrincipal Jwt jwt) {
-        return paymentService.paymentMethods(gymId(jwt));
+    public List<PaymentMethodResponse> paymentMethods() {
+        return paymentService.paymentMethods(SecurityUtils.currentGymId());
     }
 
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponse> checkout(
-            @AuthenticationPrincipal Jwt jwt,
+            
             @Valid @RequestBody CheckoutRequest request) {
         CheckoutResponse response = paymentService.createCheckout(
-                subjectId(jwt), gymId(jwt), request);
+                SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), request);
         return ResponseEntity.created(URI.create("/api/v1/billing/payments/" + response.paymentId()))
                 .body(response);
     }
 
     @GetMapping("/payments")
     public PageResponse<PaymentResponse> history(
-            @AuthenticationPrincipal Jwt jwt,
+            
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -77,26 +76,26 @@ public class BillingController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return paymentService.history(
-                subjectId(jwt), gymId(jwt), staff(jwt), userId, from, to, status, page, size);
+                SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff(), userId, from, to, status, page, size);
     }
 
     @GetMapping("/payments/{paymentId}")
-    public PaymentResponse payment(@AuthenticationPrincipal Jwt jwt,
+    public PaymentResponse payment(
                                    @PathVariable long paymentId) {
         return paymentService.payment(
-                paymentId, subjectId(jwt), gymId(jwt), staff(jwt));
+                paymentId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
     }
 
     @GetMapping("/membership")
-    public MembershipResponse membership(@AuthenticationPrincipal Jwt jwt) {
-        return membershipService.status(gymId(jwt), subjectId(jwt));
+    public MembershipResponse membership() {
+        return membershipService.status(SecurityUtils.currentGymId(), SecurityUtils.currentUserId());
     }
 
     @GetMapping("/payments/{paymentId}/receipt")
-    public ResponseEntity<byte[]> receipt(@AuthenticationPrincipal Jwt jwt,
+    public ResponseEntity<byte[]> receipt(
                                           @PathVariable long paymentId) {
         ReceiptDocument document = receiptService.receipt(
-                paymentId, subjectId(jwt), gymId(jwt), staff(jwt));
+                paymentId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());
         String filename = "comprobante-" + document.number() + ".pdf";
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
@@ -107,34 +106,18 @@ public class BillingController {
     }
 
     @PostMapping("/payments/{paymentId}/sandbox/pay")
-    public PaymentResponse sandboxPay(@AuthenticationPrincipal Jwt jwt,
+    public PaymentResponse sandboxPay(
                                       @PathVariable long paymentId) {
-        return paymentService.sandboxPay(subjectId(jwt), paymentId);
+        return paymentService.sandboxPay(SecurityUtils.currentUserId(), paymentId);
     }
 
     @PostMapping("/payments/{paymentId}/sandbox/fail")
     public PaymentResponse sandboxFail(
-            @AuthenticationPrincipal Jwt jwt,
+            
             @PathVariable long paymentId,
             @RequestBody(required = false) SandboxFailureRequest request) {
         String code = request == null ? null : request.failureCode();
-        return paymentService.sandboxFail(subjectId(jwt), paymentId, code);
+        return paymentService.sandboxFail(SecurityUtils.currentUserId(), paymentId, code);
     }
 
-    static long subjectId(Jwt jwt) {
-        return Long.parseLong(jwt.getSubject());
-    }
-
-    static long gymId(Jwt jwt) {
-        Object claim = jwt.getClaim("gymId");
-        return claim instanceof Number number
-                ? number.longValue()
-                : Long.parseLong(String.valueOf(claim));
-    }
-
-    static boolean staff(Jwt jwt) {
-        List<String> roles = jwt.getClaimAsStringList("roles");
-        return roles != null && (roles.contains("ADMIN") || roles.contains("TRAINER")
-                || roles.contains("SUPER_ADMIN"));
-    }
 }

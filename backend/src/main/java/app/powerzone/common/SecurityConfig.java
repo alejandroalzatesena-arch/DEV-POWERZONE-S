@@ -28,15 +28,18 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private final RateLimitFilter rateLimitFilter;
+    private final TenantFilter tenantFilter;
     private final SecurityErrorWriter securityErrorWriter;
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
     private final String allowedOrigins;
 
     public SecurityConfig(RateLimitFilter rateLimitFilter,
+                          TenantFilter tenantFilter,
                           SecurityErrorWriter securityErrorWriter,
                           JwtAuthenticationConverter jwtAuthenticationConverter,
                           @Value("${powerzone.cors-origins:http://localhost:4200}") String allowedOrigins) {
         this.rateLimitFilter = rateLimitFilter;
+        this.tenantFilter = tenantFilter;
         this.securityErrorWriter = securityErrorWriter;
         this.jwtAuthenticationConverter = jwtAuthenticationConverter;
         this.allowedOrigins = allowedOrigins;
@@ -80,7 +83,8 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(securityErrorWriter)
                         .accessDeniedHandler(securityErrorWriter))
-                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(tenantFilter, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
 
         return http.build();
     }
