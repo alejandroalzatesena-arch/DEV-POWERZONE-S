@@ -3,9 +3,9 @@
 # Propietario por defecto: responsable de los merges finales.
 * @alejandroalzatesena-arch
 
-/backend/ @juanjoseguarumo25-sudo
+/backend/ @alejandroalzatesena-arch
 /frontend/ @hjuandiego562-web
-/ai-service/ @alejandroalzatesena-arch
+/ai-service/ @juanjoseguarumo25-sudo
 /.github/ @alejandroalzatesena-arch
 /docs/ @alejandroalzatesena-arch
 
