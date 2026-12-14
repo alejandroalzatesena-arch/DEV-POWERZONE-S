@@ -55,6 +55,19 @@ public class GymService {
         return findById(id);
     }
 
+    @Transactional
+    public GymResponse updateConfig(long id, app.powerzone.gyms.dto.GymConfigRequest request) {
+        Gym existing = gymRepository.findById(id)
+                .orElseThrow(() -> ApiException.notFound("GYM_NOT_FOUND", "No se encontró el gimnasio."));
+        GymRequest full = new GymRequest(
+                request.name(), existing.slug(), request.legalName(), request.email(), request.phone(),
+                request.address(), request.city(), request.country(), request.timezone(), request.logoUrl(),
+                request.primaryColor(), request.accentColor(), request.openingTime(), request.closingTime(),
+                request.maxCapacity(), existing.active());
+        gymRepository.update(id, full);
+        return findById(id);
+    }
+
     @Transactional(readOnly = true)
     public void assertActive(long gymId) {
         gymRepository.findActiveById(gymId)

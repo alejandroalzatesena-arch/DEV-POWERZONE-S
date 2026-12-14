@@ -30,6 +30,12 @@ public class GymController {
         return gymService.current(TenantContext.requireGymId());
     }
 
+    @PutMapping("/current")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public GymResponse updateCurrent(@Valid @RequestBody app.powerzone.gyms.dto.GymConfigRequest request) {
+        return gymService.updateConfig(TenantContext.requireGymId(), request);
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public List<GymResponse> list() {
