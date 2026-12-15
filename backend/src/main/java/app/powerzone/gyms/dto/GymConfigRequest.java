@@ -1,4 +1,4 @@
-﻿package app.powerzone.gyms.dto;
+package app.powerzone.gyms.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
