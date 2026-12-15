@@ -12,6 +12,17 @@
     </div>
   </header>
 
+  @if (kpis(); as k) {
+    <div class="pz-reports__kpis">
+      <div class="pz-kpi"><span>Miembros activos</span><strong>{{k.activeMembers}}</strong></div>
+      <div class="pz-kpi"><span>Nuevos 30d</span><strong>{{k.newMembers30d}}</strong></div>
+      <div class="pz-kpi"><span>Rutinas activas</span><strong>{{k.activeRoutines}}</strong></div>
+      <div class="pz-kpi"><span>Pagos 30d</span><strong>{{k.paymentsCompleted30d}}</strong></div>
+      <div class="pz-kpi"><span>Ingresos 30d</span><strong>{{k.revenueCents30d/100 | number:'1.0-0'}} COP</strong></div>
+      <div class="pz-kpi"><span>Vencen en 7d</span><strong>{{k.expiringMemberships7d}}</strong></div>
+    </div>
+  }
+
   <div class="pz-reports__grid">
     <pz-card title="Ingresos" subtitle="Pagos completados por periodo">
       <div class="pz-reports__actions">
