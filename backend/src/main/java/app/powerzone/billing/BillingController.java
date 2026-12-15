@@ -54,6 +54,24 @@ public class BillingController {
         return paymentService.paymentMethods(SecurityUtils.currentGymId());
     }
 
+    @GetMapping("/plans/admin")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public List<PlanResponse> adminPlans() {
+        return paymentService.adminPlans(SecurityUtils.currentGymId());
+    }
+
+    @PostMapping("/plans")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public ResponseEntity<PlanResponse> createPlan(@Valid @RequestBody app.powerzone.billing.dto.PlanUpsertRequest request) {
+        return ResponseEntity.status(201).body(paymentService.createPlan(SecurityUtils.currentGymId(), request));
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/plans/{planId}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public PlanResponse updatePlan(@PathVariable long planId, @Valid @RequestBody app.powerzone.billing.dto.PlanUpsertRequest request) {
+        return paymentService.updatePlan(SecurityUtils.currentGymId(), planId, request);
+    }
+
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponse> checkout(
             

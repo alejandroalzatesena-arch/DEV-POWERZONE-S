@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import app.powerzone.common.SecurityUtils;
+import app.powerzone.users.dto.RoleChangeRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -41,11 +42,7 @@ public class UserController {
     @PutMapping("/{userId}/role")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<UserResponse> changeRole(@PathVariable long userId,
-                                                   @RequestBody RoleChangeRequest request) {
-        return ResponseEntity.ok(userService.changeRole(userId, request.role()));
-    }
-
-
-    public record RoleChangeRequest(String role) {
+                                                   @Valid @RequestBody RoleChangeRequest request) {
+        return ResponseEntity.ok(userService.changeRole(SecurityUtils.currentGymId(), userId, request.role()));
     }
 }

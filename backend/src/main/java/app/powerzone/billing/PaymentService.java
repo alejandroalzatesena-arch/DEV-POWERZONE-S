@@ -104,6 +104,26 @@ public class PaymentService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PlanResponse> adminPlans(long gymId) {
+        return planRepository.findAllByGym(gymId).stream().map(PlanResponse::from).toList();
+    }
+
+    @Transactional
+    public PlanResponse createPlan(long gymId, app.powerzone.billing.dto.PlanUpsertRequest request) {
+        long id = planRepository.insert(gymId, request);
+        return planRepository.findById(id, gymId).map(PlanResponse::from)
+                .orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+    }
+
+    @Transactional
+    public PlanResponse updatePlan(long gymId, long planId, app.powerzone.billing.dto.PlanUpsertRequest request) {
+        planRepository.findById(planId, gymId).orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+        planRepository.update(planId, gymId, request);
+        return planRepository.findById(planId, gymId).map(PlanResponse::from)
+                .orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan no encontrado."));
+    }
+
     @Transactional
     public CheckoutResponse createCheckout(long userId,
                                            long gymId,

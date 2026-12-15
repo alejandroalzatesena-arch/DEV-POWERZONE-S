@@ -58,11 +58,18 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse changeRole(long userId, String roleCode) {
-        userRepository.findById(userId)
+    public UserResponse changeRole(long gymId, long userId, String roleCode) {
+        UserAccount user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-        userRepository.updateRole(userId, roleCode);
+        if (user.gymId() != gymId) {
+            throw ApiException.forbidden("USER_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
+        }
+        String normalized = roleCode == null ? "" : roleCode.trim().toUpperCase();
+        if (!java.util.Set.of("MEMBER","TRAINER","ADMIN","SUPER_ADMIN").contains(normalized)) {
+            throw ApiException.badRequest("INVALID_ROLE", "Rol invalido.");
+        }
+        userRepository.updateRole(userId, normalized);
         return findById(userId);
     }
 
