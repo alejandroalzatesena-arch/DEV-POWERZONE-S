@@ -124,6 +124,38 @@
     </div>
   </form>
 
+  @if (user()?.role === 'ADMIN' || user()?.role === 'SUPER_ADMIN') {
+    <pz-card title="Configuraci?n del gimnasio" subtitle="Branding, horarios y capacidad">
+      <form [formGroup]="gymForm" (ngSubmit)="saveGym()" class="pz-settings__fields">
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Nombre</span><input formControlName="name" /></label>
+          <label class="pz-field"><span>Raz?n social</span><input formControlName="legalName" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Email</span><input formControlName="email" /></label>
+          <label class="pz-field"><span>Tel?fono</span><input formControlName="phone" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Ciudad</span><input formControlName="city" /></label>
+          <label class="pz-field"><span>Zona horaria</span><input formControlName="timezone" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Logo URL</span><input formControlName="logoUrl" /></label>
+          <label class="pz-field"><span>Capacidad</span><input type="number" formControlName="maxCapacity" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Color primario</span><input type="color" formControlName="primaryColor" /></label>
+          <label class="pz-field"><span>Color acento</span><input type="color" formControlName="accentColor" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Apertura</span><input type="time" formControlName="openingTime" /></label>
+          <label class="pz-field"><span>Cierre</span><input type="time" formControlName="closingTime" /></label>
+        </div>
+        <div class="pz-settings__buttons"><button pz-button type="submit" [disabled]="gymSaving()">{{ gymSaving() ? 'Guardando...' : 'Guardar gimnasio' }}</button></div>
+      </form>
+    </pz-card>
+  }
+
   <section class="pz-settings__columns">
     <pz-card title="Cuenta" subtitle="Acceso y seguridad">
       <dl class="pz-settings__list">

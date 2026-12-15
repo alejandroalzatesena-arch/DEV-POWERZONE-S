@@ -1,0 +1,50 @@
+﻿<div class="pz-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Super administración</p>
+      <h1>Gimnasios</h1>
+      <p>Gestión multi-gimnasio: creación, configuración y estado.</p>
+    </div>
+  </header>
+
+  <div class="pz-gyms__grid">
+    <pz-card [title]="editingId() ? 'Editar gimnasio' : 'Nuevo gimnasio'" subtitle="Configuración operativa y branding">
+      <form [formGroup]="form" (ngSubmit)="save()" class="pz-gyms__form">
+        <label>Nombre <input formControlName="name" /></label>
+        <label>Slug <input formControlName="slug" /></label>
+        <label>Razón social <input formControlName="legalName" /></label>
+        <label>Email <input formControlName="email" /></label>
+        <label>Teléfono <input formControlName="phone" /></label>
+        <label>Dirección <input formControlName="address" /></label>
+        <label>Ciudad <input formControlName="city" /></label>
+        <label>País <input formControlName="country" /></label>
+        <label>Zona horaria <input formControlName="timezone" /></label>
+        <label>Logo URL <input formControlName="logoUrl" /></label>
+        <label>Color primario <input type="color" formControlName="primaryColor" /></label>
+        <label>Color acento <input type="color" formControlName="accentColor" /></label>
+        <label>Apertura <input type="time" formControlName="openingTime" /></label>
+        <label>Cierre <input type="time" formControlName="closingTime" /></label>
+        <label>Capacidad <input type="number" formControlName="maxCapacity" /></label>
+        <label class="pz-gyms__check"><input type="checkbox" formControlName="active" /> Activo</label>
+        <div class="pz-gyms__actions">
+          <button pz-button variant="ghost" type="button" (click)="reset()">Limpiar</button>
+          <button pz-button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar' }}</button>
+        </div>
+      </form>
+    </pz-card>
+
+    <pz-card title="Gimnasios registrados" subtitle="Selecciona uno para editar">
+      @if (loading()) { <p class="pz-muted">Cargando...</p> }
+      @else {
+        <div class="pz-gyms__list">
+          @for (gym of gyms(); track gym.id) {
+            <button type="button" class="pz-gyms__item" (click)="edit(gym)">
+              <div><strong>{{ gym.name }}</strong><small>{{ gym.slug }} · {{ gym.city || 'Sin ciudad' }}</small></div>
+              <pz-badge [tone]="gym.active ? 'success' : 'danger'">{{ gym.active ? 'Activo' : 'Inactivo' }}</pz-badge>
+            </button>
+          }
+        </div>
+      }
+    </pz-card>
+  </div>
+</div>

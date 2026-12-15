@@ -1,23 +1,47 @@
-<div class="pz-page pz-members-page">
+﻿<div class="pz-page pz-members-page">
   <header class="pz-page__header">
     <div>
       <p class="pz-eyebrow">Administración</p>
       <h1>Miembros</h1>
-      <p>
-        Directorio de miembros del gimnasio con su rol, estado de membresía y última
-        actividad registrada.
-      </p>
+      <p>Gestión de usuarios del gimnasio actual: rol, estado y acceso.</p>
     </div>
-    <span class="pz-members__tag">Directorio</span>
+    <input class="pz-members__search" type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Buscar por nombre, correo o rol" />
   </header>
 
-  <pz-card title="Directorio" subtitle="Miembros del gimnasio">
-    <div class="pz-members__panel">
-      <pz-empty-state
-        heading="Sin miembros registrados"
-        description="Cuando las personas se registren en el gimnasio aparecerán aquí con su perfil y última actividad."
-        mark="M"
-      />
-    </div>
+  <pz-card title="Directorio" subtitle="Usuarios del gimnasio">
+    @if (loading()) {
+      <p class="pz-muted">Cargando usuarios...</p>
+    } @else if (filtered().length === 0) {
+      <div class="pz-members__panel">
+        <pz-empty-state heading="Sin resultados" description="No hay usuarios que coincidan con la búsqueda." mark="M" />
+      </div>
+    } @else {
+      <div class="pz-members__table-wrap">
+        <table class="pz-members__table">
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (user of filtered(); track user.id) {
+              <tr>
+                <td>
+                  <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                  <small>{{ user.email }}</small>
+                </td>
+                <td>
+                  <select [ngModel]="user.role" (ngModelChange)="updateRole(user, $event)" [disabled]="busyId() === user.id">
+                    @for (role of roles; track role) { <option [value]="role">{{ roleLabels[role] }}</option> }
+                  </select>
+                </td>
+                <td><pz-badge [tone]="user.active ? 'success' : 'danger'">{{ user.active ? 'Activo' : 'Inactivo' }}</pz-badge></td>
+                <td>
+                  <button pz-button variant="ghost" type="button" (click)="toggleActive(user)" [disabled]="busyId() === user.id">
+                    {{ user.active ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </pz-card>
 </div>

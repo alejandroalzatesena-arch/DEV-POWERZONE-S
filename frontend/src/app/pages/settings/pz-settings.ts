@@ -11,6 +11,8 @@ import {
   UpdateProfilePayload,
 } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { GymsService } from '../../core/gyms/gyms.service';
+import { Gym } from '../../core/gyms/gym.models';
 import { ToastService } from '../../core/ui/toast.service';
 import { PzBadge } from '../../shared/ui/badge/pz-badge';
 import { PzButton } from '../../shared/ui/button/pz-button';
@@ -32,6 +34,7 @@ const ROLE_LABELS: Record<Role, string> = {
 export class PzSettings implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly gyms = inject(GymsService);
   private readonly toast = inject(ToastService);
 
   protected readonly goalOptions = GOAL_OPTIONS;
@@ -43,6 +46,13 @@ export class PzSettings implements OnInit {
   protected readonly sendingReset = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly submitted = signal(false);
+  protected readonly gym = signal<Gym | null>(null);
+  protected readonly gymSaving = signal(false);
+  protected readonly gymForm = this.fb.group({
+    name: ['', [Validators.required]], legalName: [''], email: [''], phone: [''], address: [''], city: [''],
+    country: ['CO'], timezone: ['America/Bogota', [Validators.required]], logoUrl: [''], primaryColor: ['#E53935'],
+    accentColor: ['#111827'], openingTime: ['05:00'], closingTime: ['22:00'], maxCapacity: [200, [Validators.required, Validators.min(1)]],
+  });
 
   protected readonly form = this.fb.group({
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
@@ -58,6 +68,14 @@ export class PzSettings implements OnInit {
 
   ngOnInit(): void {
     this.fillFromUser();
+    if (this.auth.isAdmin()) {
+      this.gyms.current().subscribe({ next: (gym) => { this.gym.set(gym); this.gymForm.patchValue({
+        name: gym.name, legalName: gym.legalName ?? '', email: gym.email ?? '', phone: gym.phone ?? '', address: gym.address ?? '',
+        city: gym.city ?? '', country: gym.country ?? 'CO', timezone: gym.timezone, logoUrl: gym.logoUrl ?? '',
+        primaryColor: gym.primaryColor ?? '#E53935', accentColor: gym.accentColor ?? '#111827', openingTime: gym.openingTime ?? '05:00',
+        closingTime: gym.closingTime ?? '22:00', maxCapacity: gym.maxCapacity ?? 200,
+      }); }, error: (e: unknown) => this.toast.error(ApiError.from(e).message) });
+    }
   }
 
   protected invalid(control: string): boolean {
@@ -121,6 +139,17 @@ export class PzSettings implements OnInit {
       .subscribe({
         next: () => this.toast.success(`Te enviamos un enlace a ${email}.`),
         error: (error: unknown) => this.toast.error(ApiError.from(error).message),
+      });
+  }
+
+  protected saveGym(): void {
+    if (this.gymForm.invalid || this.gymSaving()) { this.gymForm.markAllAsTouched(); return; }
+    this.gymSaving.set(true);
+    this.gyms.updateCurrent(this.gymForm.getRawValue())
+      .pipe(finalize(() => this.gymSaving.set(false)))
+      .subscribe({
+        next: (gym) => { this.gym.set(gym); this.toast.success('Configuracion del gimnasio actualizada.'); },
+        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
       });
   }
 

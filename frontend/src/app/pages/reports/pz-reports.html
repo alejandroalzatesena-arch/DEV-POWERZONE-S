@@ -1,0 +1,49 @@
+﻿<div class="pz-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Administración</p>
+      <h1>Reportes</h1>
+      <p>Ingresos, usuarios y uso de rutinas del gimnasio actual.</p>
+    </div>
+    <div class="pz-reports__filters">
+      <label>Desde <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
+      <label>Hasta <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
+      <button pz-button type="button" (click)="load()">Aplicar</button>
+    </div>
+  </header>
+
+  <div class="pz-reports__grid">
+    <pz-card title="Ingresos" subtitle="Pagos completados por periodo">
+      <div class="pz-reports__actions">
+        <button pz-button variant="ghost" type="button" (click)="download('revenue','csv')">CSV</button>
+        <button pz-button variant="ghost" type="button" (click)="download('revenue','pdf')">PDF</button>
+      </div>
+      <table class="pz-reports__table"><thead><tr><th>Periodo</th><th>Pagos</th><th>Monto</th></tr></thead><tbody>
+        @for (r of revenue(); track r.period) { <tr><td>{{r.period}}</td><td>{{r.payments}}</td><td>{{r.amountCents/100 | number:'1.0-0'}} COP</td></tr> }
+        @empty { <tr><td colspan="3" class="pz-muted">Sin datos.</td></tr> }
+      </tbody></table>
+    </pz-card>
+
+    <pz-card title="Usuarios nuevos" subtitle="Altas por periodo">
+      <div class="pz-reports__actions">
+        <button pz-button variant="ghost" type="button" (click)="download('users','csv')">CSV</button>
+        <button pz-button variant="ghost" type="button" (click)="download('users','pdf')">PDF</button>
+      </div>
+      <table class="pz-reports__table"><thead><tr><th>Periodo</th><th>Nuevos</th><th>Activos</th></tr></thead><tbody>
+        @for (r of users(); track r.period) { <tr><td>{{r.period}}</td><td>{{r.newUsers}}</td><td>{{r.activeUsers}}</td></tr> }
+        @empty { <tr><td colspan="3" class="pz-muted">Sin datos.</td></tr> }
+      </tbody></table>
+    </pz-card>
+
+    <pz-card title="Uso de rutinas" subtitle="Asignaciones por rutina">
+      <div class="pz-reports__actions">
+        <button pz-button variant="ghost" type="button" (click)="download('routines','csv')">CSV</button>
+        <button pz-button variant="ghost" type="button" (click)="download('routines','pdf')">PDF</button>
+      </div>
+      <table class="pz-reports__table"><thead><tr><th>Rutina</th><th>Asignaciones</th><th>Activas</th></tr></thead><tbody>
+        @for (r of routines(); track r.routineName) { <tr><td>{{r.routineName}}</td><td>{{r.assignments}}</td><td>{{r.activeAssignments}}</td></tr> }
+        @empty { <tr><td colspan="3" class="pz-muted">Sin datos.</td></tr> }
+      </tbody></table>
+    </pz-card>
+  </div>
+</div>
