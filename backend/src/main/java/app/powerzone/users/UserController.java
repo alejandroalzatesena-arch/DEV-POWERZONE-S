@@ -45,4 +45,11 @@ public class UserController {
                                                    @Valid @RequestBody RoleChangeRequest request) {
         return ResponseEntity.ok(userService.changeRole(SecurityUtils.currentGymId(), userId, request.role()));
     }
+
+    @PutMapping("/{userId}/active")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    public UserResponse setActive(@PathVariable long userId, @RequestBody java.util.Map<String, Boolean> body) {
+        boolean active = Boolean.TRUE.equals(body.get("active"));
+        return userService.setActive(SecurityUtils.currentGymId(), userId, active);
+    }
 }

@@ -30,6 +30,15 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponse setActive(long gymId, long userId, boolean active) {
+        UserAccount user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND", "No se encontro el usuario solicitado."));
+        if (user.gymId() != gymId) throw ApiException.forbidden("USER_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
+        userRepository.setActive(userId, active);
+        return findById(userId);
+    }
+
+    @Transactional
     public UserResponse updateProfile(long userId, UpdateProfileRequest request) {
         UserAccount current = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound(
