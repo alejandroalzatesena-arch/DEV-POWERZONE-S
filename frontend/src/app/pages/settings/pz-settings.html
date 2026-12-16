@@ -154,6 +154,37 @@
         <div class="pz-settings__buttons"><button pz-button type="submit" [disabled]="gymSaving()">{{ gymSaving() ? 'Guardando...' : 'Guardar gimnasio' }}</button></div>
       </form>
     </pz-card>
+
+    <pz-card title="Planes y membres?as" subtitle="Crea o actualiza planes del gimnasio actual">
+      <form [formGroup]="planForm" (ngSubmit)="savePlan()" class="pz-settings__fields">
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>C?digo</span><input formControlName="code" /></label>
+          <label class="pz-field"><span>Nombre</span><input formControlName="name" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Precio (centavos)</span><input type="number" formControlName="priceCents" /></label>
+          <label class="pz-field"><span>Moneda</span><input formControlName="currency" /></label>
+        </div>
+        <div class="pz-form-grid">
+          <label class="pz-field"><span>Duraci?n (d?as)</span><input type="number" formControlName="durationDays" /></label>
+          <label class="pz-field"><span>Orden</span><input type="number" formControlName="sortOrder" /></label>
+        </div>
+        <label class="pz-field"><span>Descripci?n</span><input formControlName="description" /></label>
+        <label class="pz-field pz-field--inline"><span>Activo</span><input type="checkbox" formControlName="active" /></label>
+        <div class="pz-settings__buttons">
+          <button pz-button type="submit" [disabled]="planSaving()">{{ planSaving() ? 'Guardando...' : (editingPlanId() ? 'Actualizar plan' : 'Crear plan') }}</button>
+          @if (editingPlanId()) { <button pz-button type="button" variant="ghost" (click)="newPlan()">Cancelar</button> }
+        </div>
+      </form>
+      <div class="pz-plan-admin__list">
+        @for (p of plans(); track p.id) {
+          <div class="pz-plan-admin__item">
+            <div><strong>{{p.name}}</strong> <span class="pz-muted">({{p.code}})</span><div class="pz-muted">{{p.priceCents/100 | number:'1.0-0'}} {{p.currency}} ? {{p.durationDays}} d?as ? {{p.active ? 'Activo' : 'Inactivo'}}</div></div>
+            <button pz-button type="button" variant="ghost" size="sm" (click)="editPlan(p)">Editar</button>
+          </div>
+        }
+      </div>
+    </pz-card>
   }
 
   <section class="pz-settings__columns">
