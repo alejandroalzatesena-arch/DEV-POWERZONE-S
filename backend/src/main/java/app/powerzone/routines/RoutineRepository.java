@@ -113,6 +113,12 @@ public class RoutineRepository {
                 .stream().findFirst();
     }
 
+    public Optional<Routine> findByIdAndGym(long routineId, long gymId) {
+        return jdbc.query(
+                "SELECT * FROM routines WHERE id = ? AND gym_id = ?",
+                ROUTINE_MAPPER, routineId, gymId).stream().findFirst();
+    }
+
     public Optional<Routine> findByIdAndUser(long routineId, long userId) {
         return jdbc.query(
                 "SELECT * FROM routines WHERE id = ? AND user_id = ?",

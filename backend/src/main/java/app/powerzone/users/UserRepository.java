@@ -58,6 +58,12 @@ public class UserRepository {
         return users.stream().findFirst();
     }
 
+    public Optional<UserAccount> findByIdAndGym(long id, long gymId) {
+        List<UserAccount> users = jdbc.query(
+                SELECT_USER + " WHERE u.id = ? AND u.gym_id = ?", MAPPER, id, gymId);
+        return users.stream().findFirst();
+    }
+
     public List<UserAccount> findAllByGym(long gymId) {
         return jdbc.query(
                 SELECT_USER + " WHERE u.gym_id = ? ORDER BY u.first_name, u.last_name",

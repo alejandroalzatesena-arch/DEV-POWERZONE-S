@@ -141,7 +141,7 @@ public class PaymentService {
                     "El metodo de pago no esta habilitado para este gimnasio.");
         }
 
-        UserAccount user = userRepository.findById(userId)
+        UserAccount user = userRepository.findByIdAndGym(userId, gymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario de la sesion."));
 
@@ -207,13 +207,9 @@ public class PaymentService {
                         "PAYMENT_FORBIDDEN",
                         "No puedes consultar los pagos de otro usuario.");
             }
-            UserAccount target = userRepository.findById(targetUserId)
+            UserAccount target = userRepository.findByIdAndGym(targetUserId, requesterGymId)
                     .orElseThrow(() -> ApiException.notFound(
                             "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-            if (target.gymId() != requesterGymId) {
-                throw ApiException.forbidden(
-                        "PAYMENT_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
-            }
         }
 
         if (from != null && to != null && from.isAfter(to)) {

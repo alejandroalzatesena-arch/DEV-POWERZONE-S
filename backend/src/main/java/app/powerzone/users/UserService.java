@@ -23,6 +23,14 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public UserResponse findByIdInGym(long gymId, long userId) {
+        return userRepository.findByIdAndGym(userId, gymId)
+                .map(UserResponse::from)
+                .orElseThrow(() -> ApiException.notFound(
+                        "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
+    }
+
+    @Transactional(readOnly = true)
     public List<UserResponse> findAllByGym(long gymId) {
         return userRepository.findAllByGym(gymId).stream()
                 .map(UserResponse::from)
@@ -31,11 +39,10 @@ public class UserService {
 
     @Transactional
     public UserResponse setActive(long gymId, long userId, boolean active) {
-        UserAccount user = userRepository.findById(userId)
+        userRepository.findByIdAndGym(userId, gymId)
                 .orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-        if (user.gymId() != gymId) throw ApiException.forbidden("USER_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
         userRepository.setActive(userId, active);
-        return findById(userId);
+        return findByIdInGym(gymId, userId);
     }
 
     @Transactional
@@ -68,18 +75,15 @@ public class UserService {
 
     @Transactional
     public UserResponse changeRole(long gymId, long userId, String roleCode) {
-        UserAccount user = userRepository.findById(userId)
+        userRepository.findByIdAndGym(userId, gymId)
                 .orElseThrow(() -> ApiException.notFound(
                         "USER_NOT_FOUND", "No se encontro el usuario solicitado."));
-        if (user.gymId() != gymId) {
-            throw ApiException.forbidden("USER_FORBIDDEN", "El usuario pertenece a otro gimnasio.");
-        }
         String normalized = roleCode == null ? "" : roleCode.trim().toUpperCase();
         if (!java.util.Set.of("MEMBER","TRAINER","ADMIN","SUPER_ADMIN").contains(normalized)) {
             throw ApiException.badRequest("INVALID_ROLE", "Rol invalido.");
         }
         userRepository.updateRole(userId, normalized);
-        return findById(userId);
+        return findByIdInGym(gymId, userId);
     }
 
     private static String blankToNull(String value) {

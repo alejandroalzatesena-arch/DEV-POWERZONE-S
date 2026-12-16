@@ -29,7 +29,7 @@ public class ProgressController {
 
     @PostMapping
     public ResponseEntity<ProgressResponse> register(@Valid @RequestBody ProgressRequest request) {
-        ProgressResponse response = progressService.register(SecurityUtils.currentUserId(), request);
+        ProgressResponse response = progressService.register(SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), request);
         return ResponseEntity.created(URI.create("/api/v1/progress/" + response.id()))
                 .body(response);
     }
