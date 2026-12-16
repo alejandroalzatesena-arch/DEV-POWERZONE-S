@@ -25,6 +25,10 @@ export class RoutineService {
     return this.api.get<RoutineDetail>(`routines/${routineId}`);
   }
 
+  catalog(): Observable<RoutineSummary[]> {
+    return this.api.get<RoutineSummary[]>('routines/catalog');
+  }
+
   week(routineId: number): Observable<{ days: RoutineDay[] }> {
     return this.api.get<{ days: RoutineDay[] }>(`routines/${routineId}/week`);
   }

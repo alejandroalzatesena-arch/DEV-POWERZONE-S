@@ -1,0 +1,63 @@
+<div class="pz-page pz-access-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Acceso</p>
+      <h1>Mi codigo QR</h1>
+      <p>Muestra este codigo en recepcion para registrar tu entrada o salida. Se renueva solo por seguridad.</p>
+    </div>
+    <button pz-button type="button" (click)="generate()" [disabled]="loading()">
+      {{ loading() ? 'Generando...' : 'Actualizar QR' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="pz-alert pz-alert--error" role="alert">{{ error() }}</p>
+  }
+
+  <section class="pz-access-layout">
+    <pz-card title="Codigo dinamico" subtitle="Personal e intransferible">
+      <div class="pz-qr-panel">
+        <div class="pz-qr-frame" [class.pz-qr-frame--expired]="expired()">
+          @if (qrDataUrl()) {
+            <img class="pz-qr-image" [src]="qrDataUrl()" alt="Codigo QR de acceso PowerZone" width="320" height="320" />
+          } @else if (loading()) {
+            <div class="pz-qr-placeholder"><span>Generando codigo...</span></div>
+          } @else {
+            <div class="pz-qr-placeholder">
+              <pz-empty-state heading="Sin QR" description="No se pudo generar tu codigo." mark="QR" />
+            </div>
+          }
+          @if (expired() && qrDataUrl()) {
+            <div class="pz-qr-overlay">
+              <p>Codigo expirado</p>
+              <button pz-button type="button" (click)="generate()">Generar nuevo</button>
+            </div>
+          }
+        </div>
+
+        <div class="pz-qr-meta">
+          <p class="pz-qr-status">
+            <span class="pz-qr-status__label">Estado</span>
+            <pz-badge [tone]="statusTone()">{{ statusLabel() }}</pz-badge>
+          </p>
+          <p class="pz-qr-timer" aria-live="polite">
+            <span class="pz-qr-timer__value">{{ secondsLeft() }}</span>
+            <span class="pz-qr-timer__unit">segundos restantes</span>
+          </p>
+          <p class="pz-muted pz-qr-note">
+            El primer escaneo registra tu entrada. El segundo registra tu salida. Si el codigo vence, se genera otro automaticamente.
+          </p>
+        </div>
+      </div>
+    </pz-card>
+
+    <pz-card title="Como usarlo" subtitle="En recepcion">
+      <ol class="pz-access-steps">
+        <li><strong>Abre esta pantalla</strong><span>El codigo se renueva cada minuto.</span></li>
+        <li><strong>Muestralo en recepcion</strong><span>La tablet o celular del gimnasio lo escanea con la camara.</span></li>
+        <li><strong>Listo</strong><span>Un escaneo marca entrada; el siguiente marca salida.</span></li>
+      </ol>
+      <p class="pz-muted pz-access-hint">No compartas capturas de este codigo. Si alguien lo usa, quedara registrado como un intento en tu sede.</p>
+    </pz-card>
+  </section>
+</div>

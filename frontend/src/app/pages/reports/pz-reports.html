@@ -28,6 +28,7 @@
       <div class="pz-reports__actions">
         <button pz-button variant="ghost" type="button" (click)="download('revenue','csv')">CSV</button>
         <button pz-button variant="ghost" type="button" (click)="download('revenue','pdf')">PDF</button>
+        <button pz-button variant="ghost" type="button" (click)="download('revenue','xlsx')">Excel</button>
       </div>
       <table class="pz-reports__table"><thead><tr><th>Periodo</th><th>Pagos</th><th>Monto</th></tr></thead><tbody>
         @for (r of revenue(); track r.period) { <tr><td>{{r.period}}</td><td>{{r.payments}}</td><td>{{r.amountCents/100 | number:'1.0-0'}} COP</td></tr> }
@@ -39,6 +40,7 @@
       <div class="pz-reports__actions">
         <button pz-button variant="ghost" type="button" (click)="download('users','csv')">CSV</button>
         <button pz-button variant="ghost" type="button" (click)="download('users','pdf')">PDF</button>
+        <button pz-button variant="ghost" type="button" (click)="download('users','xlsx')">Excel</button>
       </div>
       <table class="pz-reports__table"><thead><tr><th>Periodo</th><th>Nuevos</th><th>Activos</th></tr></thead><tbody>
         @for (r of users(); track r.period) { <tr><td>{{r.period}}</td><td>{{r.newUsers}}</td><td>{{r.activeUsers}}</td></tr> }
@@ -50,6 +52,7 @@
       <div class="pz-reports__actions">
         <button pz-button variant="ghost" type="button" (click)="download('routines','csv')">CSV</button>
         <button pz-button variant="ghost" type="button" (click)="download('routines','pdf')">PDF</button>
+        <button pz-button variant="ghost" type="button" (click)="download('routines','xlsx')">Excel</button>
       </div>
       <table class="pz-reports__table"><thead><tr><th>Rutina</th><th>Asignaciones</th><th>Activas</th></tr></thead><tbody>
         @for (r of routines(); track r.routineName) { <tr><td>{{r.routineName}}</td><td>{{r.assignments}}</td><td>{{r.activeAssignments}}</td></tr> }

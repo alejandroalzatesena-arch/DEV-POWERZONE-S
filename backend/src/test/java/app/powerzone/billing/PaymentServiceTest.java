@@ -389,6 +389,18 @@ class PaymentServiceTest {
     }
 
     @Test
+    @DisplayName("el detalle de pago exige el gimnasio del solicitante")
+    void forbidsPaymentDetailFromAnotherGym() {
+        when(paymentRepository.findById(PAYMENT))
+                .thenReturn(Optional.of(payment(PaymentStatus.PENDING)));
+
+        assertThatThrownBy(() -> service.payment(PAYMENT, USER, 99L, true))
+                .isInstanceOf(ApiException.class)
+                .satisfies(error -> assertThat(((ApiException) error).code())
+                        .isEqualTo("PAYMENT_FORBIDDEN"));
+    }
+
+    @Test
     @DisplayName("el sandbox solo esta disponible con la pasarela simulada")
     void rejectsSandboxWithRealGateway() {
         when(gateway.supportsSandbox()).thenReturn(false);

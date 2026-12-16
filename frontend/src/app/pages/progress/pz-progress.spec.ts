@@ -47,6 +47,11 @@ describe('PzProgress', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/progress/summary').flush([summary]);
     http.expectOne('/api/v1/progress').flush([entry]);
+    http
+      .expectOne('/api/v1/progress/charts')
+      .flush([{ date: '2026-11-09', sessions: 4, maxWeightKg: 90, volumeKg: 2040 }]);
+    http.expectOne('/api/v1/progress/insights').flush([]);
+    http.expectOne('/api/v1/progress/weights?limit=30').flush([]);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -66,13 +71,18 @@ describe('PzProgress', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/progress/summary').flush([summary]);
     http.expectOne('/api/v1/progress').flush([entry]);
+    http.expectOne('/api/v1/progress/charts').flush([]);
+    http.expectOne('/api/v1/progress/insights').flush([]);
+    http.expectOne('/api/v1/progress/weights?limit=30').flush([]);
 
     component.filterForm.patchValue({ exerciseId: '10' });
     component.applyFilter();
     http.expectOne('/api/v1/progress?exerciseId=10').flush([entry]);
+    http.expectOne('/api/v1/progress/charts?exerciseId=10').flush([]);
 
     component.clearFilter();
     http.expectOne('/api/v1/progress').flush([entry]);
+    http.expectOne('/api/v1/progress/charts').flush([]);
   });
 
   it('muestra el estado vacio cuando no hay registros', () => {
@@ -81,6 +91,9 @@ describe('PzProgress', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/progress/summary').flush([]);
     http.expectOne('/api/v1/progress').flush([]);
+    http.expectOne('/api/v1/progress/charts').flush([]);
+    http.expectOne('/api/v1/progress/insights').flush([]);
+    http.expectOne('/api/v1/progress/weights?limit=30').flush([]);
     fixture.detectChanges();
 
     expect(

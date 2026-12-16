@@ -47,6 +47,13 @@ public class RoutineController {
         return routineService.list(SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff(), userId);
     }
 
+    /** Catalogo de rutinas del gimnasio para asignarlas a miembros. */
+    @GetMapping("/catalog")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TRAINER', 'SUPER_ADMIN')")
+    public List<RoutineSummaryResponse> catalog() {
+        return routineService.catalog(SecurityUtils.currentGymId(), SecurityUtils.isStaff());
+    }
+
     @GetMapping("/{routineId}")
     public RoutineDetailResponse detail(@PathVariable long routineId) {
         return routineService.detail(routineId, SecurityUtils.currentUserId(), SecurityUtils.currentGymId(), SecurityUtils.isStaff());

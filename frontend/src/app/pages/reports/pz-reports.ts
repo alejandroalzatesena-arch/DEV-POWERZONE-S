@@ -44,7 +44,7 @@ export class PzReports implements OnInit {
     });
   }
 
-  protected download(type: 'revenue'|'users'|'routines', format: 'csv'|'pdf'): void {
+  protected download(type: 'revenue'|'users'|'routines', format: 'csv'|'pdf'|'xlsx'): void {
     this.reports.export(type, format, this.from() || undefined, this.to() || undefined).subscribe({
       next: ({ blob, filename }) => {
         const url = URL.createObjectURL(blob);

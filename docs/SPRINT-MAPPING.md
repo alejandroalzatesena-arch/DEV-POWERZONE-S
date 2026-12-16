@@ -3,23 +3,40 @@
 Fuente de verdad: Jira **PPP - PowerZone Project Planing** y Notion
 "Plan de desarrollo y gobierno de Jira".
 
-Fecha de corte de esta entrega: **28 de noviembre de 2026**.
+Fecha de corte de avance: **4 de diciembre de 2026** (Sprint 7 en curso).
+
+Último corte del año: **16 de diciembre de 2026** (cierre del Sprint 7, `v0.9.0`).
+
+Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
+
+## Estado del tablero en Jira (2026-12-04)
+
+- **Sprint 7** esta **activo** en Jira (`2026-11-30T10:00Z -> 2026-12-17T04:59Z`) y cierra el 16 de diciembre de 2026.
+- **Sprint 5** tenia fechas erroneas (`2027-01-29 -> 2027-02-13`); quedaron corregidas a `2026-11-16 -> 2026-11-23`.
+- Los sprints 0 a 6 siguen en estado `future` en Jira aunque este documento los marca como cerrados: el trabajo se ejecuto, pero el tablero nunca se inicio. No se cerraron en masa porque el cierre es irreversible y reubica subtareas abiertas.
+- Se cerraron 28 subtareas duplicadas y se marcaron 9 canonicos entregados. Detalle en `docs/JIRA-SUBTASK-AUDIT.md`.
+- **Reconciliacion historica (2026-12-04):** de las 79 subtareas abiertas de S1-S6, **63 se cerraron con codigo y pruebas** y **16 siguen abiertas**. Total S1-S6: **169/185 Done**. Detalle por issue en `docs/JIRA-HISTORICAL-AUDIT.md`.
+- Las 16 abiertas estan en S1 (PPP-59, 258), S2 (PPP-279, 282), S3 (PPP-71, 74), S5 (PPP-78, 349, 350, 424, 428, 431, 432) y S6 (PPP-365, 382, 385). Son cifrado en reposo, correo real, estado completado por ejercicio, CD, almacenamiento/media, catalogo ampliado y notificaciones.
+- Historias de S1-S6: **16 `Done`**, incluida PPP-21 "Registro de Pagos (Backend)".
+- El alcance funcional del Sprint 7 (acceso QR, asistencia y aforo) son **26 subtareas**, todas `Done` al 4 de diciembre. Con PPP-239 (`sin-hardware`) el sprint queda **27/27 Done**; PPP-242 se movio al Sprint 8 (modo offline).
+- Las otras **10 subtareas** (PPP-389, 390, 392, 393, 419, 403, 406, 407, 408 y 410) pertenecen a PPP-34/35/36 (progreso, comidas y base de alimentos). Se verifico que **no estan en el Sprint 7**; siguen en sus historias de origen.
 
 | Sprint | Fechas | Alcance | Estado |
 |---|---|---|---|
-| 0 - Foundation | 2026-10-05 → 2026-10-17 | Estructura, API base, esquema, frontend base, CI, IA | Cerrado |
-| 1 - Auth y Usuarios | 2026-10-19 → 2026-10-31 | Registro, login, JWT, RBAC, recuperacion | Cerrado |
-| 2 - Rutinas | 2026-11-02 → 2026-11-14 | Modelo, motor de rutinas, API, vistas | Cerrado |
-| 3 - Pagos | 2026-11-16 → 2026-11-28 | Pasarela, membresias, historial, comprobantes | Cerrado |
-| 4 - Administracion y CI | 2026-11-30 → 2026-12-12 | Rediseño, Postman, RBAC y panel por rol | Cerrado |
-| 5 - Biblioteca y creador | 2027-01-29 → 2027-02-13 | Pendiente | No iniciado |
-| 6 - Tracking | 2027-02-15 → 2027-02-28 | Pendiente | No iniciado |
-| 7 - Control de acceso | 2027-03-01 → 2027-03-14 | Pendiente | No iniciado |
-| 8 - Clases y reservas | 2027-03-15 → 2027-03-28 | Pendiente | No iniciado |
-| 9 - Notificaciones | 2027-03-29 → 2027-04-14 | Pendiente | No iniciado |
-| 10 - Inventario y guias | 2027-04-05 → 2027-04-11 | Pendiente | No iniciado |
-| 11 - IA y marketing | 2027-04-12 → 2027-04-14 | Pendiente | No iniciado |
-| 12 - Reportes y cierre | 2027-03-16 → 2027-04-21 | Pendiente | No iniciado |
+| 0 - Foundation | 2026-10-05 → 2026-10-11 | Estructura, API base, esquema, frontend base, CI, IA | Cerrado |
+| 1 - Auth y Usuarios | 2026-10-12 → 2026-10-18 | Registro, login, JWT, RBAC, recuperacion | Cerrado |
+| 2 - Rutinas | 2026-10-19 → 2026-10-25 | Modelo, motor de rutinas, API, vistas | Cerrado |
+| 3 - Pagos | 2026-10-26 → 2026-11-01 | Pasarela, membresias, historial, comprobantes | Cerrado |
+| 4 - Administracion y CI | 2026-11-02 → 2026-11-08 | Rediseño, Postman, RBAC y panel por rol | Cerrado |
+| 4.1 - Complemento M4 | 2026-11-09 → 2026-11-15 | Multi-tenant, admin y reportes | Cerrado |
+| 5 - Biblioteca y creador | 2026-11-16 → 2026-11-22 | Catalogo, guias, buscador y rutinas manuales | Cerrado |
+| 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
+| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (27/27 Done al 4 dic; PPP-242 al Sprint 8) |
+| 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Planificado |
+| 9 - Notificaciones | 2027-01-07 → 2027-01-27 | Push, mensajeria y chatbot | Planificado |
+| 10 - Inventario y guias | 2027-01-28 → 2027-02-17 | Inventario y mantenimiento | Planificado |
+| 11 - IA y marketing | 2027-02-18 → 2027-03-10 | Recomendaciones, campanas y segmentacion | Planificado |
+| 12 - Reportes y cierre | 2027-03-11 → 2027-03-31 | Reportes avanzados, dashboard y cierre | Planificado |
 
 ## Sprint 0 - Foundation
 
@@ -82,11 +99,47 @@ Fecha de corte de esta entrega: **28 de noviembre de 2026**.
 | PPP-323 | Navegacion por rol, `roleGuard` y service de autenticación por rol |
 | PPP-235 | Panel de miembro y panel de staff con datos reales de la API |
 
-## Pendiente para la siguiente sesion
+## Sprint 7 - Control de acceso (en curso al 2026-12-04)
 
-Comenzar en **Sprint 5 - Biblioteca y creador** (2027-01-29 → 2027-02-13) usando el
+Implementado en `develop` (modulo `app.powerzone.access`, migracion `V8`):
+
+| Jira | Entregable | Estado |
+|---|---|---|
+| PPP-240, PPP-241, PPP-243, PPP-244 | Verificacion de membresia, API de validacion, auditoria y mensajes de decision | Done |
+| PPP-438, PPP-439, PPP-440 | Dispositivos y credenciales, comunicacion con la API y administracion Angular | Done |
+| PPP-245, PPP-246, PPP-247, PPP-248 | Servicio, esquema y consultas de asistencia; check-in automatico | Done |
+| PPP-442, PPP-443, PPP-445 | Check-out, anti-duplicados y historial Angular | Done |
+| PPP-249, PPP-250, PPP-251, PPP-252, PPP-447, PPP-449 | Aforo actual, capacidad, panel staff e historico por hora | Done |
+| PPP-441, PPP-446, PPP-450 | Pruebas del flujo QR, asistencia y aforo, incluida concurrencia | Done |
+| PPP-253 | Alertas por cercania o superacion de aforo | Done (niveles y badges; notificacion proactiva al Sprint 9) |
+| PPP-444 | Agregados operativos para reportes | Done (`/attendance/occupancy/aggregates`) |
+| PPP-448 | Reconciliar / reiniciar contador de aforo | Done (`/attendance/occupancy/reconcile`) |
+| PPP-239 | Integracion con hardware fisico | Done (descartado, `sin-hardware`) |
+| PPP-242 | Modo offline con sincronizacion | Diferido al Sprint 8 |
+
+Evidencia tecnica: `V8__access_attendance_occupancy.sql`, `AccessService`,
+`AttendanceService`, `AccessController`, `QrTokenService`, `ReconcileOccupancy`
+y las pantallas `access-qr`, `reception`, `attendance` y `access-devices`.
+Suite backend: **210 tests, 0 fallos, 0 omitidos** (Testcontainers ejecutados
+contra PostgreSQL 16); frontend: **122 tests, 0 fallos** en 27 archivos.
+
+## Cierre del Sprint 7
+
+El Sprint 7 cierra el **16 de diciembre de 2026** con el release `sprint-7` /
+`v0.9.0`. El alcance funcional esta completo al 4 de diciembre. El smoke test
+del flujo QR contra el stack real (PostgreSQL 16 + API) se ejecuto el
+**2026-12-04**: login, emision del QR, entrada y salida, rechazo de reuso,
+historial de staff y de miembro, agregados por hora/dia, reconciliacion de aforo
+y permisos por rol. Queda la prueba manual con camara en navegador y la
+validacion final de la suite en el entorno de release.
+
+Comenzar en **Sprint 8 - Clases y reservas** (2026-12-17 → 2027-01-06) usando el
 mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag
-`sprint-5`.
+`sprint-8`.
 
-Antes de continuar, revisar Jira PPP porque los sprints 9-12 tienen fechas solapadas
-(PPP-302) y deben replanificarse con el equipo.
+El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
+esta replanificación. El estado verificable de las subtareas está en
+`docs/PROGRESS-TRACKING.md` (corte histórico) y en
+`docs/JIRA-HISTORICAL-AUDIT.md` (reconciliación 2026-12-04: 169/185 en S1-S6);
+las 15 historias del corte y sus subtareas quedaron asignadas a los sprints del
+nuevo calendario.

@@ -63,7 +63,8 @@ public class SecurityConfig {
                                 org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/v1/health", "/actuator/**", "/api/docs/**", "/api/docs-json/**").permitAll()
+                        .requestMatchers("/api/v1/health", "/actuator/**", "/api/docs/**", "/api/docs-json/**",
+                                "/api/swagger-ui/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

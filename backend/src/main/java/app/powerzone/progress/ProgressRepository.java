@@ -142,6 +142,47 @@ public class ProgressRepository {
         return count == null ? 0 : count;
     }
 
+    /**
+     * Serie diaria para los graficos: sesiones, mejor carga y volumen
+     * (peso x repeticiones x series) por fecha. Se filtra por ejercicio de
+     * forma opcional.
+     */
+    public List<ChartPoint> chartByUser(long userId,
+                                        Long exerciseId,
+                                        LocalDate from,
+                                        LocalDate to) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT performed_on AS day,
+                       COUNT(*) AS sessions,
+                       MAX(weight_kg) AS max_weight,
+                       COALESCE(SUM(weight_kg * COALESCE(reps, 1) * COALESCE(sets, 1)), 0) AS volume
+                  FROM exercise_progress
+                 WHERE user_id = ?
+                """);
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+
+        if (exerciseId != null) {
+            sql.append(" AND exercise_id = ?");
+            params.add(exerciseId);
+        }
+        if (from != null) {
+            sql.append(" AND performed_on >= ?");
+            params.add(Date.valueOf(from));
+        }
+        if (to != null) {
+            sql.append(" AND performed_on <= ?");
+            params.add(Date.valueOf(to));
+        }
+        sql.append(" GROUP BY performed_on ORDER BY performed_on");
+
+        return jdbc.query(sql.toString(), (rs, rowNum) -> new ChartPoint(
+                date(rs.getDate("day")),
+                rs.getInt("sessions"),
+                rs.getBigDecimal("max_weight"),
+                rs.getBigDecimal("volume")), params.toArray());
+    }
+
     public void delete(long id, long userId) {
         jdbc.update("DELETE FROM exercise_progress WHERE id = ? AND user_id = ?", id, userId);
     }

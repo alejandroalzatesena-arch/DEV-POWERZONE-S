@@ -9,7 +9,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -27,6 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/reports")
 @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
 public class ReportController {
+
+    private static final MediaType XLSX = MediaType.parseMediaType(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final ReportRepository repo;
 
@@ -59,51 +64,119 @@ public class ReportController {
                                          @RequestParam(required = false) LocalDate from,
                                          @RequestParam(required = false) LocalDate to) {
         Range r = range(from, to);
-        String csv;
-        String filename;
-        switch (type) {
-            case "revenue" -> {
-                filename = "reporte-ingresos." + ext(format);
-                csv = csvRevenue(repo.revenue(SecurityUtils.currentGymId(), r.from, r.to));
+        ReportData data = data(type, r);
+        String normalized = format == null ? "csv" : format.trim().toLowerCase(Locale.ROOT);
+
+        byte[] body;
+        MediaType media;
+        String extension;
+        switch (normalized) {
+            case "csv" -> {
+                body = toCsv(data).getBytes(StandardCharsets.UTF_8);
+                media = MediaType.parseMediaType("text/csv; charset=utf-8");
+                extension = "csv";
             }
-            case "users" -> {
-                filename = "reporte-usuarios." + ext(format);
-                csv = csvUsers(repo.newUsers(SecurityUtils.currentGymId(), r.from, r.to));
+            case "pdf" -> {
+                String filename = data.name() + ".pdf";
+                body = pdf(toCsv(data), filename);
+                media = MediaType.APPLICATION_PDF;
+                extension = "pdf";
             }
-            case "routines" -> {
-                filename = "reporte-rutinas." + ext(format);
-                csv = csvRoutines(repo.routineUsage(SecurityUtils.currentGymId()));
+            case "xlsx", "excel" -> {
+                body = toXlsx(data);
+                media = XLSX;
+                extension = "xlsx";
             }
-            default -> throw ApiException.badRequest("INVALID_REPORT_TYPE", "Tipo de reporte invalido.");
+            default -> throw ApiException.badRequest(
+                    "INVALID_REPORT_FORMAT", "Formato de exportacion invalido. Usa csv, pdf o xlsx.");
         }
-        byte[] body = "pdf".equalsIgnoreCase(format) ? pdf(csv, filename) : csv.getBytes(StandardCharsets.UTF_8);
-        MediaType media = "pdf".equalsIgnoreCase(format) ? MediaType.APPLICATION_PDF : MediaType.parseMediaType("text/csv; charset=utf-8");
+
+        String filename = data.name() + "." + extension;
         return ResponseEntity.ok()
                 .contentType(media)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename).build().toString())
                 .body(body);
     }
 
-    private static String csvRevenue(List<RevenueReportRow> rows) {
-        StringBuilder sb = new StringBuilder("periodo,pagos,monto_centavos\n");
-        for (RevenueReportRow r : rows) sb.append(r.period()).append(',').append(r.payments()).append(',').append(r.amountCents()).append('\n');
+    private ReportData data(String type, Range r) {
+        long gymId = SecurityUtils.currentGymId();
+        return switch (type) {
+            case "revenue" -> new ReportData(
+                    "reporte-ingresos",
+                    List.of("periodo", "pagos", "monto_centavos"),
+                    repo.revenue(gymId, r.from, r.to).stream()
+                            .map(row -> Arrays.<Object>asList(row.period(), row.payments(), row.amountCents()))
+                            .toList());
+            case "users" -> new ReportData(
+                    "reporte-usuarios",
+                    List.of("periodo", "usuarios_nuevos", "usuarios_activos"),
+                    repo.newUsers(gymId, r.from, r.to).stream()
+                            .map(row -> Arrays.<Object>asList(row.period(), row.newUsers(), row.activeUsers()))
+                            .toList());
+            case "routines" -> new ReportData(
+                    "reporte-rutinas",
+                    List.of("rutina", "asignaciones", "asignaciones_activas"),
+                    repo.routineUsage(gymId).stream()
+                            .map(row -> Arrays.<Object>asList(row.routineName(), row.assignments(), row.activeAssignments()))
+                            .toList());
+            default -> throw ApiException.badRequest("INVALID_REPORT_TYPE", "Tipo de reporte invalido.");
+        };
+    }
+
+    private static String toCsv(ReportData data) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.join(",", data.headers())).append('\n');
+        for (List<Object> row : data.rows()) {
+            for (int i = 0; i < row.size(); i++) {
+                if (i > 0) sb.append(',');
+                Object value = row.get(i);
+                if (value instanceof Number number) {
+                    sb.append(number);
+                } else {
+                    sb.append(quote(value == null ? "" : value.toString()));
+                }
+            }
+            sb.append('\n');
+        }
         return sb.toString();
     }
-    private static String csvUsers(List<UserReportRow> rows) {
-        StringBuilder sb = new StringBuilder("periodo,usuarios_nuevos,usuarios_activos\n");
-        for (UserReportRow r : rows) sb.append(r.period()).append(',').append(r.newUsers()).append(',').append(r.activeUsers()).append('\n');
-        return sb.toString();
+
+    private static byte[] toXlsx(ReportData data) {
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet(data.name());
+            Row header = sheet.createRow(0);
+            for (int i = 0; i < data.headers().size(); i++) {
+                header.createCell(i).setCellValue(data.headers().get(i));
+            }
+            int index = 1;
+            for (List<Object> values : data.rows()) {
+                Row row = sheet.createRow(index++);
+                for (int i = 0; i < values.size(); i++) {
+                    Object value = values.get(i);
+                    if (value instanceof Number number) {
+                        row.createCell(i).setCellValue(number.doubleValue());
+                    } else {
+                        row.createCell(i).setCellValue(value == null ? "" : value.toString());
+                    }
+                }
+            }
+            for (int i = 0; i < data.headers().size(); i++) {
+                sheet.setColumnWidth(i, 22 * 256);
+            }
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception ex) {
+            throw new IllegalStateException("No se pudo generar el archivo XLSX", ex);
+        }
     }
-    private static String csvRoutines(List<RoutineUsageRow> rows) {
-        StringBuilder sb = new StringBuilder("rutina,asignaciones,asignaciones_activas\n");
-        for (RoutineUsageRow r : rows) sb.append(escape(r.routineName())).append(',').append(r.assignments()).append(',').append(r.activeAssignments()).append('\n');
-        return sb.toString();
+
+    private static String quote(String s) {
+        return '"' + (s == null ? "" : s.replace("\"", "\"\"")) + '"';
     }
-    private static String escape(String s) { return '"' + (s == null ? "" : s.replace("\"", "\"\"")) + '"'; }
-    private static String ext(String format) { return "pdf".equalsIgnoreCase(format) ? "pdf" : "csv"; }
 
     private static byte[] pdf(String text, String title) {
-        // PDF mínimo válido con contenido de texto para descarga; el frontend también usa CSV/Excel.
+        // PDF minimo valido con contenido de texto para descarga; el frontend tambien usa CSV/Excel.
         String safe = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)").replace("\r", "").replace("\n", "\\n");
         String content = "BT /F1 10 Tf 40 800 Td (" + title + ") Tj 0 -20 Td (" + safe.substring(0, Math.min(safe.length(), 1800)) + ") Tj ET";
         byte[] stream = content.getBytes(StandardCharsets.US_ASCII);
@@ -129,5 +202,8 @@ public class ReportController {
         if (f.isAfter(t)) throw ApiException.badRequest("INVALID_DATE_RANGE", "Rango de fechas invalido.");
         return new Range(f, t);
     }
+
     private record Range(LocalDate from, LocalDate to) {}
+
+    private record ReportData(String name, List<String> headers, List<List<Object>> rows) {}
 }

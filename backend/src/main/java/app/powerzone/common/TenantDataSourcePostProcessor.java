@@ -5,18 +5,27 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.stereotype.Component;
 
 /**
- * Aplica el tenant actual a cada conexión obtenida del pool. Usa set_config
- * con is_local=false y lo limpia al cerrar la conexión, evitando fugas entre
+ * Aplica el tenant actual a cada conexion obtenida del pool. Usa set_config
+ * con is_local=false y lo limpia al cerrar la conexion, evitando fugas entre
  * peticiones cuando el pool reutiliza conexiones.
+ *
+ * <p>Si la peticion tiene un gimnasio resuelto y no se puede fijar
+ * {@code app.current_gym_id}, la peticion falla: continuar con la GUC vacia
+ * dejaria las politicas RLS en modo permisivo (fail-open).</p>
  */
 @Component
 public class TenantDataSourcePostProcessor implements BeanPostProcessor {
+
+    private static final Logger log = LoggerFactory.getLogger(TenantDataSourcePostProcessor.class);
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
@@ -26,7 +35,7 @@ public class TenantDataSourcePostProcessor implements BeanPostProcessor {
         if (!"dataSource".equals(beanName)) {
             return bean;
         }
-        return Proxy.newProxyInstance(DataSource.class.getClassLoader(),
+        return Proxy.newProxyInstance(TenantDataSourcePostProcessor.class.getClassLoader(),
                 new Class<?>[] {DataSource.class, TenantDataSourceMarker.class},
                 new TenantDataSourceHandler(ds));
     }
@@ -53,8 +62,13 @@ public class TenantDataSourcePostProcessor implements BeanPostProcessor {
         }
 
         private Connection wrapConnection(Connection conn) {
-            applyTenant(conn);
-            return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
+            try {
+                applyTenant(conn);
+            } catch (RuntimeException ex) {
+                closeQuietly(conn);
+                throw ex;
+            }
+            return (Connection) Proxy.newProxyInstance(TenantDataSourcePostProcessor.class.getClassLoader(),
                     new Class<?>[] {Connection.class},
                     (p, m, a) -> {
                         if ("close".equals(m.getName())) {
@@ -67,19 +81,34 @@ public class TenantDataSourcePostProcessor implements BeanPostProcessor {
 
         private void applyTenant(Connection conn) {
             Long gymId = TenantContext.getGymId();
+            String value = gymId == null ? "" : Long.toString(gymId);
             try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_gym_id', ?, false)")) {
-                ps.setString(1, gymId == null ? "" : Long.toString(gymId));
+                ps.setString(1, value);
                 ps.execute();
-            } catch (Exception ignored) {
-                // En entornos sin la GUC configurada o durante bootstrap no bloqueamos la conexión.
+            } catch (SQLException ex) {
+                if (gymId != null) {
+                    throw new IllegalStateException(
+                            "No se pudo aplicar el gimnasio " + gymId + " a la conexion de base de datos.", ex);
+                }
+                // Bootstrap, login y webhooks no tienen tenant: la GUC vacia es el modo esperado.
+                log.warn("No se pudo limpiar app.current_gym_id en una conexion sin tenant: {}", ex.getMessage());
             }
         }
 
         private void clearTenant(Connection conn) {
             try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_gym_id', '', false)")) {
                 ps.execute();
-            } catch (Exception ignored) {
-                // Evita enmascarar el cierre real.
+            } catch (SQLException ex) {
+                // No se enmascara el cierre real, pero una GUC sin limpiar es un riesgo de fuga.
+                log.error("No se pudo limpiar app.current_gym_id al cerrar la conexion: {}", ex.getMessage(), ex);
+            }
+        }
+
+        private void closeQuietly(Connection conn) {
+            try {
+                conn.close();
+            } catch (SQLException ex) {
+                log.debug("No se pudo cerrar la conexion tras fallar el set del tenant", ex);
             }
         }
     }

@@ -133,6 +133,15 @@ public class RoutineRepository {
                 """, ROUTINE_MAPPER, userId);
     }
 
+    /** Rutinas del gimnasio para el catalogo de asignaciones del personal. */
+    public List<Routine> findByGym(long gymId) {
+        return jdbc.query("""
+                SELECT * FROM routines
+                 WHERE gym_id = ?
+                 ORDER BY created_at DESC, id DESC
+                """, ROUTINE_MAPPER, gymId);
+    }
+
     public List<Routine> findActiveByUser(long userId) {
         return jdbc.query("""
                 SELECT * FROM routines

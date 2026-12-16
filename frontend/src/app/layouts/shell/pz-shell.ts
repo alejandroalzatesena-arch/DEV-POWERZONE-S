@@ -39,6 +39,13 @@ export class PzShell {
   private readonly memberNavItems: NavItem[] = [
     { label: 'Panel', path: '/app/dashboard', exact: true, hint: 'Resumen general', icon: 'dashboard' },
     {
+      label: 'Mi QR',
+      path: '/app/access',
+      exact: false,
+      hint: 'Entrada y salida por QR',
+      icon: 'access',
+    },
+    {
       label: 'Rutinas',
       path: '/app/routines',
       exact: false,
@@ -51,6 +58,27 @@ export class PzShell {
       exact: false,
       hint: 'Cargas y evolucion',
       icon: 'progress',
+    },
+    {
+      label: 'Biblioteca',
+      path: '/app/library',
+      exact: false,
+      hint: 'Ejercicios y guias',
+      icon: 'library',
+    },
+    {
+      label: 'Metas',
+      path: '/app/goals',
+      exact: false,
+      hint: 'Objetivos y logros',
+      icon: 'goals',
+    },
+    {
+      label: 'Nutricion',
+      path: '/app/nutrition',
+      exact: false,
+      hint: 'Comidas y macros',
+      icon: 'nutrition',
     },
     {
       label: 'Pagos',
@@ -69,7 +97,21 @@ export class PzShell {
   ];
 
   private readonly staffNavItems: NavItem[] = [
-    ...this.memberNavItems.slice(0, 4),
+    ...this.memberNavItems.slice(0, 7),
+    {
+      label: 'Recepcion',
+      path: '/app/reception',
+      exact: false,
+      hint: 'Escaneo QR de acceso',
+      icon: 'access',
+    },
+    {
+      label: 'Asistencia',
+      path: '/app/attendance',
+      exact: false,
+      hint: 'Entradas, salidas y aforo',
+      icon: 'attendance',
+    },
     {
       label: 'Miembros',
       path: '/app/members',
@@ -78,25 +120,39 @@ export class PzShell {
       icon: 'members',
     },
     {
+      label: 'Asignaciones',
+      path: '/app/assignments',
+      exact: false,
+      hint: 'Rutinas por miembro',
+      icon: 'assignments',
+    },
+    {
       label: 'Reportes',
       path: '/app/reports',
       exact: false,
       hint: 'Ingresos y uso',
       icon: 'progress',
     },
-    ...this.memberNavItems.slice(4),
+    ...this.memberNavItems.slice(7),
   ];
 
   private readonly superAdminNavItems: NavItem[] = [
-    ...this.staffNavItems.slice(0, 6),
+    ...this.staffNavItems.slice(0, 12),
+    {
+      label: 'Dispositivos',
+      path: '/app/access-devices',
+      exact: false,
+      hint: 'Tablets y celulares de recepcion',
+      icon: 'settings',
+    },
     {
       label: 'Gimnasios',
       path: '/app/gyms',
       exact: false,
-      hint: 'Administraci?n multi-gimnasio',
+      hint: 'Administracion multi-gimnasio',
       icon: 'settings',
     },
-    ...this.staffNavItems.slice(6),
+    ...this.staffNavItems.slice(12),
   ];
 
   protected readonly visibleNavItems = computed(() => {
