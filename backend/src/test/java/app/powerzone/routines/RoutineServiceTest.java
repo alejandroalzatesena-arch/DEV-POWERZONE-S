@@ -59,7 +59,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("genera y persiste la rutina del solicitante con dias y ejercicios")
     void generatesAndPersistsRoutine() {
-        when(userRepository.findById(5L)).thenReturn(Optional.of(member));
+        when(userRepository.findByIdAndGym(5L, 1L)).thenReturn(Optional.of(member));
         when(generatorService.generate(member)).thenReturn(plan());
         when(routineRepository.insertRoutine(
                 eq(1L), eq(5L), eq("Fuerza - 2 dias"), eq("STRENGTH"),
@@ -94,12 +94,12 @@ class RoutineServiceTest {
     @Test
     @DisplayName("impide que el personal genere rutinas para miembros de otro gimnasio")
     void rejectsGenerationForOtherGym() {
-        when(userRepository.findById(8L)).thenReturn(Optional.of(outsider()));
+        when(userRepository.findByIdAndGym(8L, 1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> routineService.generate(5L, 1L, true, 8L))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).code())
-                        .isEqualTo("ROUTINE_FORBIDDEN"));
+                        .isEqualTo("USER_NOT_FOUND"));
 
         verifyNoInteractions(generatorService);
     }
@@ -107,7 +107,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("el propietario consulta el detalle de su rutina")
     void returnsDetailForOwner() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
 
         var response = routineService.detail(100L, 5L, 1L, false);
 
@@ -118,7 +118,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("el personal del mismo gimnasio consulta rutinas de sus miembros")
     void allowsStaffOfSameGym() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 8L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 8L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 8L, 1L)));
 
         var response = routineService.week(100L, 5L, 1L, true);
 
@@ -129,7 +129,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("bloquea el detalle de rutinas ajenas sin rol de personal")
     void rejectsDetailForStranger() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 8L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 8L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 8L, 1L)));
 
         assertThatThrownBy(() -> routineService.detail(100L, 5L, 1L, false))
                 .isInstanceOf(ApiException.class)
@@ -140,7 +140,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("responde 404 cuando la rutina no existe")
     void reportsMissingRoutine() {
-        when(routineRepository.findDetail(404L)).thenReturn(Optional.empty());
+        when(routineRepository.findByIdAndGym(404L, 1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> routineService.detail(404L, 5L, 1L, false))
                 .isInstanceOf(ApiException.class)
@@ -151,7 +151,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("consulta el dia solicitado de una rutina autorizada")
     void returnsDayOfAuthorizedRoutine() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
         when(routineRepository.findDay(100L, 2)).thenReturn(Optional.of(day()));
 
         var response = routineService.day(100L, 2, 5L, 1L, false);
@@ -164,7 +164,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("reporta 404 cuando el dia no pertenece a la rutina")
     void reportsMissingDay() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
         when(routineRepository.findDay(100L, 9)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> routineService.day(100L, 9, 5L, 1L, false))
@@ -176,7 +176,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("el entrenador ajusta la prescripcion y las notas se normalizan")
     void updatesPrescription() {
-        when(routineRepository.findById(100L)).thenReturn(Optional.of(routine(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L)));
         when(routineRepository.belongsToRoutine(300L, 100L)).thenReturn(true);
 
         routineService.updatePrescription(
@@ -188,7 +188,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("rechaza ajustar un ejercicio que no pertenece a la rutina")
     void rejectsPrescriptionOfForeignExercise() {
-        when(routineRepository.findById(100L)).thenReturn(Optional.of(routine(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L)));
         when(routineRepository.belongsToRoutine(300L, 100L)).thenReturn(false);
 
         assertThatThrownBy(() -> routineService.updatePrescription(
@@ -204,13 +204,13 @@ class RoutineServiceTest {
     @Test
     @DisplayName("rechaza ajustar rutinas de otro gimnasio")
     void rejectsPrescriptionOfOtherGym() {
-        when(routineRepository.findById(100L)).thenReturn(Optional.of(routine(100L, 5L, 2L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> routineService.updatePrescription(
                 100L, 1L, 300L, new UpdatePrescriptionRequest(4, "8-12", 90, null)))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).code())
-                        .isEqualTo("ROUTINE_FORBIDDEN"));
+                        .isEqualTo("ROUTINE_NOT_FOUND"));
 
         verify(routineRepository, never()).updatePrescription(
                 anyLong(), anyInt(), anyString(), anyInt(), anyString());
@@ -219,7 +219,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("archiva la rutina en lugar de borrarla para conservar el progreso")
     void archivesRoutine() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
 
         routineService.archive(100L, 5L, 1L, false);
 
@@ -252,7 +252,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("el personal lista las rutinas de un miembro de su gimnasio")
     void listsRoutinesForStaff() {
-        when(userRepository.findById(8L)).thenReturn(Optional.of(outsiderSameGym()));
+        when(userRepository.findByIdAndGym(8L, 1L)).thenReturn(Optional.of(outsiderSameGym()));
         when(routineRepository.findByUser(8L)).thenReturn(List.of(routine(100L, 8L, 1L)));
 
         var routines = routineService.list(5L, 1L, true, 8L);
@@ -263,7 +263,7 @@ class RoutineServiceTest {
     @Test
     @DisplayName("crea el detalle de respuesta con la jerarquia persistida")
     void buildsDetailResponse() {
-        when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
+        when(routineRepository.findByIdAndGym(100L, 1L)).thenReturn(Optional.of(routine(100L, 5L, 1L))); when(routineRepository.findDetail(100L)).thenReturn(Optional.of(detail(100L, 5L, 1L)));
 
         var response = routineService.detail(100L, 5L, 1L, false);
 
