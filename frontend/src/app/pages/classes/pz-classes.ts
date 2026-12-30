@@ -1,13 +1,19 @@
 ﻿import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin, of } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
-import { ClassSession, GroupClass, sessionStatusLabel, sessionStatusTone } from '../../core/classes/classes.models';
+import { User } from '../../core/auth/auth.models';
+import {
+  ClassBooking,
+  ClassSession,
+  GroupClass,
+  sessionStatusLabel,
+  sessionStatusTone,
+} from '../../core/classes/classes.models';
 import { ClassesService } from '../../core/classes/classes.service';
 import { ToastService } from '../../core/ui/toast.service';
-import { User } from '../../core/auth/auth.models';
 import { UsersService } from '../../core/users/users.service';
 import { PzBadge } from '../../shared/ui/badge/pz-badge';
 import { PzButton } from '../../shared/ui/button/pz-button';
@@ -30,8 +36,10 @@ export class PzClasses implements OnInit {
   protected readonly loading = signal(true);
   protected readonly savingClass = signal(false);
   protected readonly savingSession = signal(false);
+  protected readonly busySessionId = signal<number | null>(null);
   protected readonly classes = signal<GroupClass[]>([]);
   protected readonly sessions = signal<ClassSession[]>([]);
+  protected readonly bookings = signal<ClassBooking[]>([]);
   protected readonly trainers = signal<User[]>([]);
   protected readonly selectedClassId = signal<number | null>(null);
   protected readonly canManage = this.auth.isStaff;
@@ -62,6 +70,7 @@ export class PzClasses implements OnInit {
     const list = this.sessions();
     return id ? list.filter((s) => s.classId === id) : list;
   });
+  protected readonly activeBookings = computed(() => this.bookings().filter((b) => b.status === 'BOOKED'));
 
   ngOnInit(): void {
     this.load();
@@ -76,20 +85,26 @@ export class PzClasses implements OnInit {
     forkJoin({
       classes: this.classesApi.listClasses(),
       sessions: this.classesApi.listSessions({ from: from.toISOString(), to: to.toISOString() }),
-      users: this.usersApi.list(),
+      bookings: this.classesApi.myBookings(),
+      users: this.canManage() ? this.usersApi.list() : of([]),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ classes, sessions, users }) => {
+        next: ({ classes, sessions, bookings, users }) => {
           this.classes.set(classes);
           this.sessions.set(sessions);
+          this.bookings.set(bookings);
           this.trainers.set(users.filter((u) => u.active && ['TRAINER', 'ADMIN', 'SUPER_ADMIN'].includes(u.role)));
-          if (!this.selectedClassId() && classes.length > 0) {
+          if (this.canManage() && !this.selectedClassId() && classes.length > 0) {
             this.selectClass(classes[0].id);
           }
         },
         error: (e: unknown) => this.toast.error(ApiError.from(e).message),
       });
+  }
+
+  protected showAllClasses(): void {
+    this.selectedClassId.set(null);
   }
 
   protected selectClass(id: number): void {
@@ -179,11 +194,80 @@ export class PzClasses implements OnInit {
   protected setSessionStatus(session: ClassSession, status: 'SCHEDULED' | 'CANCELLED' | 'COMPLETED'): void {
     this.classesApi.updateSessionStatus(session.id, status).subscribe({
       next: (updated) => {
-        this.sessions.update((list) => list.map((s) => (s.id === updated.id ? updated : s)));
+        this.sessions.update((list) => list.map((s) => (s.id === updated.id ? { ...s, status: updated.status } : s)));
         this.toast.success('Estado actualizado.');
       },
       error: (e: unknown) => this.toast.error(ApiError.from(e).message),
     });
+  }
+
+  protected isBookable(session: ClassSession): boolean {
+    return (
+      session.status === 'SCHEDULED' &&
+      !session.bookedByMe &&
+      session.availableSpots > 0 &&
+      new Date(session.startsAt).getTime() > Date.now()
+    );
+  }
+
+  protected canCancel(session: ClassSession): boolean {
+    return session.bookedByMe && (this.canManage() || new Date(session.startsAt).getTime() > Date.now());
+  }
+
+  protected book(session: ClassSession): void {
+    if (this.busySessionId() !== null) return;
+    this.busySessionId.set(session.id);
+    this.classesApi
+      .book(session.id)
+      .pipe(finalize(() => this.busySessionId.set(null)))
+      .subscribe({
+        next: (booking) => {
+          this.sessions.update((list) =>
+            list.map((s) =>
+              s.id === session.id
+                ? {
+                    ...s,
+                    bookedByMe: true,
+                    myBookingId: booking.id,
+                    bookedCount: s.bookedCount + 1,
+                    availableSpots: Math.max(0, s.availableSpots - 1),
+                  }
+                : s,
+            ),
+          );
+          this.bookings.update((list) => [booking, ...list]);
+          this.toast.success('Reserva confirmada.');
+        },
+        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
+      });
+  }
+
+  protected cancel(session: ClassSession): void {
+    if (this.busySessionId() !== null) return;
+    this.busySessionId.set(session.id);
+    this.classesApi
+      .cancelBooking(session.id)
+      .pipe(finalize(() => this.busySessionId.set(null)))
+      .subscribe({
+        next: (booking) => {
+          this.sessions.update((list) =>
+            list.map((s) =>
+              s.id === session.id
+                ? {
+                    ...s,
+                    bookedByMe: false,
+                    myBookingId: null,
+                    bookedCount: Math.max(0, s.bookedCount - 1),
+                    availableSpots: s.availableSpots + 1,
+                  }
+                : s,
+            ),
+          );
+          this.bookings.update((list) => list.map((b) => (b.id === booking.id ? booking : b)));
+          this.toast.success('Reserva cancelada.');
+        },
+        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
+      });
   }
 
   protected trainerName(id: number | null): string {
@@ -193,8 +277,16 @@ export class PzClasses implements OnInit {
   }
 
   protected formatRange(session: ClassSession): string {
-    const start = new Date(session.startsAt);
-    const end = new Date(session.endsAt);
+    return this.formatDateTimeRange(session.startsAt, session.endsAt);
+  }
+
+  protected formatBookingRange(booking: ClassBooking): string {
+    return this.formatDateTimeRange(booking.startsAt, booking.endsAt);
+  }
+
+  private formatDateTimeRange(startsAt: string, endsAt: string): string {
+    const start = new Date(startsAt);
+    const end = new Date(endsAt);
     const day = start.toLocaleDateString('es-CO', { weekday: 'short', day: '2-digit', month: 'short' });
     const sh = start.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
     const eh = end.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });

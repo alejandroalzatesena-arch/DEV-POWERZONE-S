@@ -2,6 +2,7 @@
 import { Observable } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import {
+  ClassBooking,
   ClassSession,
   ClassSessionRequest,
   ClassSessionStatus,
@@ -39,5 +40,17 @@ export class ClassesService {
 
   updateSessionStatus(sessionId: number, status: ClassSessionStatus): Observable<ClassSession> {
     return this.api.patch<ClassSession>(`classes/sessions/${sessionId}/status`, { status });
+  }
+
+  book(sessionId: number): Observable<ClassBooking> {
+    return this.api.post<ClassBooking>(`classes/sessions/${sessionId}/bookings`, {});
+  }
+
+  cancelBooking(sessionId: number): Observable<ClassBooking> {
+    return this.api.delete<ClassBooking>(`classes/sessions/${sessionId}/bookings/me`);
+  }
+
+  myBookings(): Observable<ClassBooking[]> {
+    return this.api.get<ClassBooking[]>('me/class-bookings');
   }
 }

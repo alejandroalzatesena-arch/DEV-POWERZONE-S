@@ -161,7 +161,6 @@ export const routes: Routes = [
       {
         path: 'classes',
         title: 'Clases | PowerZone',
-        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
         loadComponent: () => import('./pages/classes/pz-classes').then((m) => m.PzClasses),
       },
       {

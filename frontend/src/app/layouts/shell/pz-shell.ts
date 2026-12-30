@@ -81,6 +81,13 @@ export class PzShell {
       icon: 'nutrition',
     },
     {
+      label: 'Clases',
+      path: '/app/classes',
+      exact: false,
+      hint: 'Horarios y reservas',
+      icon: 'classes',
+    },
+    {
       label: 'Pagos',
       path: '/app/payments',
       exact: false,
@@ -140,7 +147,7 @@ export class PzShell {
       hint: 'Ingresos y uso',
       icon: 'progress',
     },
-    ...this.memberNavItems.slice(7),
+    ...this.memberNavItems.slice(8),
   ];
 
   private readonly superAdminNavItems: NavItem[] = [
