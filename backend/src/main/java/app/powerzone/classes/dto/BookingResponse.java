@@ -8,6 +8,7 @@ public record BookingResponse(
         long sessionId,
         long userId,
         String status,
+        String origin,
         Instant bookedAt,
         Instant cancelledAt,
         String className,
@@ -16,7 +17,7 @@ public record BookingResponse(
         Instant endsAt) {
 
     public static BookingResponse from(ClassBooking b) {
-        return new BookingResponse(b.id(), b.sessionId(), b.userId(), b.status(), b.bookedAt(), b.cancelledAt(),
+        return new BookingResponse(b.id(), b.sessionId(), b.userId(), b.status(), b.origin(), b.bookedAt(), b.cancelledAt(),
                 b.className(), b.location(), b.startsAt(), b.endsAt());
     }
 }

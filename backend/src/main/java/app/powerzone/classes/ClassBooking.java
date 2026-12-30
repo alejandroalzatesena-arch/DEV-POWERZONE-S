@@ -8,6 +8,7 @@ public record ClassBooking(
         long sessionId,
         long userId,
         String status,
+        String origin,
         Instant bookedAt,
         Instant cancelledAt,
         String className,

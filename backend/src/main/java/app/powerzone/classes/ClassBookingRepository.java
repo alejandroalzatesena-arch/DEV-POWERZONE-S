@@ -18,6 +18,7 @@ public class ClassBookingRepository {
             rs.getLong("session_id"),
             rs.getLong("user_id"),
             rs.getString("status"),
+            rs.getString("booking_origin"),
             rs.getTimestamp("booked_at").toInstant(),
             rs.getTimestamp("cancelled_at") == null ? null : rs.getTimestamp("cancelled_at").toInstant(),
             rs.getString("class_name"),
@@ -33,6 +34,12 @@ public class ClassBookingRepository {
 
     public Optional<BookingResponse> findActiveBySessionAndUser(long gymId, long sessionId, long userId) {
         return jdbc.query(baseSelect() + " WHERE b.gym_id = ? AND b.session_id = ? AND b.user_id = ? AND b.status = 'BOOKED'",
+                MAPPER, gymId, sessionId, userId).stream().findFirst();
+    }
+
+    public Optional<BookingResponse> findLatestBySessionAndUser(long gymId, long sessionId, long userId) {
+        return jdbc.query(baseSelect()
+                        + " WHERE b.gym_id = ? AND b.session_id = ? AND b.user_id = ? ORDER BY b.id DESC LIMIT 1",
                 MAPPER, gymId, sessionId, userId).stream().findFirst();
     }
 
@@ -58,11 +65,15 @@ public class ClassBookingRepository {
     }
 
     public BookingResponse insert(long gymId, long sessionId, long userId) {
+        return insert(gymId, sessionId, userId, "DIRECT");
+    }
+
+    public BookingResponse insert(long gymId, long sessionId, long userId, String origin) {
         Long id = jdbc.queryForObject("""
-                INSERT INTO class_bookings (gym_id, session_id, user_id, status)
-                VALUES (?, ?, ?, 'BOOKED')
+                INSERT INTO class_bookings (gym_id, session_id, user_id, status, booking_origin)
+                VALUES (?, ?, ?, 'BOOKED', ?)
                 RETURNING id
-                """, (rs, rowNum) -> rs.getLong("id"), gymId, sessionId, userId);
+                """, (rs, rowNum) -> rs.getLong("id"), gymId, sessionId, userId, origin);
         if (id == null) {
             throw new IllegalStateException("No se pudo crear la reserva");
         }
@@ -70,12 +81,16 @@ public class ClassBookingRepository {
     }
 
     public Optional<BookingResponse> cancelActive(long gymId, long sessionId, long userId) {
+        return cancelActive(gymId, sessionId, userId, null, null);
+    }
+
+    public Optional<BookingResponse> cancelActive(long gymId, long sessionId, long userId, Long cancelledBy, String reason) {
         return jdbc.query("""
                 UPDATE class_bookings
-                   SET status = 'CANCELLED', cancelled_at = now()
+                   SET status = 'CANCELLED', cancelled_at = now(), cancelled_by = ?, cancellation_reason = ?
                  WHERE gym_id = ? AND session_id = ? AND user_id = ? AND status = 'BOOKED'
                 RETURNING id
-                """, (rs, rowNum) -> rs.getLong("id"), gymId, sessionId, userId).stream()
+                """, (rs, rowNum) -> rs.getLong("id"), cancelledBy, reason, gymId, sessionId, userId).stream()
                 .findFirst()
                 .flatMap(id -> findById(gymId, id));
     }
@@ -91,9 +106,21 @@ public class ClassBookingRepository {
         return count == null ? 0 : count;
     }
 
+    public boolean hasOverlappingBooking(long gymId, long userId, Instant startsAt, Instant endsAt) {
+        Boolean exists = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM class_bookings b
+                    JOIN class_sessions s ON s.id = b.session_id
+                     WHERE b.gym_id = ? AND b.user_id = ? AND b.status = 'BOOKED'
+                       AND s.starts_at < ? AND s.ends_at > ?
+                )
+                """, Boolean.class, gymId, userId, Timestamp.from(endsAt), Timestamp.from(startsAt));
+        return Boolean.TRUE.equals(exists);
+    }
+
     private static String baseSelect() {
         return """
-                SELECT b.id, b.session_id, b.user_id, b.status, b.booked_at, b.cancelled_at,
+                SELECT b.id, b.session_id, b.user_id, b.status, b.booking_origin, b.booked_at, b.cancelled_at,
                        c.name AS class_name, c.location, s.starts_at, s.ends_at
                   FROM class_bookings b
                   JOIN class_sessions s ON s.id = b.session_id

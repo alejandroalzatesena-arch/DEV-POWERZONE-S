@@ -13,6 +13,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ClassSessionRepository {
 
+    public record GymClassPolicy(String timezone, int cancellationHours) {
+    }
+
     private static final RowMapper<ClassSession> MAPPER = (rs, rowNum) -> new ClassSession(
             rs.getLong("id"),
             rs.getLong("gym_id"),
@@ -122,6 +125,13 @@ public class ClassSessionRepository {
         sql.append(")");
         Boolean exists = jdbc.queryForObject(sql.toString(), Boolean.class, params.toArray());
         return Boolean.TRUE.equals(exists);
+    }
+
+    public GymClassPolicy gymPolicy(long gymId) {
+        return jdbc.queryForObject(
+                "SELECT timezone, class_cancellation_hours FROM gyms WHERE id = ?",
+                (rs, rowNum) -> new GymClassPolicy(rs.getString("timezone"), rs.getInt("class_cancellation_hours")),
+                gymId);
     }
 
     public void lockGym(long gymId) {
