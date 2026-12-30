@@ -151,11 +151,21 @@ class ClassWaitlistIntegrationTest {
     }
 
     private static void insertMembership(Connection connection, long gymId, long userId) throws SQLException {
-        try (Statement st = connection.createStatement()) {
-            st.executeUpdate("INSERT INTO membership_plans (gym_id,name,price_cop,duration_days,active) VALUES (" + gymId + ", 'Mensual',100000,30,true) ON CONFLICT DO NOTHING");
+        try (var plan = connection.prepareStatement(
+                "INSERT INTO membership_plans (gym_id, code, name, description, price_cents, currency, duration_days, active) "
+                        + "VALUES (?, 'test-monthly', 'Mensual', 'Plan de prueba', 100000, 'COP', 30, true) "
+                        + "ON CONFLICT (gym_id, code) DO NOTHING")) {
+            plan.setLong(1, gymId);
+            plan.executeUpdate();
         }
-        try (var ps = connection.prepareStatement("INSERT INTO memberships (gym_id,user_id,plan_id,starts_at,ends_at) VALUES (?,?,(SELECT id FROM membership_plans WHERE gym_id=? LIMIT 1),'2026-12-01','2026-12-31')")) {
-            ps.setLong(1, gymId); ps.setLong(2, userId); ps.setLong(3, gymId); ps.executeUpdate();
+        try (var ps = connection.prepareStatement(
+                "INSERT INTO memberships (gym_id,user_id,plan_id,starts_at,ends_at) "
+                        + "VALUES (?,?,(SELECT id FROM membership_plans WHERE gym_id=? AND code='test-monthly'), DATE '2026-12-01', DATE '2026-12-31') "
+                        + "ON CONFLICT (gym_id, user_id) DO NOTHING")) {
+            ps.setLong(1, gymId);
+            ps.setLong(2, userId);
+            ps.setLong(3, gymId);
+            ps.executeUpdate();
         }
     }
 

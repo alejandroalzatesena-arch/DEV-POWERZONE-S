@@ -31,6 +31,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -118,8 +120,9 @@ class ClassBookingConcurrencyIntegrationTest {
                 DataSource ds = (DataSource) new TenantDataSourcePostProcessor().postProcessAfterInitialization(pool, "dataSource");
                 JdbcTemplate jdbc = new JdbcTemplate(ds);
                 ClassBookingService svc = new ClassBookingService(new ClassBookingRepository(jdbc), new ClassSessionRepository(jdbc), new MembershipRepository(jdbc), Clock.fixed(Instant.parse("2026-12-20T08:00:00Z"), ZoneOffset.UTC));
+                TransactionTemplate tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
                 start.await(5, TimeUnit.SECONDS);
-                svc.book(gymId, sessionId, userId, false);
+                tx.executeWithoutResult(status -> svc.book(gymId, sessionId, userId, false));
                 return true;
             } catch (Exception e) {
                 return false;
@@ -130,16 +133,21 @@ class ClassBookingConcurrencyIntegrationTest {
     }
 
     private static void insertMembership(Connection connection, long gymId, long userId) throws SQLException {
-        try (var ps = connection.prepareStatement("INSERT INTO memberships (gym_id,user_id,plan_id,starts_at,ends_at) VALUES (?,?,(SELECT id FROM membership_plans WHERE gym_id=? LIMIT 1),'2026-12-01','2026-12-31')")) {
-            ps.setLong(1, gymId); ps.setLong(2, userId); ps.setLong(3, gymId); ps.executeUpdate();
-        } catch (SQLException e) {
-            // create plan if missing
-            try (Statement st = connection.createStatement()) {
-                st.executeUpdate("INSERT INTO membership_plans (gym_id,name,price_cop,duration_days,active) VALUES ("+gymId+", 'Mensual',100000,30,true) ON CONFLICT DO NOTHING");
-            }
-            try (var ps = connection.prepareStatement("INSERT INTO memberships (gym_id,user_id,plan_id,starts_at,ends_at) VALUES (?,?,(SELECT id FROM membership_plans WHERE gym_id=? LIMIT 1),'2026-12-01','2026-12-31')")) {
-                ps.setLong(1, gymId); ps.setLong(2, userId); ps.setLong(3, gymId); ps.executeUpdate();
-            }
+        try (var plan = connection.prepareStatement(
+                "INSERT INTO membership_plans (gym_id, code, name, description, price_cents, currency, duration_days, active) "
+                        + "VALUES (?, 'test-monthly', 'Mensual', 'Plan de prueba', 100000, 'COP', 30, true) "
+                        + "ON CONFLICT (gym_id, code) DO NOTHING")) {
+            plan.setLong(1, gymId);
+            plan.executeUpdate();
+        }
+        try (var ps = connection.prepareStatement(
+                "INSERT INTO memberships (gym_id,user_id,plan_id,starts_at,ends_at) "
+                        + "VALUES (?,?,(SELECT id FROM membership_plans WHERE gym_id=? AND code='test-monthly'), DATE '2026-12-01', DATE '2026-12-31') "
+                        + "ON CONFLICT (gym_id, user_id) DO NOTHING")) {
+            ps.setLong(1, gymId);
+            ps.setLong(2, userId);
+            ps.setLong(3, gymId);
+            ps.executeUpdate();
         }
     }
 
