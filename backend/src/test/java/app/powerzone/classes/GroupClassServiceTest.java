@@ -115,7 +115,7 @@ class GroupClassServiceTest {
         when(sessionRepository.insert(eq(GYM), eq(5L), any(ClassSessionRequest.class), eq("SCHEDULED"))).thenReturn(77L);
         when(sessionRepository.getInserted(GYM, 77L)).thenReturn(new ClassSession(77L, GYM, 5L, 10L,
                 Instant.parse("2026-12-20T10:00:00Z"), Instant.parse("2026-12-20T11:00:00Z"),
-                15, "SCHEDULED", null, "HIIT", "Sala 1", "Ana Coach"));
+                15, "SCHEDULED", null, "HIIT", "Sala 1", "Ana Coach", 0, null));
 
         var response = service.createSession(GYM, 5L,
                 new ClassSessionRequest(null, null,

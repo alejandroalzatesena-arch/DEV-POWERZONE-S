@@ -13,10 +13,15 @@ public record ClassSessionResponse(
         Instant startsAt,
         Instant endsAt,
         int capacity,
+        int bookedCount,
+        int availableSpots,
+        boolean bookedByMe,
+        Long myBookingId,
         String status,
         String notes) {
 
     public static ClassSessionResponse from(ClassSession value) {
+        int available = Math.max(0, value.capacity() - value.bookedCount());
         return new ClassSessionResponse(
                 value.id(),
                 value.classId(),
@@ -27,6 +32,10 @@ public record ClassSessionResponse(
                 value.startsAt(),
                 value.endsAt(),
                 value.capacity(),
+                value.bookedCount(),
+                available,
+                value.myBookingId() != null,
+                value.myBookingId(),
                 value.status(),
                 value.notes());
     }

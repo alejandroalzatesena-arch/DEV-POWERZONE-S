@@ -63,19 +63,19 @@ public class GroupClassService {
     }
 
     @Transactional(readOnly = true)
-    public List<ClassSessionResponse> listSessions(long gymId, Long classId, Instant from, Instant to) {
+    public List<ClassSessionResponse> listSessions(long gymId, Long classId, Instant from, Instant to, Long currentUserId) {
         if (from != null && to != null && from.isAfter(to)) {
             throw ApiException.badRequest("INVALID_DATE_RANGE", "La fecha inicial no puede ser posterior a la final.");
         }
         if (classId != null) {
             requireClass(gymId, classId);
         }
-        return sessionRepository.search(gymId, classId, from, to).stream().map(ClassSessionResponse::from).toList();
+        return sessionRepository.search(gymId, classId, from, to, currentUserId).stream().map(ClassSessionResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public ClassSessionResponse getSession(long gymId, long sessionId) {
-        return ClassSessionResponse.from(requireSession(gymId, sessionId));
+    public ClassSessionResponse getSession(long gymId, long sessionId, Long currentUserId) {
+        return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
 
     @Transactional
@@ -96,7 +96,7 @@ public class GroupClassService {
 
     @Transactional
     public ClassSessionResponse updateSession(long gymId, long sessionId, ClassSessionRequest request) {
-        ClassSession existing = requireSession(gymId, sessionId);
+        ClassSession existing = requireSession(gymId, sessionId, null);
         long classId = request.classId() != null ? request.classId() : existing.classId();
         GroupClass groupClass = requireClass(gymId, classId);
         validateSessionRequest(request);
@@ -108,12 +108,12 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.update(gymId, sessionId, classId, withTrainer(request, trainerId), status);
-        return ClassSessionResponse.from(requireSession(gymId, sessionId));
+        return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
 
     @Transactional
     public ClassSessionResponse updateSessionStatus(long gymId, long sessionId, String rawStatus) {
-        ClassSession existing = requireSession(gymId, sessionId);
+        ClassSession existing = requireSession(gymId, sessionId, null);
         String status = normalizeStatus(rawStatus, null, SESSION_STATUSES, "SESSION_STATUS_INVALID", "Estado de sesion invalido.");
         sessionRepository.lockGym(gymId);
         if ("SCHEDULED".equals(status)
@@ -121,7 +121,7 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.updateStatus(gymId, sessionId, status);
-        return ClassSessionResponse.from(requireSession(gymId, sessionId));
+        return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
 
     private GroupClass requireClass(long gymId, long classId) {
@@ -129,8 +129,8 @@ public class GroupClassService {
                 .orElseThrow(() -> ApiException.notFound("CLASS_NOT_FOUND", "No se encontro la clase."));
     }
 
-    private ClassSession requireSession(long gymId, long sessionId) {
-        return sessionRepository.findById(gymId, sessionId)
+    private ClassSession requireSession(long gymId, long sessionId, Long currentUserId) {
+        return sessionRepository.findById(gymId, sessionId, currentUserId)
                 .orElseThrow(() -> ApiException.notFound("SESSION_NOT_FOUND", "No se encontro la sesion."));
     }
 
@@ -183,3 +183,5 @@ public class GroupClassService {
         return raw;
     }
 }
+
+

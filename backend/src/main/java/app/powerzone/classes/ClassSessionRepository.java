@@ -25,7 +25,9 @@ public class ClassSessionRepository {
             rs.getString("notes"),
             rs.getString("class_name"),
             rs.getString("location"),
-            rs.getString("trainer_name"));
+            rs.getString("trainer_name"),
+            rs.getInt("booked_count"),
+            (Long) rs.getObject("my_booking_id"));
 
     private final JdbcTemplate jdbc;
 
@@ -33,9 +35,13 @@ public class ClassSessionRepository {
         this.jdbc = jdbc;
     }
 
-    public List<ClassSession> search(long gymId, Long classId, Instant from, Instant to) {
-        StringBuilder sql = new StringBuilder(baseSelect() + " WHERE s.gym_id = ?");
+    public List<ClassSession> search(long gymId, Long classId, Instant from, Instant to, Long currentUserId) {
+        StringBuilder sql = new StringBuilder(baseSelect());
         List<Object> params = new ArrayList<>();
+        params.add(gymId);
+        params.add(gymId);
+        params.add(currentUserId);
+        sql.append(" WHERE s.gym_id = ?");
         params.add(gymId);
         if (classId != null) {
             sql.append(" AND s.class_id = ?");
@@ -53,9 +59,9 @@ public class ClassSessionRepository {
         return jdbc.query(sql.toString(), MAPPER, params.toArray());
     }
 
-    public Optional<ClassSession> findById(long gymId, long id) {
-        return jdbc.query(baseSelect() + " WHERE s.gym_id = ? AND s.id = ?",
-                MAPPER, gymId, id).stream().findFirst();
+    public Optional<ClassSession> findById(long gymId, long id, Long currentUserId) {
+        String sql = baseSelect() + " WHERE s.gym_id = ? AND s.id = ?";
+        return jdbc.query(sql, MAPPER, gymId, gymId, currentUserId, gymId, id).stream().findFirst();
     }
 
     public long insert(long gymId, long classId, ClassSessionRequest request, String status) {
@@ -73,7 +79,7 @@ public class ClassSessionRepository {
     }
 
     public ClassSession getInserted(long gymId, long id) {
-        return findById(gymId, id).orElseThrow(() -> new IllegalStateException("No se pudo recuperar la sesion creada"));
+        return findById(gymId, id, null).orElseThrow(() -> new IllegalStateException("No se pudo recuperar la sesion creada"));
     }
 
     public Optional<ClassSession> update(long gymId, long id, long classId, ClassSessionRequest request, String status) {
@@ -83,12 +89,12 @@ public class ClassSessionRepository {
                  WHERE gym_id = ? AND id = ?
                 """, classId, request.trainerId(), Timestamp.from(request.startsAt()), Timestamp.from(request.endsAt()),
                 request.capacity(), status, trimToNull(request.notes()), gymId, id);
-        return findById(gymId, id);
+        return findById(gymId, id, null);
     }
 
     public Optional<ClassSession> updateStatus(long gymId, long id, String status) {
         jdbc.update("UPDATE class_sessions SET status = ? WHERE gym_id = ? AND id = ?", status, gymId, id);
-        return findById(gymId, id);
+        return findById(gymId, id, null);
     }
 
     public boolean existsOverlap(long gymId, Long trainerId, Instant startsAt, Instant endsAt, Long excludeSessionId) {
@@ -122,15 +128,41 @@ public class ClassSessionRepository {
         jdbc.queryForObject("SELECT id FROM gyms WHERE id = ? FOR UPDATE", Long.class, gymId);
     }
 
+    public void lockSession(long gymId, long sessionId) {
+        jdbc.queryForObject("SELECT id FROM class_sessions WHERE gym_id = ? AND id = ? FOR UPDATE", Long.class, gymId, sessionId);
+    }
+
+    public int countActiveBookings(long gymId, long sessionId) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM class_bookings
+                 WHERE gym_id = ? AND session_id = ? AND status = 'BOOKED'
+                """, Integer.class, gymId, sessionId);
+        return count == null ? 0 : count;
+    }
+
     private static String baseSelect() {
         return """
                 SELECT s.id, s.gym_id, s.class_id, s.trainer_id, s.starts_at, s.ends_at,
                        s.capacity, s.status, s.notes,
                        c.name AS class_name, c.location,
-                       CASE WHEN u.id IS NULL THEN NULL ELSE u.first_name || ' ' || u.last_name END AS trainer_name
+                       CASE WHEN u.id IS NULL THEN NULL ELSE u.first_name || ' ' || u.last_name END AS trainer_name,
+                       COALESCE(b.booked_count, 0) AS booked_count,
+                       mb.my_booking_id
                   FROM class_sessions s
                   JOIN group_classes c ON c.id = s.class_id
                   LEFT JOIN users u ON u.id = s.trainer_id
+                  LEFT JOIN (
+                      SELECT session_id, COUNT(*)::int AS booked_count
+                        FROM class_bookings
+                       WHERE gym_id = ? AND status = 'BOOKED'
+                       GROUP BY session_id
+                  ) b ON b.session_id = s.id
+                  LEFT JOIN (
+                      SELECT session_id, MAX(id) AS my_booking_id
+                        FROM class_bookings
+                       WHERE gym_id = ? AND user_id = ? AND status = 'BOOKED'
+                       GROUP BY session_id
+                  ) mb ON mb.session_id = s.id
                 """;
     }
 

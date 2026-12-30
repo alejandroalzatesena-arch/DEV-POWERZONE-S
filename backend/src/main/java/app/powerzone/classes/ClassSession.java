@@ -14,5 +14,7 @@ public record ClassSession(
         String notes,
         String className,
         String location,
-        String trainerName) {
+        String trainerName,
+        int bookedCount,
+        Long myBookingId) {
 }
