@@ -134,13 +134,14 @@ permisos por rol.
 |---|---|---|
 | PPP-47 | Clases grupales + sesiones por fecha/hora + UI staff de administración | PRs #38, #39; V9; `/api/v1/classes`; `/app/classes`; backend 219 tests; frontend 125 tests/build |
 | PPP-48 | Reserva/cancelación de cupos (membresía activa, no duplicado/solape, máx. 10, capacidad, locks) + UI miembro | PRs #40, #41; V10 `class_bookings`; `/api/v1/classes/sessions/{id}/bookings`; backend 225 tests; frontend 126 tests/build |
-| PPP-49 | Cancelación con política de tiempo mínimo configurable (`class_cancellation_hours`, default 2), lista de espera FIFO, asignación automática al liberar cupo, notificación inmediata y salir de espera + UI | PRs #42, #43; V11; waitlist/notification endpoints; backend 234 tests (10 Docker-only skipped localmente); frontend 128 tests/build |
-| PPP-242 | Modo offline de acceso con cola local y sincronización diferida idempotente (backend+frontend) | PRs #44, #45; V12 `offline_access_sync_items` + `access_attempts` source OFFLINE; `/api/v1/access/offline-sync`; recepción en modo offline; backend 238 tests (10 Docker-only skipped); frontend 129 tests/build |
+| PPP-49 | Cancelación con política de tiempo mínimo configurable (`class_cancellation_hours`, default 2), lista de espera FIFO, asignación automática al liberar cupo, notificación inmediata y salir de espera + UI | PRs #42, #43, #47; V11; waitlist/notification endpoints; frontend 128 tests/build |
+| PPP-242 | Modo offline de acceso con cola local y sincronización diferida idempotente (backend+frontend) | PRs #44, #45; V12 `offline_access_sync_items` + `access_attempts` source OFFLINE; `/api/v1/access/offline-sync`; recepción en modo offline; frontend 129 tests/build |
 
 Notas:
+- Suite backend final con Docker activo: **238 tests, 0 fallos, 0 errores, 0 omitidos** (incluye los 10 tests de integración Testcontainers).
 - No se marcaron historias/subtareas Jira como `Done` desde este entorno.
 - PPP-167/175/398 (notificaciones/push) quedan diferidas/minimal-stub: Sprint 8 entrega notificación in-app de cupo asignado/expiración; push/email queda para Sprint 9.
-- Cierre de sprint pendiente: PR `release/sprint-8` a `main`, tags `sprint-8`/`v0.10.0` (o versión acordada) y sync de `develop`.
+- Release: PR `release/sprint-8` (#46) a `main`, tags `sprint-8`/`v0.10.0`, `develop` sincronizado con `main`.
 
 El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
 esta replanificación. El estado verificable de las subtareas está en
