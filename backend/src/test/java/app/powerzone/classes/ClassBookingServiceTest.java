@@ -98,17 +98,47 @@ class ClassBookingServiceTest {
     }
 
     @Test
-    @DisplayName("cancela reserva activa")
+    @DisplayName("cancela reserva activa cumpliendo la politica de 2 horas")
     void cancela() {
-        when(sessionRepository.findById(GYM, 10L, USER)).thenReturn(Optional.of(session(10L, 5, 1)));
-        when(bookingRepository.cancelActive(GYM, 10L, USER)).thenReturn(Optional.of(booking(1L, 10L, USER)));
+        when(sessionRepository.findById(GYM, 10L, USER)).thenReturn(Optional.of(session(10L, 5, 1, NOW.plusSeconds(3600 * 3))));
+        when(sessionRepository.gymPolicy(GYM)).thenReturn(new ClassSessionRepository.GymClassPolicy("America/Bogota", 2));
+        when(bookingRepository.cancelActive(GYM, 10L, USER, USER, "Cancelacion por usuario"))
+                .thenReturn(Optional.of(booking(1L, 10L, USER)));
 
         BookingResponse res = service.cancel(GYM, 10L, USER, false);
-        assertThat(res.status()).isEqualTo("BOOKED");
+        assertThat(res.id()).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("rechaza cancelacion fuera de la politica de tiempo minimo")
+    void rechazaCancelacionTardia() {
+        when(sessionRepository.findById(GYM, 10L, USER)).thenReturn(Optional.of(session(10L, 5, 1)));
+        when(sessionRepository.gymPolicy(GYM)).thenReturn(new ClassSessionRepository.GymClassPolicy("America/Bogota", 2));
+
+        assertThatThrownBy(() -> service.cancel(GYM, 10L, USER, false))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).code()).isEqualTo("CANCELLATION_TOO_LATE"));
+        verify(bookingRepository, never()).cancelActive(anyLong(), anyLong(), anyLong(), any(), any());
+    }
+
+    @Test
+    @DisplayName("staff puede cancelar fuera de la politica de tiempo minimo")
+    void staffCancelaFueraDePolitica() {
+        when(sessionRepository.findById(GYM, 10L, USER)).thenReturn(Optional.of(session(10L, 5, 1, NOW.plusSeconds(3600))));
+        when(bookingRepository.cancelActive(GYM, 10L, USER, USER, "Cancelacion por usuario"))
+                .thenReturn(Optional.of(booking(1L, 10L, USER)));
+
+        BookingResponse res = service.cancel(GYM, 10L, USER, true);
+        assertThat(res.id()).isEqualTo(1L);
     }
 
     private static ClassSession session(long id, int capacity, int booked) {
-        return new ClassSession(id, GYM, 7L, 10L, NOW.plusSeconds(3600), NOW.plusSeconds(7200), capacity, "SCHEDULED", null, "HIIT", "Sala 1", "Coach", booked, null);
+        return session(id, capacity, booked, NOW.plusSeconds(3600));
+    }
+
+    private static ClassSession session(long id, int capacity, int booked, Instant startsAt) {
+        return new ClassSession(id, GYM, 7L, 10L, startsAt, startsAt.plusSeconds(3600), capacity,
+                "SCHEDULED", null, "HIIT", "Sala 1", "Coach", booked, null);
     }
 
     private static Membership activeMembership() {
@@ -116,7 +146,7 @@ class ClassBookingServiceTest {
     }
 
     private static BookingResponse booking(long id, long sessionId, long userId) {
-        return new BookingResponse(id, sessionId, userId, "BOOKED", NOW, null, "HIIT", "Sala 1", NOW.plusSeconds(3600), NOW.plusSeconds(7200));
+        return new BookingResponse(id, sessionId, userId, "BOOKED", "DIRECT", NOW, null, "HIIT", "Sala 1", NOW.plusSeconds(3600), NOW.plusSeconds(7200));
     }
 }
 

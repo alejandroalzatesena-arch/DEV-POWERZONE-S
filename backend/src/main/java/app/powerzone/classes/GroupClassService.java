@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +25,23 @@ public class GroupClassService {
     private final GroupClassRepository classRepository;
     private final ClassSessionRepository sessionRepository;
     private final UserRepository userRepository;
+    private final ClassWaitlistService waitlistService;
 
     public GroupClassService(GroupClassRepository classRepository,
                              ClassSessionRepository sessionRepository,
                              UserRepository userRepository) {
+        this(classRepository, sessionRepository, userRepository, null);
+    }
+
+    @Autowired
+    public GroupClassService(GroupClassRepository classRepository,
+                             ClassSessionRepository sessionRepository,
+                             UserRepository userRepository,
+                             ClassWaitlistService waitlistService) {
         this.classRepository = classRepository;
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
+        this.waitlistService = waitlistService;
     }
 
     @Transactional(readOnly = true)
@@ -108,6 +119,7 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.update(gymId, sessionId, classId, withTrainer(request, trainerId), status);
+        closeWaitlistIfNeeded(gymId, sessionId, status);
         return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
 
@@ -121,7 +133,15 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.updateStatus(gymId, sessionId, status);
+        closeWaitlistIfNeeded(gymId, sessionId, status);
         return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
+    }
+
+    private void closeWaitlistIfNeeded(long gymId, long sessionId, String status) {
+        if (waitlistService != null && !"SCHEDULED".equals(status)) {
+            waitlistService.expireForSession(gymId, sessionId,
+                    "Sesion " + status.toLowerCase(Locale.ROOT) + " por el personal.");
+        }
     }
 
     private GroupClass requireClass(long gymId, long classId) {

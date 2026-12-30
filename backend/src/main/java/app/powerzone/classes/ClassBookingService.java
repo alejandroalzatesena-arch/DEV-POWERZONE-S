@@ -6,7 +6,9 @@ import app.powerzone.common.ApiException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,15 +20,26 @@ public class ClassBookingService {
     private final ClassBookingRepository bookingRepository;
     private final ClassSessionRepository sessionRepository;
     private final MembershipRepository membershipRepository;
+    private final ClassWaitlistService waitlistService;
     private final Clock clock;
 
     public ClassBookingService(ClassBookingRepository bookingRepository,
                                ClassSessionRepository sessionRepository,
                                MembershipRepository membershipRepository,
                                Clock clock) {
+        this(bookingRepository, sessionRepository, membershipRepository, null, clock);
+    }
+
+    @Autowired
+    public ClassBookingService(ClassBookingRepository bookingRepository,
+                               ClassSessionRepository sessionRepository,
+                               MembershipRepository membershipRepository,
+                               ClassWaitlistService waitlistService,
+                               Clock clock) {
         this.bookingRepository = bookingRepository;
         this.sessionRepository = sessionRepository;
         this.membershipRepository = membershipRepository;
+        this.waitlistService = waitlistService;
         this.clock = clock;
     }
 
@@ -64,11 +77,24 @@ public class ClassBookingService {
         sessionRepository.lockSession(gymId, sessionId);
         ClassSession session = sessionRepository.findById(gymId, sessionId, userId)
                 .orElseThrow(() -> ApiException.notFound("SESSION_NOT_FOUND", "No se encontro la sesion."));
-        if (!staff && !session.startsAt().isAfter(clock.instant())) {
+        Instant now = clock.instant();
+        if (!staff && !session.startsAt().isAfter(now)) {
             throw ApiException.conflict("SESSION_ALREADY_STARTED", "No puedes cancelar una sesion que ya inicio.");
         }
-        return bookingRepository.cancelActive(gymId, sessionId, userId)
+        if (!staff) {
+            int hours = sessionRepository.gymPolicy(gymId).cancellationHours();
+            if (hours > 0 && session.startsAt().isBefore(now.plus(hours, ChronoUnit.HOURS))) {
+                throw ApiException.conflict("CANCELLATION_TOO_LATE",
+                        "Las cancelaciones deben realizarse al menos " + hours + " horas antes del inicio.");
+            }
+        }
+        BookingResponse cancelled = bookingRepository.cancelActive(gymId, sessionId, userId, userId, "Cancelacion por usuario")
                 .orElseThrow(() -> ApiException.notFound("BOOKING_NOT_FOUND", "No tienes una reserva activa para esta sesion."));
+        // Dentro de la misma transaccion y con la sesion bloqueada, se promueve al primero en espera.
+        if (waitlistService != null) {
+            waitlistService.assignAvailableSpot(gymId, session, now);
+        }
+        return cancelled;
     }
 
     @Transactional(readOnly = true)
