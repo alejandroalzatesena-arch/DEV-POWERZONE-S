@@ -1,0 +1,118 @@
+﻿<div class="pz-page pz-classes-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Clases grupales</p>
+      <h1>Clases y horarios</h1>
+      <p>Gestiona clases, entrenadores y sesiones programadas por sede.</p>
+    </div>
+    @if (canManage()) {
+      <button pz-button variant="ghost" type="button" (click)="newClass()">Nueva clase</button>
+    }
+  </header>
+
+  @if (loading()) {
+    <pz-card><p class="pz-muted">Cargando clases...</p></pz-card>
+  } @else {
+    <div class="pz-classes-layout">
+      <pz-card title="Clases" subtitle="Catalogo de la sede">
+        @if (classes().length === 0) {
+          <pz-empty-state heading="Sin clases" description="Crea la primera clase para programar sesiones." mark="C" />
+        } @else {
+          <div class="pz-class-list">
+            @for (c of classes(); track c.id) {
+              <button type="button" class="pz-class-item" [class.pz-class-item--active]="selectedClassId() === c.id" (click)="selectClass(c.id)">
+                <div>
+                  <strong>{{ c.name }}</strong>
+                  <span class="pz-muted">{{ c.location || 'Sin sala' }} · {{ c.capacity }} cupos</span>
+                </div>
+                <pz-badge [tone]="c.status === 'ACTIVE' ? 'success' : 'neutral'">{{ c.status === 'ACTIVE' ? 'Activa' : 'Inactiva' }}</pz-badge>
+              </button>
+            }
+          </div>
+        }
+      </pz-card>
+
+      <div class="pz-classes-main">
+        @if (canManage()) {
+          <pz-card [title]="selectedClass() ? 'Editar clase' : 'Nueva clase'" subtitle="Define entrenador, sala y capacidad base">
+            <form class="pz-form" [formGroup]="classForm" (ngSubmit)="saveClass()">
+              <label class="pz-field"><span>Nombre</span><input type="text" formControlName="name" placeholder="HIIT, Yoga, Spinning..." /></label>
+              <label class="pz-field"><span>Ubicacion / sala</span><input type="text" formControlName="location" placeholder="Sala 1" /></label>
+              <label class="pz-field"><span>Entrenador</span>
+                <select formControlName="trainerId">
+                  <option value="">Sin asignar</option>
+                  @for (t of trainers(); track t.id) { <option [value]="t.id">{{ t.firstName }} {{ t.lastName }} ({{ t.role }})</option> }
+                </select>
+              </label>
+              <label class="pz-field"><span>Capacidad</span><input type="number" min="1" formControlName="capacity" /></label>
+              <label class="pz-field pz-field--full"><span>Descripcion</span><textarea rows="2" formControlName="description" placeholder="Descripcion opcional"></textarea></label>
+              <label class="pz-field"><span>Estado</span>
+                <select formControlName="status"><option value="ACTIVE">Activa</option><option value="INACTIVE">Inactiva</option></select>
+              </label>
+              <div class="pz-form__actions">
+                <button pz-button type="submit" [disabled]="savingClass()">{{ savingClass() ? 'Guardando...' : (selectedClass() ? 'Actualizar clase' : 'Crear clase') }}</button>
+              </div>
+            </form>
+          </pz-card>
+
+          <pz-card title="Programar sesion" subtitle="Sesion concreta por fecha y hora (reservable en el siguiente slice)">
+            <form class="pz-form" [formGroup]="sessionForm" (ngSubmit)="saveSession()">
+              <label class="pz-field"><span>Clase</span>
+                <select formControlName="classId">
+                  <option value="">Selecciona una clase</option>
+                  @for (c of classes(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+                </select>
+              </label>
+              <label class="pz-field"><span>Entrenador</span>
+                <select formControlName="trainerId">
+                  <option value="">Usar entrenador de la clase</option>
+                  @for (t of trainers(); track t.id) { <option [value]="t.id">{{ t.firstName }} {{ t.lastName }}</option> }
+                </select>
+              </label>
+              <label class="pz-field"><span>Inicio</span><input type="datetime-local" formControlName="startsAt" /></label>
+              <label class="pz-field"><span>Fin</span><input type="datetime-local" formControlName="endsAt" /></label>
+              <label class="pz-field"><span>Cupos</span><input type="number" min="1" formControlName="capacity" /></label>
+              <label class="pz-field pz-field--full"><span>Notas</span><input type="text" formControlName="notes" placeholder="Opcional" /></label>
+              <div class="pz-form__actions">
+                <button pz-button type="submit" [disabled]="savingSession() || classes().length === 0">{{ savingSession() ? 'Programando...' : 'Programar sesion' }}</button>
+              </div>
+            </form>
+          </pz-card>
+        }
+
+        <pz-card title="Calendario / sesiones" [subtitle]="selectedClass() ? ('Sesiones de ' + selectedClass()!.name) : 'Próximas 2 semanas'">
+          @if (visibleSessions().length === 0) {
+            <pz-empty-state heading="Sin sesiones" description="Programa una sesión para que los miembros puedan reservarla (PPP-48)." mark="S" />
+          } @else {
+            <div class="pz-table-wrap">
+              <table class="pz-table">
+                <thead><tr><th>Clase</th><th>Horario</th><th>Entrenador</th><th>Cupos</th><th>Estado</th>@if (canManage()) { <th>Accion</th> }</tr></thead>
+                <tbody>
+                  @for (s of visibleSessions(); track s.id) {
+                    <tr>
+                      <td><strong>{{ s.className }}</strong><div class="pz-muted">{{ s.location || 'Sin sala' }}</div></td>
+                      <td>{{ formatRange(s) }}</td>
+                      <td>{{ s.trainerName || 'Sin asignar' }}</td>
+                      <td>{{ s.capacity }}</td>
+                      <td><pz-badge [tone]="statusTone(s.status)">{{ statusLabel(s.status) }}</pz-badge></td>
+                      @if (canManage()) {
+                        <td class="pz-actions">
+                          @if (s.status === 'SCHEDULED') {
+                            <button pz-button variant="ghost" size="sm" type="button" (click)="setSessionStatus(s, 'COMPLETED')">Completar</button>
+                            <button pz-button variant="ghost" size="sm" type="button" (click)="setSessionStatus(s, 'CANCELLED')">Cancelar</button>
+                          } @else if (s.status === 'CANCELLED') {
+                            <button pz-button variant="ghost" size="sm" type="button" (click)="setSessionStatus(s, 'SCHEDULED')">Reprogramar</button>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </pz-card>
+      </div>
+    </div>
+  }
+</div>
