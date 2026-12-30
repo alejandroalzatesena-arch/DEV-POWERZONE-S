@@ -1,5 +1,6 @@
 ﻿export type GroupClassStatus = 'ACTIVE' | 'INACTIVE';
 export type ClassSessionStatus = 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
+export type BookingStatus = 'BOOKED' | 'CANCELLED';
 
 export interface GroupClass {
   id: number;
@@ -22,8 +23,25 @@ export interface ClassSession {
   startsAt: string;
   endsAt: string;
   capacity: number;
+  bookedCount: number;
+  availableSpots: number;
+  bookedByMe: boolean;
+  myBookingId: number | null;
   status: ClassSessionStatus;
   notes: string | null;
+}
+
+export interface ClassBooking {
+  id: number;
+  sessionId: number;
+  userId: number;
+  status: BookingStatus;
+  bookedAt: string;
+  cancelledAt: string | null;
+  className: string;
+  location: string | null;
+  startsAt: string;
+  endsAt: string;
 }
 
 export interface GroupClassRequest {
