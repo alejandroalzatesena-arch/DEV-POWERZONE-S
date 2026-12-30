@@ -159,6 +159,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/reports/pz-reports').then((m) => m.PzReports),
       },
       {
+        path: 'classes',
+        title: 'Clases | PowerZone',
+        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () => import('./pages/classes/pz-classes').then((m) => m.PzClasses),
+      },
+      {
         path: 'gyms',
         title: 'Gimnasios | PowerZone',
         canActivate: [roleGuard(['SUPER_ADMIN'])],

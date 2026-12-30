@@ -127,6 +127,13 @@ export class PzShell {
       icon: 'assignments',
     },
     {
+      label: 'Clases',
+      path: '/app/classes',
+      exact: false,
+      hint: 'Clases grupales y horarios',
+      icon: 'classes',
+    },
+    {
       label: 'Reportes',
       path: '/app/reports',
       exact: false,

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+﻿import { Component, input } from '@angular/core';
 
 export type PzIconName =
   | 'dashboard'
@@ -12,7 +12,8 @@ export type PzIconName =
   | 'members'
   | 'settings'
   | 'access'
-  | 'attendance';
+  | 'attendance'
+  | 'classes';
 
 /** Iconos de linea del design system. Uso: `<pz-icon name="routines" />`. */
 @Component({
@@ -88,6 +89,11 @@ export type PzIconName =
           <circle cx="9" cy="7" r="3.2" />
           <path d="M16 11l2 2 4-4" />
         }
+        @case ('classes') {
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+          <path d="M9 16l2 2 4-4" />
+        }
       }
     </svg>
   `,
@@ -110,3 +116,5 @@ export type PzIconName =
 export class PzIcon {
   readonly name = input.required<PzIconName>();
 }
+
+
