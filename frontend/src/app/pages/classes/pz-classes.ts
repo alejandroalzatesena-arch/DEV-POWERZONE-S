@@ -1,13 +1,15 @@
 ﻿import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, forkJoin, of } from 'rxjs';
+import { Observable, finalize, forkJoin, map, of } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { User } from '../../core/auth/auth.models';
 import {
   ClassBooking,
+  ClassNotification,
   ClassSession,
+  ClassWaitlist,
   GroupClass,
   sessionStatusLabel,
   sessionStatusTone,
@@ -40,6 +42,8 @@ export class PzClasses implements OnInit {
   protected readonly classes = signal<GroupClass[]>([]);
   protected readonly sessions = signal<ClassSession[]>([]);
   protected readonly bookings = signal<ClassBooking[]>([]);
+  protected readonly waitlist = signal<ClassWaitlist[]>([]);
+  protected readonly notifications = signal<ClassNotification[]>([]);
   protected readonly trainers = signal<User[]>([]);
   protected readonly selectedClassId = signal<number | null>(null);
   protected readonly canManage = this.auth.isStaff;
@@ -71,6 +75,9 @@ export class PzClasses implements OnInit {
     return id ? list.filter((s) => s.classId === id) : list;
   });
   protected readonly activeBookings = computed(() => this.bookings().filter((b) => b.status === 'BOOKED'));
+  protected readonly activeWaitlist = computed(() => this.waitlist().filter((w) => w.status === 'WAITING'));
+  protected readonly unreadNotifications = computed(() => this.notifications().filter((n) => n.readAt === null));
+  protected readonly waitlistedSessionIds = computed(() => new Set(this.activeWaitlist().map((w) => w.sessionId)));
 
   ngOnInit(): void {
     this.load();
@@ -78,29 +85,40 @@ export class PzClasses implements OnInit {
 
   protected load(): void {
     this.loading.set(true);
+    this.fetchAll()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({ error: (e: unknown) => this.toast.error(ApiError.from(e).message) });
+  }
+
+  private refreshData(): void {
+    this.fetchAll().subscribe({ error: (e: unknown) => this.toast.error(ApiError.from(e).message) });
+  }
+
+  private fetchAll(): Observable<void> {
     const from = new Date();
     from.setHours(0, 0, 0, 0);
     const to = new Date(from);
     to.setDate(to.getDate() + 14);
-    forkJoin({
+    return forkJoin({
       classes: this.classesApi.listClasses(),
       sessions: this.classesApi.listSessions({ from: from.toISOString(), to: to.toISOString() }),
       bookings: this.classesApi.myBookings(),
+      waitlist: this.classesApi.myWaitlist(),
+      notifications: this.classesApi.myNotifications(),
       users: this.canManage() ? this.usersApi.list() : of([]),
-    })
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: ({ classes, sessions, bookings, users }) => {
-          this.classes.set(classes);
-          this.sessions.set(sessions);
-          this.bookings.set(bookings);
-          this.trainers.set(users.filter((u) => u.active && ['TRAINER', 'ADMIN', 'SUPER_ADMIN'].includes(u.role)));
-          if (this.canManage() && !this.selectedClassId() && classes.length > 0) {
-            this.selectClass(classes[0].id);
-          }
-        },
-        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
-      });
+    }).pipe(
+      map(({ classes, sessions, bookings, waitlist, notifications, users }) => {
+        this.classes.set(classes);
+        this.sessions.set(sessions);
+        this.bookings.set(bookings);
+        this.waitlist.set(waitlist);
+        this.notifications.set(notifications);
+        this.trainers.set(users.filter((u) => u.active && ['TRAINER', 'ADMIN', 'SUPER_ADMIN'].includes(u.role)));
+        if (this.canManage() && !this.selectedClassId() && classes.length > 0) {
+          this.selectClass(classes[0].id);
+        }
+      }),
+    );
   }
 
   protected showAllClasses(): void {
@@ -265,9 +283,68 @@ export class PzClasses implements OnInit {
           );
           this.bookings.update((list) => list.map((b) => (b.id === booking.id ? booking : b)));
           this.toast.success('Reserva cancelada.');
+          this.refreshData();
         },
         error: (e: unknown) => this.toast.error(ApiError.from(e).message),
       });
+  }
+
+  protected isWaitlisted(session: ClassSession): boolean {
+    return this.waitlistedSessionIds().has(session.id);
+  }
+
+  protected waitlistEntry(session: ClassSession): ClassWaitlist | null {
+    return this.activeWaitlist().find((w) => w.sessionId === session.id) ?? null;
+  }
+
+  protected canJoinWaitlist(session: ClassSession): boolean {
+    return (
+      session.status === 'SCHEDULED' &&
+      !session.bookedByMe &&
+      !this.isWaitlisted(session) &&
+      session.availableSpots === 0 &&
+      new Date(session.startsAt).getTime() > Date.now()
+    );
+  }
+
+  protected joinWaitlist(session: ClassSession): void {
+    if (this.busySessionId() !== null) return;
+    this.busySessionId.set(session.id);
+    this.classesApi
+      .joinWaitlist(session.id)
+      .pipe(finalize(() => this.busySessionId.set(null)))
+      .subscribe({
+        next: (entry) => {
+          this.waitlist.update((list) => [entry, ...list.filter((w) => w.id !== entry.id)]);
+          this.toast.success(`Entraste a la lista de espera (puesto #${entry.position}).`);
+        },
+        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
+      });
+  }
+
+  protected leaveWaitlist(sessionId: number): void {
+    if (this.busySessionId() !== null) return;
+    this.busySessionId.set(sessionId);
+    this.classesApi
+      .leaveWaitlist(sessionId)
+      .pipe(finalize(() => this.busySessionId.set(null)))
+      .subscribe({
+        next: (entry) => {
+          this.waitlist.update((list) => list.map((w) => (w.id === entry.id ? entry : w)));
+          this.toast.success('Saliste de la lista de espera.');
+        },
+        error: (e: unknown) => this.toast.error(ApiError.from(e).message),
+      });
+  }
+
+  protected markNotificationRead(notification: ClassNotification): void {
+    if (notification.readAt) return;
+    this.classesApi.markNotificationRead(notification.id).subscribe({
+      next: (updated) => {
+        this.notifications.update((list) => list.map((n) => (n.id === updated.id ? updated : n)));
+      },
+      error: (e: unknown) => this.toast.error(ApiError.from(e).message),
+    });
   }
 
   protected trainerName(id: number | null): string {
@@ -276,8 +353,8 @@ export class PzClasses implements OnInit {
     return t ? `${t.firstName} ${t.lastName}` : `#${id}`;
   }
 
-  protected formatRange(session: ClassSession): string {
-    return this.formatDateTimeRange(session.startsAt, session.endsAt);
+  protected formatRange(item: { startsAt: string; endsAt: string }): string {
+    return this.formatDateTimeRange(item.startsAt, item.endsAt);
   }
 
   protected formatBookingRange(booking: ClassBooking): string {
