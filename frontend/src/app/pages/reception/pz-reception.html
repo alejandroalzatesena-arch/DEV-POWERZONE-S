@@ -6,6 +6,14 @@
       <p>Escanea el QR del miembro con la camara. El primer escaneo marca entrada; el segundo, salida.</p>
     </div>
     <div class="pz-reception__actions">
+      <button pz-button variant="ghost" type="button" (click)="toggleOfflineMode()">
+        {{ offlineMode() ? 'Volver a online' : 'Modo offline' }}
+      </button>
+      @if (queued().length > 0) {
+        <button pz-button type="button" [disabled]="syncing() || effectiveOffline()" (click)="syncPending()">
+          {{ syncing() ? 'Sincronizando...' : 'Sincronizar ' + queued().length + ' pendientes' }}
+        </button>
+      }
       @if (scanning()) {
         <button pz-button variant="ghost" type="button" (click)="stopScanner()">Detener camara</button>
       } @else {
@@ -32,6 +40,13 @@
         </label>
         <button pz-button variant="ghost" type="button" (click)="saveDeviceCode()">Guardar</button>
       </div>
+      <div class="pz-device-row">
+        <label class="pz-field">
+          <span>QR manual (util en modo offline)</span>
+          <input type="text" [ngModel]="manualToken()" (ngModelChange)="manualToken.set($event)" placeholder="v1...." />
+        </label>
+        <button pz-button variant="ghost" type="button" (click)="validateManual()">Registrar intento</button>
+      </div>
       <p class="pz-muted pz-scan-hint">Si el navegador pide permiso de camara, concedelo. El codigo de dispositivo permite identificar la tablet en la auditoria.</p>
       @if (cameraError()) {
         <p class="pz-alert pz-alert--error" role="alert">{{ cameraError() }}</p>
@@ -43,7 +58,9 @@
         @if (decision(); as d) {
           <div class="pz-decision" [class.pz-decision--allow]="d.allowed" [class.pz-decision--deny]="!d.allowed">
             <div class="pz-decision__badge">
-              <pz-badge [tone]="d.allowed ? 'success' : 'danger'">{{ d.allowed ? 'AUTORIZADO' : 'DENEGADO' }}</pz-badge>
+              <pz-badge [tone]="d.reason === 'OFFLINE_QUEUED' ? 'warning' : (d.allowed ? 'success' : 'danger')">
+                {{ d.reason === 'OFFLINE_QUEUED' ? 'PENDIENTE' : (d.allowed ? 'AUTORIZADO' : 'DENEGADO') }}
+              </pz-badge>
               <span class="pz-decision__reason">{{ reasonLabel(d.reason) }}</span>
             </div>
             <p class="pz-decision__name">{{ d.memberName || 'Miembro no identificado' }}</p>
@@ -81,6 +98,40 @@
       </pz-card>
     </div>
   </section>
+
+  <pz-card title="Modo offline y sincronización" subtitle="Intentos guardados localmente hasta recuperar conexión">
+    <p class="pz-muted">
+      Estado: <strong>{{ effectiveOffline() ? 'Offline (captura local)' : 'Online' }}</strong> ·
+      {{ queued().length }} pendientes en este dispositivo.
+      @if (lastSync(); as s) {
+        Última sincronización: {{ s.received }} recibidos, {{ s.allowed }} permitidos, {{ s.denied }} denegados, {{ s.alreadySynced }} duplicados.
+      }
+    </p>
+    @if (queued().length > 0) {
+      <div class="pz-table-wrap">
+        <table class="pz-table">
+          <thead><tr><th>Capturado</th><th>Dispositivo</th><th>Token</th></tr></thead>
+          <tbody>
+            @for (q of queued(); track q.clientId) {
+              <tr>
+                <td class="pz-muted">{{ q.occurredAt | date:'short' }}</td>
+                <td>{{ q.deviceCode || '—' }}</td>
+                <td class="pz-muted">{{ q.token.slice(0, 22) }}…</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pz-device-row">
+        <button pz-button type="button" [disabled]="syncing() || effectiveOffline()" (click)="syncPending()">
+          {{ syncing() ? 'Sincronizando...' : 'Sincronizar ahora' }}
+        </button>
+        <button pz-button variant="ghost" type="button" [disabled]="syncing()" (click)="discardPending()">Descartar cola</button>
+      </div>
+    } @else {
+      <p class="pz-muted">No hay intentos pendientes de sincronización.</p>
+    }
+  </pz-card>
 
   <pz-card title="Ultimos intentos" subtitle="Auditoria reciente">
     @if (loadingAttempts()) {
