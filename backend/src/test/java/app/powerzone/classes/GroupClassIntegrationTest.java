@@ -105,7 +105,7 @@ class GroupClassIntegrationTest {
         var session = service.createSession(gymA, created.id(), new ClassSessionRequest(null, null,
                 Instant.parse("2026-12-20T10:00:00Z"), Instant.parse("2026-12-20T11:00:00Z"), 15, "Traer toalla", "SCHEDULED"));
         assertThat(session.status()).isEqualTo("SCHEDULED");
-        assertThat(service.listSessions(gymA, created.id(), null, null)).hasSize(1);
+        assertThat(service.listSessions(gymA, created.id(), null, null, null)).hasSize(1);
     }
 
     @Test
@@ -168,4 +168,5 @@ class GroupClassIntegrationTest {
         }
     }
 }
+
 

@@ -61,12 +61,12 @@ public class GroupClassController {
             @RequestParam(required = false) Long classId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
-        return service.listSessions(SecurityUtils.currentGymId(), classId, from, to);
+        return service.listSessions(SecurityUtils.currentGymId(), classId, from, to, SecurityUtils.currentUserId());
     }
 
     @GetMapping("/sessions/{sessionId}")
     public ClassSessionResponse getSession(@PathVariable long sessionId) {
-        return service.getSession(SecurityUtils.currentGymId(), sessionId);
+        return service.getSession(SecurityUtils.currentGymId(), sessionId, SecurityUtils.currentUserId());
     }
 
     @PostMapping("/{classId}/sessions")
@@ -91,3 +91,4 @@ public class GroupClassController {
         return service.updateSessionStatus(SecurityUtils.currentGymId(), sessionId, request.status());
     }
 }
+
