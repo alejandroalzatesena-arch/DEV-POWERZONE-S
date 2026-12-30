@@ -1,6 +1,8 @@
 ﻿export type GroupClassStatus = 'ACTIVE' | 'INACTIVE';
 export type ClassSessionStatus = 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
 export type BookingStatus = 'BOOKED' | 'CANCELLED';
+export type BookingOrigin = 'DIRECT' | 'WAITLIST';
+export type WaitlistStatus = 'WAITING' | 'ASSIGNED' | 'LEFT' | 'EXPIRED';
 
 export interface GroupClass {
   id: number;
@@ -36,12 +38,40 @@ export interface ClassBooking {
   sessionId: number;
   userId: number;
   status: BookingStatus;
+  origin: BookingOrigin;
   bookedAt: string;
   cancelledAt: string | null;
   className: string;
   location: string | null;
   startsAt: string;
   endsAt: string;
+}
+
+export interface ClassWaitlist {
+  id: number;
+  sessionId: number;
+  userId: number;
+  status: WaitlistStatus;
+  position: number;
+  totalWaiting: number;
+  joinedAt: string;
+  assignedAt: string | null;
+  assignedBookingId: number | null;
+  className: string;
+  location: string | null;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ClassNotification {
+  id: number;
+  type: string;
+  sessionId: number;
+  bookingId: number | null;
+  title: string;
+  message: string;
+  createdAt: string;
+  readAt: string | null;
 }
 
 export interface GroupClassRequest {

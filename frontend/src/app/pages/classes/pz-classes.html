@@ -3,7 +3,7 @@
     <div>
       <p class="pz-eyebrow">Clases grupales</p>
       <h1>Clases y horarios</h1>
-      <p>Consulta el calendario y reserva tus sesiones, o gestiona clases y cupos de la sede.</p>
+      <p>Consulta el calendario, reserva tus sesiones o entra en lista de espera. Cancelación permitida hasta 2 horas antes.</p>
     </div>
     @if (canManage()) {
       <button pz-button variant="ghost" type="button" (click)="newClass()">Nueva clase</button>
@@ -103,8 +103,13 @@
                           @if (canCancel(s)) {
                             <button pz-button variant="ghost" size="sm" type="button" [disabled]="busySessionId() === s.id" (click)="cancel(s)">Cancelar reserva</button>
                           }
+                        } @else if (isWaitlisted(s)) {
+                          <pz-badge tone="warning">En espera #{{ waitlistEntry(s)?.position }}</pz-badge>
+                          <button pz-button variant="ghost" size="sm" type="button" [disabled]="busySessionId() === s.id" (click)="leaveWaitlist(s.id)">Salir de espera</button>
                         } @else if (isBookable(s)) {
                           <button pz-button size="sm" type="button" [disabled]="busySessionId() === s.id" (click)="book(s)">Reservar</button>
+                        } @else if (canJoinWaitlist(s)) {
+                          <button pz-button variant="ghost" size="sm" type="button" [disabled]="busySessionId() === s.id" (click)="joinWaitlist(s)">Unirme a espera</button>
                         } @else if (s.status === 'SCHEDULED' && !s.bookedByMe) {
                           <span class="pz-muted">{{ s.availableSpots === 0 ? 'Completa' : 'No disponible' }}</span>
                         }
@@ -151,6 +156,52 @@
                   }
                 </tbody>
               </table>
+            </div>
+          }
+        </pz-card>
+
+        <pz-card title="Mi lista de espera" subtitle="Posición automática cuando se libere un cupo">
+          @if (activeWaitlist().length === 0) {
+            <pz-empty-state heading="Sin lista de espera" description="Si una sesión está llena puedes unirte a su lista de espera." mark="E" />
+          } @else {
+            <div class="pz-table-wrap">
+              <table class="pz-table">
+                <thead><tr><th>Clase</th><th>Horario</th><th>Posición</th><th>Accion</th></tr></thead>
+                <tbody>
+                  @for (w of activeWaitlist(); track w.id) {
+                    <tr>
+                      <td><strong>{{ w.className }}</strong><div class="pz-muted">{{ w.location || 'Sin sala' }}</div></td>
+                      <td>{{ formatRange(w) }}</td>
+                      <td><pz-badge tone="warning">#{{ w.position }} de {{ w.totalWaiting }}</pz-badge></td>
+                      <td>
+                        <button pz-button variant="ghost" size="sm" type="button" [disabled]="busySessionId() === w.sessionId" (click)="leaveWaitlist(w.sessionId)">Salir de espera</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </pz-card>
+
+        <pz-card [title]="'Notificaciones' + (unreadNotifications().length ? ' (' + unreadNotifications().length + ' sin leer)' : '')" subtitle="Avisos de cupos asignados y lista de espera">
+          @if (notifications().length === 0) {
+            <pz-empty-state heading="Sin notificaciones" description="Te avisaremos aquí cuando se te asigne un cupo." mark="N" />
+          } @else {
+            <div class="pz-class-list">
+              @for (n of notifications(); track n.id) {
+                <div class="pz-notification" [class.pz-notification--unread]="n.readAt === null">
+                  <div>
+                    <strong>{{ n.title }}</strong>
+                    <p class="pz-muted">{{ n.message }}</p>
+                  </div>
+                  @if (n.readAt === null) {
+                    <button pz-button variant="ghost" size="sm" type="button" (click)="markNotificationRead(n)">Marcar leída</button>
+                  } @else {
+                    <pz-badge tone="neutral">Leída</pz-badge>
+                  }
+                </div>
+              }
             </div>
           }
         </pz-card>

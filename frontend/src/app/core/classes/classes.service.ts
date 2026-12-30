@@ -3,9 +3,11 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import {
   ClassBooking,
+  ClassNotification,
   ClassSession,
   ClassSessionRequest,
   ClassSessionStatus,
+  ClassWaitlist,
   GroupClass,
   GroupClassRequest,
 } from './classes.models';
@@ -52,5 +54,29 @@ export class ClassesService {
 
   myBookings(): Observable<ClassBooking[]> {
     return this.api.get<ClassBooking[]>('me/class-bookings');
+  }
+
+  joinWaitlist(sessionId: number): Observable<ClassWaitlist> {
+    return this.api.post<ClassWaitlist>(`classes/sessions/${sessionId}/waitlist`, {});
+  }
+
+  leaveWaitlist(sessionId: number): Observable<ClassWaitlist> {
+    return this.api.delete<ClassWaitlist>(`classes/sessions/${sessionId}/waitlist/me`);
+  }
+
+  myWaitlist(): Observable<ClassWaitlist[]> {
+    return this.api.get<ClassWaitlist[]>('me/class-waitlist');
+  }
+
+  sessionWaitlist(sessionId: number): Observable<ClassWaitlist[]> {
+    return this.api.get<ClassWaitlist[]>(`classes/sessions/${sessionId}/waitlist`);
+  }
+
+  myNotifications(): Observable<ClassNotification[]> {
+    return this.api.get<ClassNotification[]>('me/class-notifications');
+  }
+
+  markNotificationRead(id: number): Observable<ClassNotification> {
+    return this.api.patch<ClassNotification>(`me/class-notifications/${id}/read`, {});
   }
 }
