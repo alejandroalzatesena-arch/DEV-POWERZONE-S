@@ -31,8 +31,8 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 | 4.1 - Complemento M4 | 2026-11-09 → 2026-11-15 | Multi-tenant, admin y reportes | Cerrado |
 | 5 - Biblioteca y creador | 2026-11-16 → 2026-11-22 | Catalogo, guias, buscador y rutinas manuales | Cerrado |
 | 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
-| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | En curso (27/27 Done al 4 dic; PPP-242 al Sprint 8) |
-| 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Planificado |
+| 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | Cerrado (`sprint-7` / `v0.9.0`) |
+| 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Cerrado en `develop` (release `sprint-8` pendiente) |
 | 9 - Notificaciones | 2027-01-07 → 2027-01-27 | Push, mensajeria y chatbot | Planificado |
 | 10 - Inventario y guias | 2027-01-28 → 2027-02-17 | Inventario y mantenimiento | Planificado |
 | 11 - IA y marketing | 2027-02-18 → 2027-03-10 | Recomendaciones, campanas y segmentacion | Planificado |
@@ -99,9 +99,9 @@ Entrega final planificada: **31 de marzo de 2027** (Sprint 12).
 | PPP-323 | Navegacion por rol, `roleGuard` y service de autenticación por rol |
 | PPP-235 | Panel de miembro y panel de staff con datos reales de la API |
 
-## Sprint 7 - Control de acceso (en curso al 2026-12-04)
+## Sprint 7 - Control de acceso (cerrado)
 
-Implementado en `develop` (modulo `app.powerzone.access`, migracion `V8`):
+Implementado en `develop` y liberado (`sprint-7` / `v0.9.0`, `main`=`develop`=`6e10f0d`):
 
 | Jira | Entregable | Estado |
 |---|---|---|
@@ -115,7 +115,7 @@ Implementado en `develop` (modulo `app.powerzone.access`, migracion `V8`):
 | PPP-444 | Agregados operativos para reportes | Done (`/attendance/occupancy/aggregates`) |
 | PPP-448 | Reconciliar / reiniciar contador de aforo | Done (`/attendance/occupancy/reconcile`) |
 | PPP-239 | Integracion con hardware fisico | Done (descartado, `sin-hardware`) |
-| PPP-242 | Modo offline con sincronizacion | Diferido al Sprint 8 |
+| PPP-242 | Modo offline con sincronizacion | Movido a Sprint 8 y entregado en `develop` (PRs #44/#45) |
 
 Evidencia tecnica: `V8__access_attendance_occupancy.sql`, `AccessService`,
 `AttendanceService`, `AccessController`, `QrTokenService`, `ReconcileOccupancy`
@@ -123,19 +123,24 @@ y las pantallas `access-qr`, `reception`, `attendance` y `access-devices`.
 Suite backend: **210 tests, 0 fallos, 0 omitidos** (Testcontainers ejecutados
 contra PostgreSQL 16); frontend: **122 tests, 0 fallos** en 27 archivos.
 
-## Cierre del Sprint 7
+Smoke test del flujo QR contra stack real (PostgreSQL 16 + API) ejecutado el
+**2026-12-04**: login, emision de QR, entrada/salida, rechazo de reuso,
+historial staff/miembro, agregados por hora/dia, reconciliacion de aforo y
+permisos por rol.
 
-El Sprint 7 cierra el **16 de diciembre de 2026** con el release `sprint-7` /
-`v0.9.0`. El alcance funcional esta completo al 4 de diciembre. El smoke test
-del flujo QR contra el stack real (PostgreSQL 16 + API) se ejecuto el
-**2026-12-04**: login, emision del QR, entrada y salida, rechazo de reuso,
-historial de staff y de miembro, agregados por hora/dia, reconciliacion de aforo
-y permisos por rol. Queda la prueba manual con camara en navegador y la
-validacion final de la suite en el entorno de release.
+## Sprint 8 - Clases y reservas (implementado en `develop`, release pendiente)
 
-Comenzar en **Sprint 8 - Clases y reservas** (2026-12-17 → 2027-01-06) usando el
-mismo flujo: rama por funcionalidad, PR a `develop`, release a `main` y tag
-`sprint-8`.
+| Jira | Entregable | Evidencia |
+|---|---|---|
+| PPP-47 | Clases grupales + sesiones por fecha/hora + UI staff de administración | PRs #38, #39; V9; `/api/v1/classes`; `/app/classes`; backend 219 tests; frontend 125 tests/build |
+| PPP-48 | Reserva/cancelación de cupos (membresía activa, no duplicado/solape, máx. 10, capacidad, locks) + UI miembro | PRs #40, #41; V10 `class_bookings`; `/api/v1/classes/sessions/{id}/bookings`; backend 225 tests; frontend 126 tests/build |
+| PPP-49 | Cancelación con política de tiempo mínimo configurable (`class_cancellation_hours`, default 2), lista de espera FIFO, asignación automática al liberar cupo, notificación inmediata y salir de espera + UI | PRs #42, #43; V11; waitlist/notification endpoints; backend 234 tests (10 Docker-only skipped localmente); frontend 128 tests/build |
+| PPP-242 | Modo offline de acceso con cola local y sincronización diferida idempotente (backend+frontend) | PRs #44, #45; V12 `offline_access_sync_items` + `access_attempts` source OFFLINE; `/api/v1/access/offline-sync`; recepción en modo offline; backend 238 tests (10 Docker-only skipped); frontend 129 tests/build |
+
+Notas:
+- No se marcaron historias/subtareas Jira como `Done` desde este entorno.
+- PPP-167/175/398 (notificaciones/push) quedan diferidas/minimal-stub: Sprint 8 entrega notificación in-app de cupo asignado/expiración; push/email queda para Sprint 9.
+- Cierre de sprint pendiente: PR `release/sprint-8` a `main`, tags `sprint-8`/`v0.10.0` (o versión acordada) y sync de `develop`.
 
 El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
 esta replanificación. El estado verificable de las subtareas está en

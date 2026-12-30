@@ -7,6 +7,8 @@ import app.powerzone.access.dto.CreateDeviceRequest;
 import app.powerzone.access.dto.DeviceResponse;
 import app.powerzone.access.dto.OccupancyAggregateResponse;
 import app.powerzone.access.dto.OccupancyResponse;
+import app.powerzone.access.dto.OfflineSyncRequest;
+import app.powerzone.access.dto.OfflineSyncResponse;
 import app.powerzone.access.dto.QrResponse;
 import app.powerzone.access.dto.ReconcileOccupancyRequest;
 import app.powerzone.access.dto.ReconcileOccupancyResponse;
@@ -41,10 +43,14 @@ public class AccessController {
 
     private final AccessService accessService;
     private final AttendanceService attendanceService;
+    private final OfflineAccessSyncService offlineSyncService;
 
-    public AccessController(AccessService accessService, AttendanceService attendanceService) {
+    public AccessController(AccessService accessService,
+                            AttendanceService attendanceService,
+                            OfflineAccessSyncService offlineSyncService) {
         this.accessService = accessService;
         this.attendanceService = attendanceService;
+        this.offlineSyncService = offlineSyncService;
     }
 
     /** QR vigente del miembro autenticado. Se regenera cuando expira. */
@@ -60,6 +66,13 @@ public class AccessController {
     @PreAuthorize("hasAnyRole('ADMIN','TRAINER','SUPER_ADMIN')")
     public AccessDecision validate(@Valid @RequestBody ValidateAccessRequest request) {
         return accessService.validate(SecurityUtils.currentGymId(), request);
+    }
+
+    /** Sincroniza intentos capturados sin conexion (PPP-242), de forma idempotente. */
+    @PostMapping("/access/offline-sync")
+    @PreAuthorize("hasAnyRole('ADMIN','TRAINER','SUPER_ADMIN')")
+    public OfflineSyncResponse syncOffline(@Valid @RequestBody OfflineSyncRequest request) {
+        return offlineSyncService.sync(SecurityUtils.currentGymId(), request);
     }
 
     /** Auditoria de intentos autorizados y denegados. */

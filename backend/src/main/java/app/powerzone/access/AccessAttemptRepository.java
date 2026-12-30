@@ -52,6 +52,22 @@ public class AccessAttemptRepository {
         return id;
     }
 
+    /** Marca el intento recien registrado como capturado offline, conservando la hora local. */
+    public void markOffline(long gymId, String tokenJti, Instant occurredAt) {
+        if (tokenJti == null) {
+            return;
+        }
+        jdbc.update("""
+                UPDATE access_attempts
+                   SET source = 'OFFLINE', offline_at = ?
+                 WHERE id = (
+                     SELECT id FROM access_attempts
+                      WHERE gym_id = ? AND token_jti = ?
+                      ORDER BY id DESC LIMIT 1
+                 )
+                """, occurredAt == null ? null : Timestamp.from(occurredAt), gymId, tokenJti);
+    }
+
     /** Un token solo puede usarse una vez en un acceso autorizado. */
     public boolean existsAllowed(long gymId, String tokenJti) {
         Boolean exists = jdbc.queryForObject("""

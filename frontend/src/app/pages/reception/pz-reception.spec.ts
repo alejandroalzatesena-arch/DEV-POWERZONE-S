@@ -149,6 +149,38 @@ describe('PzReception', () => {
     expect(text).toContain('QR expirado');
   });
 
+  it('guarda intentos en modo offline y los sincroniza al volver online', async () => {
+    const created = await create();
+    const component = created.componentInstance as unknown as {
+      handleToken: (token: string) => void;
+      toggleOfflineMode: () => void;
+      queued: () => { clientId: string; token: string }[];
+    };
+
+    component.toggleOfflineMode();
+    component.handleToken('token-offline');
+    created.detectChanges();
+
+    http.expectNone('/api/v1/access/validate');
+    expect(component.queued().length).toBe(1);
+    expect(created.nativeElement.textContent).toContain('PENDIENTE');
+    expect(localStorage.getItem('powerzone.offline.access.1')).toContain('token-offline');
+
+    component.toggleOfflineMode();
+    const syncReq = http.expectOne('/api/v1/access/offline-sync');
+    expect(syncReq.request.method).toBe('POST');
+    expect(syncReq.request.body.attempts[0].token).toBe('token-offline');
+    syncReq.flush({
+      received: 1, allowed: 1, denied: 0, alreadySynced: 0,
+      items: [{ clientId: component.queued()[0].clientId, allowed: true, result: 'ALLOW',
+        reason: 'CHECK_IN', message: 'Acceso autorizado.', memberName: 'Ana Perez', alreadySynced: false }],
+    });
+    http.expectOne('/api/v1/access/attempts?limit=12').flush([attempt]);
+    created.detectChanges();
+    expect(component.queued().length).toBe(0);
+    expect(created.nativeElement.textContent).toContain('Última sincronización');
+  });
+
   it('guarda el codigo de dispositivo en localStorage', async () => {
     const created = await create();
     const component = created.componentInstance as unknown as {
