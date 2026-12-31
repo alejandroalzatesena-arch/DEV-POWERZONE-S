@@ -74,6 +74,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/reset-password").permitAll()
                         // El webhook se autentica con la firma de la pasarela, no con JWT.
                         .requestMatchers(HttpMethod.POST, "/api/v1/billing/webhook").permitAll()
+                        // El handshake WebSocket valida el JWT y el tenant en NotificationWebSocketConfig.
+                        .requestMatchers("/ws/notifications").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/trainer/**").hasAnyRole("ADMIN", "TRAINER", "SUPER_ADMIN")
                         .anyRequest().authenticated())

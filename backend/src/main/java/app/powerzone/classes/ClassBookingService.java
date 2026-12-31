@@ -3,6 +3,7 @@ package app.powerzone.classes;
 import app.powerzone.billing.MembershipRepository;
 import app.powerzone.classes.dto.BookingResponse;
 import app.powerzone.common.ApiException;
+import app.powerzone.notifications.NotificationService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,13 +22,14 @@ public class ClassBookingService {
     private final ClassSessionRepository sessionRepository;
     private final MembershipRepository membershipRepository;
     private final ClassWaitlistService waitlistService;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     public ClassBookingService(ClassBookingRepository bookingRepository,
                                ClassSessionRepository sessionRepository,
                                MembershipRepository membershipRepository,
                                Clock clock) {
-        this(bookingRepository, sessionRepository, membershipRepository, null, clock);
+        this(bookingRepository, sessionRepository, membershipRepository, null, null, clock);
     }
 
     @Autowired
@@ -35,11 +37,13 @@ public class ClassBookingService {
                                ClassSessionRepository sessionRepository,
                                MembershipRepository membershipRepository,
                                ClassWaitlistService waitlistService,
+                               NotificationService notificationService,
                                Clock clock) {
         this.bookingRepository = bookingRepository;
         this.sessionRepository = sessionRepository;
         this.membershipRepository = membershipRepository;
         this.waitlistService = waitlistService;
+        this.notificationService = notificationService;
         this.clock = clock;
     }
 
@@ -68,7 +72,15 @@ public class ClassBookingService {
         if (booked >= session.capacity()) {
             throw ApiException.conflict("SESSION_FULL", "No hay cupos disponibles para esta sesion.");
         }
-        return bookingRepository.insert(gymId, sessionId, userId);
+        BookingResponse booking = bookingRepository.insert(gymId, sessionId, userId);
+        if (notificationService != null) {
+            notificationService.notify(gymId, userId, "BOOKING_CONFIRMED", "CLASS",
+                    "Reserva confirmada: " + session.className(),
+                    "Tu reserva para " + session.className() + " fue confirmada (reserva #" + booking.id() + ").",
+                    "/app/classes", "BOOKING_CONFIRMED:" + booking.id());
+            notificationService.scheduleBookingReminders(gymId, userId, sessionId, booking.id(), session.startsAt());
+        }
+        return booking;
     }
 
     @Transactional
@@ -91,6 +103,9 @@ public class ClassBookingService {
         BookingResponse cancelled = bookingRepository.cancelActive(gymId, sessionId, userId, userId, "Cancelacion por usuario")
                 .orElseThrow(() -> ApiException.notFound("BOOKING_NOT_FOUND", "No tienes una reserva activa para esta sesion."));
         // Dentro de la misma transaccion y con la sesion bloqueada, se promueve al primero en espera.
+        if (notificationService != null) {
+            notificationService.cancelRemindersForBooking(gymId, cancelled.id());
+        }
         if (waitlistService != null) {
             waitlistService.assignAvailableSpot(gymId, session, now);
         }
