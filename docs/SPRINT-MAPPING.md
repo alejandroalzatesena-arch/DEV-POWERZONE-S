@@ -3,7 +3,7 @@
 Fuente de verdad: Jira **PPP - PowerZone Project Planing** y Notion
 "Plan de desarrollo y gobierno de Jira".
 
-Fecha de corte de avance: **31 de diciembre de 2026** (Sprint 9 implementado en `develop`, release pendiente).
+Fecha de corte de avance: **31 de diciembre de 2026** (Sprint 9 cerrado y liberado, `v0.11.0`).
 
 Último corte del año: **16 de diciembre de 2026** (cierre del Sprint 7, `v0.9.0`).
 
@@ -33,7 +33,7 @@ Entrega objetivo: **5 de marzo de 2027** (Sprint 13, QA M01-M14 del plan PT-PP-0
 | 6 - Tracking | 2026-11-23 → 2026-11-29 | Asignacion, progreso, metas, graficos y nutricion | Cerrado |
 | 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | Cerrado (`sprint-7` / `v0.9.0`) |
 | 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Cerrado (`sprint-8` / `v0.10.0`) |
-| 9 - Notificaciones | 2026-12-31 → 2027-01-16 | Centro unificado, push, recordatorios y mensajeria | Implementado en `develop` (release `sprint-9` pendiente) |
+| 9 - Notificaciones | 2026-12-31 → 2027-01-16 | Centro unificado, push, recordatorios y mensajeria | Cerrado (`sprint-9` / `v0.11.0`) |
 | 10 - Inventario y guias | 2027-01-17 → 2027-02-05 | Inventario y mantenimiento | Planificado |
 | 11 - IA y marketing | 2027-02-06 → 2027-02-19 | Recomendaciones, campanas y segmentacion | Planificado |
 | 12 - Reportes y cierre | 2027-02-20 → 2027-02-26 | Reportes avanzados y dashboard | Planificado |
@@ -150,7 +150,7 @@ esta replanificación. El estado verificable de las subtareas está en
 las 15 historias del corte y sus subtareas quedaron asignadas a los sprints del
 nuevo calendario.
 
-## Sprint 9 - Notificaciones y mensajería (implementado en `develop`)
+## Sprint 9 - Notificaciones y mensajería (cerrado)
 
 | Jira | Entregable | Evidencia |
 |---|---|---|
@@ -169,5 +169,7 @@ Notas técnicas:
 Evidencia de pruebas:
 - Backend `mvn -o test` con Docker/PostgreSQL 16: **246 tests, 0 failures, 0 errors, 0 skipped** (`NotificationsIntegrationTest` + `WebPushSenderTest` incluidos; `WebPushSenderTest` verifica cabecera `aes128gcm`, autorización VAPID, payload cifrado y `410 Gone`).
 - Frontend `npm test -- --watch=false`: **141 tests, 0 fallos** (15 nuevos); `npm run build` OK.
+
+Release: PR `release/sprint-9` (#53) a `main`, tags `sprint-9`/`v0.11.0`, `develop` sincronizado con `main` (`dd58db1`).
 
 El plan detallado PT-PP-03 de Notion (120 casos M01–M14) queda enmarcado en el Sprint 13 (`PPP-468`…`PPP-481`); no se cierran sprints históricos en masa.
