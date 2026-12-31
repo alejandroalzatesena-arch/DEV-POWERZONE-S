@@ -1,0 +1,135 @@
+.pz-messages-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+  gap: var(--pz-space-4);
+  align-items: start;
+}
+
+.pz-message-list,
+.pz-sent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.pz-message-item {
+  width: 100%;
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--pz-border);
+  border-radius: var(--pz-radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &.is-unread {
+    border-color: rgba(232, 35, 67, 0.5);
+    background: rgba(232, 35, 67, 0.08);
+  }
+
+  &.is-selected {
+    border-color: #e82343;
+  }
+
+  small {
+    color: var(--pz-muted);
+    font-size: 0.73rem;
+  }
+
+  span {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+.pz-messages-side {
+  display: grid;
+  gap: var(--pz-space-4);
+}
+
+.pz-message-body {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+.pz-message-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  margin: 1rem 0;
+
+  dt {
+    color: var(--pz-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.pz-sent-list li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--pz-border);
+  font-size: 0.84rem;
+
+  small {
+    color: var(--pz-muted);
+    font-size: 0.73rem;
+  }
+}
+
+.pz-compose {
+  display: grid;
+  gap: 0.8rem;
+
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  input[type='text'],
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--pz-border);
+    border-radius: var(--pz-radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--pz-text);
+    font: inherit;
+    font-size: 0.85rem;
+  }
+
+  .pz-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 980px) {
+  .pz-messages-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -5,6 +5,7 @@ import app.powerzone.classes.dto.ClassSessionResponse;
 import app.powerzone.classes.dto.GroupClassRequest;
 import app.powerzone.classes.dto.GroupClassResponse;
 import app.powerzone.common.ApiException;
+import app.powerzone.notifications.NotificationService;
 import app.powerzone.users.UserAccount;
 import app.powerzone.users.UserRepository;
 import java.time.Instant;
@@ -26,22 +27,25 @@ public class GroupClassService {
     private final ClassSessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final ClassWaitlistService waitlistService;
+    private final NotificationService notificationService;
 
     public GroupClassService(GroupClassRepository classRepository,
                              ClassSessionRepository sessionRepository,
                              UserRepository userRepository) {
-        this(classRepository, sessionRepository, userRepository, null);
+        this(classRepository, sessionRepository, userRepository, null, null);
     }
 
     @Autowired
     public GroupClassService(GroupClassRepository classRepository,
                              ClassSessionRepository sessionRepository,
                              UserRepository userRepository,
-                             ClassWaitlistService waitlistService) {
+                             ClassWaitlistService waitlistService,
+                             NotificationService notificationService) {
         this.classRepository = classRepository;
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
         this.waitlistService = waitlistService;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -119,6 +123,7 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.update(gymId, sessionId, classId, withTrainer(request, trainerId), status);
+        notifyAttendees(gymId, sessionId, status);
         closeWaitlistIfNeeded(gymId, sessionId, status);
         return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
@@ -133,6 +138,7 @@ public class GroupClassService {
             throw ApiException.conflict("SESSION_OVERLAP", "El entrenador ya tiene una sesion programada en ese horario.");
         }
         sessionRepository.updateStatus(gymId, sessionId, status);
+        notifyAttendees(gymId, sessionId, status);
         closeWaitlistIfNeeded(gymId, sessionId, status);
         return ClassSessionResponse.from(requireSession(gymId, sessionId, null));
     }
@@ -142,6 +148,14 @@ public class GroupClassService {
             waitlistService.expireForSession(gymId, sessionId,
                     "Sesion " + status.toLowerCase(Locale.ROOT) + " por el personal.");
         }
+    }
+
+    private void notifyAttendees(long gymId, long sessionId, String status) {
+        if (notificationService == null) {
+            return;
+        }
+        ClassSession updated = requireSession(gymId, sessionId, null);
+        notificationService.notifySessionChange(gymId, updated, status);
     }
 
     private GroupClass requireClass(long gymId, long classId) {

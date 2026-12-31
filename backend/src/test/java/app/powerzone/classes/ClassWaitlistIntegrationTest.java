@@ -95,7 +95,7 @@ class ClassWaitlistIntegrationTest {
         waitlistService = new ClassWaitlistService(waitlistRepo, bookingRepo, sessionRepo,
                 notificationRepository, new MembershipRepository(jdbc), Clock.fixed(NOW, ZoneOffset.UTC));
         bookingService = new ClassBookingService(bookingRepo, sessionRepo, new MembershipRepository(jdbc),
-                waitlistService, Clock.fixed(NOW, ZoneOffset.UTC));
+                waitlistService, null, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @AfterAll

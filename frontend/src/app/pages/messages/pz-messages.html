@@ -1,0 +1,137 @@
+<div class="pz-page pz-messages-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Mensajería interna</p>
+      <h1>Mensajes</h1>
+      <p>Avisos de la sede, confirmación de lectura y envío a miembros o equipos.</p>
+    </div>
+    @if (isStaff()) {
+      <button pz-button type="button" (click)="compose.set(!compose())">
+        {{ compose() ? 'Cerrar formulario' : 'Nuevo mensaje' }}
+      </button>
+    }
+  </header>
+
+  @if (compose() && isStaff()) {
+    <pz-card title="Enviar mensaje" subtitle="Se entrega a la bandeja de cada destinatario y genera una notificación">
+      <form class="pz-compose" (ngSubmit)="submit()">
+        <label>
+          Audiencia
+          <select name="audienceType" [ngModel]="form().audienceType" (ngModelChange)="form.update((f) => ({ ...f, audienceType: $event }))">
+            <option value="ALL">Todos los usuarios de la sede</option>
+            <option value="ROLE">Por rol</option>
+            <option value="INDIVIDUAL">Usuarios concretos (IDs separados por coma)</option>
+            <option value="GROUP">Grupo (IDs separados por coma)</option>
+          </select>
+        </label>
+        @if (form().audienceType === 'ROLE') {
+          <label>
+            Rol destino
+            <select name="targetRole" [ngModel]="form().targetRole || 'MEMBER'" (ngModelChange)="form.update((f) => ({ ...f, targetRole: $event }))">
+              <option value="MEMBER">Miembro</option>
+              <option value="TRAINER">Entrenador</option>
+              <option value="ADMIN">Administrador</option>
+              <option value="SUPER_ADMIN">Super administrador</option>
+            </select>
+          </label>
+        }
+        @if (form().audienceType === 'INDIVIDUAL' || form().audienceType === 'GROUP') {
+          <label>
+            IDs de usuario (ej. 2,5,9)
+            <input name="userIds" type="text" [ngModel]="userIdsText()" (ngModelChange)="setUserIds($event)" />
+          </label>
+        }
+        <label>
+          Título
+          <input name="title" type="text" required maxlength="160" [ngModel]="form().title" (ngModelChange)="form.update((f) => ({ ...f, title: $event }))" />
+        </label>
+        <label>
+          Contenido
+          <textarea name="body" rows="4" required [ngModel]="form().body" (ngModelChange)="form.update((f) => ({ ...f, body: $event }))"></textarea>
+        </label>
+        <label>
+          Enlace opcional
+          <input name="link" type="text" [ngModel]="form().link || ''" (ngModelChange)="form.update((f) => ({ ...f, link: $event }))" />
+        </label>
+        <label>
+          Adjunto (URL opcional)
+          <input name="attachmentUrl" type="text" [ngModel]="form().attachmentUrl || ''" (ngModelChange)="form.update((f) => ({ ...f, attachmentUrl: $event }))" />
+        </label>
+        <label class="pz-check">
+          <input type="checkbox" [ngModel]="form().sendNotification" (ngModelChange)="form.update((f) => ({ ...f, sendNotification: $event }))" />
+          Generar notificación en el centro
+        </label>
+        <div class="pz-compose__actions">
+          <button pz-button type="submit" [disabled]="sending()">{{ sending() ? 'Enviando...' : 'Enviar mensaje' }}</button>
+        </div>
+      </form>
+    </pz-card>
+  }
+
+  @if (loading()) {
+    <pz-card><p class="pz-muted">Cargando mensajes...</p></pz-card>
+  } @else {
+    <div class="pz-messages-layout">
+      <pz-card title="Bandeja de entrada" subtitle="Mensajes recibidos en tu cuenta">
+        @if (inbox().length === 0) {
+          <pz-empty-state heading="Sin mensajes" description="No tienes mensajes recibidos." mark="M" />
+        } @else {
+          <ul class="pz-message-list">
+            @for (m of inbox(); track m.id) {
+              <li>
+                <button
+                  type="button"
+                  class="pz-message-item"
+                  [class.is-selected]="selected()?.id === m.id"
+                  [class.is-unread]="!m.readByMe"
+                  (click)="openMessage(m)"
+                >
+                  <strong>{{ m.title }}</strong>
+                  <small>{{ m.senderName }} · {{ m.sentAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+                  <span>{{ m.body }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </pz-card>
+
+      <div class="pz-messages-side">
+        @if (selected(); as m) {
+          <pz-card [title]="m.title" subtitle="Detalle del mensaje">
+            <p class="pz-message-body">{{ m.body }}</p>
+            <dl class="pz-message-meta">
+              <dt>Remitente</dt><dd>{{ m.senderName }}</dd>
+              <dt>Audiencia</dt><dd>{{ m.audienceType }}{{ m.targetRole ? ' · ' + m.targetRole : '' }}</dd>
+              <dt>Destinatarios</dt><dd>{{ m.recipientCount }} · {{ m.readCount }} leídos · {{ m.ackCount }} confirmados</dd>
+              @if (m.templateCode) { <dt>Plantilla</dt><dd>{{ m.templateCode }}</dd> }
+            </dl>
+            @if (m.link) {
+              <p><a [href]="m.link" target="_blank" rel="noopener">Abrir enlace</a></p>
+            }
+            @if (m.attachmentUrl) {
+              <p><a [href]="m.attachmentUrl" target="_blank" rel="noopener">Descargar adjunto</a></p>
+            }
+            @if (!m.ackByMe) {
+              <button pz-button variant="ghost" type="button" (click)="ack(m)">Confirmar lectura</button>
+            } @else {
+              <p class="pz-muted">Mensaje confirmado</p>
+            }
+          </pz-card>
+        }
+        @if (isStaff() && sent().length > 0) {
+          <pz-card title="Enviados" subtitle="Últimos mensajes publicados por tu cuenta">
+            <ul class="pz-sent-list">
+              @for (m of sent(); track m.id) {
+                <li>
+                  <strong>{{ m.title }}</strong>
+                  <small>{{ m.recipientCount }} destinatarios · {{ m.readCount }} leídos · {{ m.ackCount }} confirmados</small>
+                </li>
+              }
+            </ul>
+          </pz-card>
+        }
+      </div>
+    </div>
+  }
+</div>

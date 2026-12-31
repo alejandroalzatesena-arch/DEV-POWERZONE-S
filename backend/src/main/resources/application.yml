@@ -73,3 +73,9 @@ powerzone:
     expiring-days: ${PAYMENTS_EXPIRING_DAYS:7}
     checkout-limit: ${PAYMENTS_CHECKOUT_LIMIT:5}
     expiry-scan-ms: ${PAYMENTS_EXPIRY_SCAN_MS:60000}
+  notifications:
+    vapid-public-key: ${VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:}
+    vapid-subject: ${VAPID_SUBJECT:mailto:notificaciones@powerzone.app}
+    smtp-enabled: ${NOTIFICATIONS_SMTP_ENABLED:false}
+    reminder-scan-ms: ${NOTIFICATIONS_REMINDER_SCAN_MS:60000}

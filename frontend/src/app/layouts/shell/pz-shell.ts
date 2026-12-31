@@ -1,7 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ROLE_LABELS } from '../../core/auth/auth.models';
+import { MessagesService } from '../../core/messages/messages.service';
+import { NotificationSocketService } from '../../core/notifications/notification-socket.service';
+import { NotificationsService } from '../../core/notifications/notifications.service';
 import { PzIcon, PzIconName } from '../../shared/ui/icon/pz-icon';
 
 interface NavItem {
@@ -18,10 +21,16 @@ interface NavItem {
   templateUrl: './pz-shell.html',
   styleUrl: './pz-shell.scss',
 })
-export class PzShell {
+export class PzShell implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationsService);
+  private readonly messages = inject(MessagesService);
+  private readonly socket = inject(NotificationSocketService);
+  private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly unreadNotifications = signal(0);
+  protected readonly unreadMessages = signal(0);
   protected readonly user = this.auth.user;
   protected readonly displayName = this.auth.displayName;
   protected readonly initials = computed(() => {
@@ -169,13 +178,48 @@ export class PzShell {
     ...this.staffNavItems.slice(12),
   ];
 
+  private readonly communicationNavItems: NavItem[] = [
+    { label: 'Notificaciones', path: '/app/notifications', exact: false, hint: 'Centro de avisos', icon: 'notifications' },
+    { label: 'Mensajes', path: '/app/messages', exact: false, hint: 'Bandeja interna', icon: 'messages' },
+  ];
+
   protected readonly visibleNavItems = computed(() => {
     const role = this.user()?.role;
-    if (role === 'SUPER_ADMIN') return this.superAdminNavItems;
-    return this.auth.isStaff() ? this.staffNavItems : this.memberNavItems;
+    const base = role === 'SUPER_ADMIN'
+      ? this.superAdminNavItems
+      : this.auth.isStaff() ? this.staffNavItems : this.memberNavItems;
+    return [...base, ...this.communicationNavItems];
   });
 
+  ngOnInit(): void {
+    this.refreshBadges();
+    this.socket.connect();
+    const sub = this.socket.events$.subscribe((latest) => {
+      this.refreshBadges();
+      if (document.visibilityState === 'hidden' && typeof Notification !== 'undefined'
+          && Notification.permission === 'granted') {
+        new Notification(latest.title, { body: latest.body });
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      sub.unsubscribe();
+      this.socket.disconnect();
+    });
+  }
+
+  protected refreshBadges(): void {
+    this.notifications.unreadCount().subscribe({
+      next: ({ unread }) => this.unreadNotifications.set(unread),
+      error: () => undefined,
+    });
+    this.messages.unreadCount().subscribe({
+      next: ({ unread }) => this.unreadMessages.set(unread),
+      error: () => undefined,
+    });
+  }
+
   protected logout(): void {
+    this.socket.disconnect();
     this.auth.logout();
     void this.router.navigate(['/auth/login']);
   }

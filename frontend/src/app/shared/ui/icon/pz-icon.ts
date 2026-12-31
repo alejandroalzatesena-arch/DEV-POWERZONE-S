@@ -13,7 +13,9 @@ export type PzIconName =
   | 'settings'
   | 'access'
   | 'attendance'
-  | 'classes';
+  | 'classes'
+  | 'notifications'
+  | 'messages';
 
 /** Iconos de linea del design system. Uso: `<pz-icon name="routines" />`. */
 @Component({
@@ -93,6 +95,14 @@ export type PzIconName =
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M16 2v4M8 2v4M3 10h18" />
           <path d="M9 16l2 2 4-4" />
+        }
+        @case ('notifications') {
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21a2 2 0 0 0 4 0" />
+        }
+        @case ('messages') {
+          <path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3V7a2 2 0 0 1 2-2Z" />
+          <path d="M8 10h8M8 13h5" />
         }
       }
     </svg>
