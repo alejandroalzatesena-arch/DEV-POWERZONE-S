@@ -185,6 +185,46 @@
   gap: 0.6rem;
 }
 
+.pz-topbar__badge-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--pz-border);
+  border-radius: var(--pz-radius-sm);
+  background: var(--pz-surface);
+  color: var(--pz-text);
+  text-decoration: none;
+  transition: border-color 0.18s ease, color 0.18s ease;
+
+  pz-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  &:hover {
+    border-color: #e82343;
+    color: #ff8899;
+  }
+}
+
+.pz-topbar__count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #e82343;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
 .pz-user {
   display: flex;
   align-items: center;

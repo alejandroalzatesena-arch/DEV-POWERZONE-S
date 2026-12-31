@@ -1,0 +1,77 @@
+<div class="pz-page pz-notifications-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Centro de notificaciones</p>
+      <h1>Notificaciones</h1>
+      <p>Reservas, recordatorios, cambios de clase y avisos de la sede en un solo lugar.</p>
+    </div>
+    @if (unread() > 0) {
+      <button pz-button variant="ghost" type="button" (click)="markAllRead()">Marcar todas como leídas</button>
+    }
+  </header>
+
+  @if (loading()) {
+    <pz-card><p class="pz-muted">Cargando notificaciones...</p></pz-card>
+  } @else {
+    <div class="pz-notifications-layout">
+      <pz-card [title]="'Bandeja (' + unread() + ' sin leer)'" subtitle="Historial de avisos de tu cuenta">
+        @if (items().length === 0) {
+          <pz-empty-state heading="Sin notificaciones" description="Aquí aparecerán tus avisos y recordatorios." mark="N" />
+        } @else {
+          <ul class="pz-notification-list">
+            @for (n of items(); track n.id) {
+              <li class="pz-notification" [class.pz-notification--unread]="n.readAt === null">
+                <div class="pz-notification__head">
+                  <strong>{{ n.title }}</strong>
+                  <span class="pz-notification__date">{{ n.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <p>{{ n.body }}</p>
+                <div class="pz-notification__meta">
+                  <span class="pz-muted">{{ n.eventType }}</span>
+                  @if (n.readAt === null) {
+                    <button pz-button variant="ghost" type="button" (click)="markRead(n.id)">Marcar leída</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </pz-card>
+
+      <div class="pz-notifications-side">
+        <pz-card title="Canales y preferencias" subtitle="Elige qué avisos recibes por cada canal">
+          <div class="pz-push-row">
+            <p class="pz-muted">Notificaciones push del navegador (Web Push VAPID)</p>
+            @if (pushSupported) {
+              <button pz-button type="button" [disabled]="saving()" (click)="enablePush()">
+                {{ pushEnabled() ? 'Push activado' : (saving() ? 'Activando...' : 'Activar push') }}
+              </button>
+            } @else {
+              <span class="pz-muted">No disponible en este navegador</span>
+            }
+          </div>
+          <table class="pz-pref-table">
+            <thead><tr><th>Evento</th><th>In-app</th><th>Push</th><th>Correo</th></tr></thead>
+            <tbody>
+              @for (event of eventTypes; track event) {
+                <tr>
+                  <td>{{ event }}</td>
+                  @for (channel of channels; track channel) {
+                    <td>
+                      <input
+                        type="checkbox"
+                        [checked]="isEnabled(event, channel)"
+                        (change)="togglePreference(event, channel, $any($event.target).checked)"
+                        [attr.aria-label]="event + ' por ' + channel"
+                      />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </pz-card>
+      </div>
+    </div>
+  }
+</div>
