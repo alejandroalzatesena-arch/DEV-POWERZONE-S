@@ -164,6 +164,17 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/classes/pz-classes').then((m) => m.PzClasses),
       },
       {
+        path: 'notifications',
+        title: 'Notificaciones | PowerZone',
+        loadComponent: () =>
+          import('./pages/notifications/pz-notifications').then((m) => m.PzNotifications),
+      },
+      {
+        path: 'messages',
+        title: 'Mensajeria | PowerZone',
+        loadComponent: () => import('./pages/messages/pz-messages').then((m) => m.PzMessages),
+      },
+      {
         path: 'gyms',
         title: 'Gimnasios | PowerZone',
         canActivate: [roleGuard(['SUPER_ADMIN'])],

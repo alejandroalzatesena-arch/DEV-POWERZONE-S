@@ -38,6 +38,18 @@
         <h2>Panel de control</h2>
       </div>
       <div class="pz-topbar__actions">
+        <a class="pz-topbar__badge-link" routerLink="/app/messages" aria-label="Mensajes internos">
+          <pz-icon name="messages" />
+          @if (unreadMessages() > 0) {
+            <span class="pz-topbar__count">{{ unreadMessages() > 99 ? '99+' : unreadMessages() }}</span>
+          }
+        </a>
+        <a class="pz-topbar__badge-link" routerLink="/app/notifications" aria-label="Centro de notificaciones">
+          <pz-icon name="notifications" />
+          @if (unreadNotifications() > 0) {
+            <span class="pz-topbar__count">{{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}</span>
+          }
+        </a>
         <span class="pz-user">
           <span class="pz-user__avatar" aria-hidden="true">{{ initials() }}</span>
           <span class="pz-user__meta">
