@@ -5,6 +5,7 @@ import app.powerzone.classes.dto.BookingResponse;
 import app.powerzone.classes.dto.ClassNotificationResponse;
 import app.powerzone.classes.dto.WaitlistResponse;
 import app.powerzone.common.ApiException;
+import app.powerzone.notifications.NotificationService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ public class ClassWaitlistService {
     private final ClassSessionRepository sessionRepository;
     private final ClassNotificationRepository notificationRepository;
     private final MembershipRepository membershipRepository;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     public ClassWaitlistService(ClassWaitlistRepository waitlistRepository,
@@ -34,11 +36,24 @@ public class ClassWaitlistService {
                                 ClassNotificationRepository notificationRepository,
                                 MembershipRepository membershipRepository,
                                 Clock clock) {
+        this(waitlistRepository, bookingRepository, sessionRepository, notificationRepository,
+                membershipRepository, null, clock);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ClassWaitlistService(ClassWaitlistRepository waitlistRepository,
+                                ClassBookingRepository bookingRepository,
+                                ClassSessionRepository sessionRepository,
+                                ClassNotificationRepository notificationRepository,
+                                MembershipRepository membershipRepository,
+                                NotificationService notificationService,
+                                Clock clock) {
         this.waitlistRepository = waitlistRepository;
         this.bookingRepository = bookingRepository;
         this.sessionRepository = sessionRepository;
         this.notificationRepository = notificationRepository;
         this.membershipRepository = membershipRepository;
+        this.notificationService = notificationService;
         this.clock = clock;
     }
 
@@ -121,6 +136,15 @@ public class ClassWaitlistService {
                     "SPOT_ASSIGNED", "Cupo asignado en " + session.className(),
                     "Se libero un cupo y fuiste inscrito automaticamente para " + session.className()
                             + " el " + when + ". reserva #" + booking.id() + ".");
+            if (notificationService != null) {
+                notificationService.notify(gymId, entry.userId(), "SPOT_ASSIGNED", "CLASS",
+                        "Cupo asignado en " + session.className(),
+                        "Se libero un cupo y fuiste inscrito automaticamente para " + session.className()
+                                + " el " + when + ". reserva #" + booking.id() + ".",
+                        "/app/classes", "SPOT_ASSIGNED:" + booking.id());
+                notificationService.scheduleBookingReminders(gymId, entry.userId(), session.id(), booking.id(),
+                        session.startsAt());
+            }
             assigned.add(booking);
         }
         return assigned;
@@ -133,12 +157,21 @@ public class ClassWaitlistService {
         ClassSession session = requireSession(gymId, sessionId);
         ClassSessionRepository.GymClassPolicy policy = sessionRepository.gymPolicy(gymId);
         String when = session.startsAt().atZone(ZoneId.of(policy.timezone())).format(DATE_TIME);
-        return expired.stream()
+        List<ClassNotificationResponse> legacy = expired.stream()
                 .map(e -> notificationRepository.insertOnce(gymId, e.userId(), sessionId, null,
                         "WAITLIST_EXPIRED", "Lista de espera cerrada: " + session.className(),
                         "Tu lugar en espera para " + session.className() + " (" + when + ") se cerro: " + reason + "."))
                 .flatMap(Optional::stream)
                 .toList();
+        if (notificationService != null) {
+            for (WaitlistResponse e : expired) {
+                notificationService.notify(gymId, e.userId(), "WAITLIST_EXPIRED", "CLASS",
+                        "Lista de espera cerrada: " + session.className(),
+                        "Tu lugar en espera para " + session.className() + " (" + when + ") se cerro: " + reason + ".",
+                        "/app/classes", "WAITLIST_EXPIRED:" + sessionId + ":" + e.userId());
+            }
+        }
+        return legacy;
     }
 
     private String validateCandidate(long gymId, long userId, ClassSession session,
