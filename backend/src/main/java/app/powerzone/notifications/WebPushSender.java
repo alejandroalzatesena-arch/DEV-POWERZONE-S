@@ -1,32 +1,33 @@
 package app.powerzone.notifications;
 
-import java.math.BigInteger;
-import java.net.URI;
+import com.zerodeplibs.webpush.PushSubscription;
+import com.zerodeplibs.webpush.VAPIDKeyPair;
+import com.zerodeplibs.webpush.VAPIDKeyPairs;
+import com.zerodeplibs.webpush.httpclient.StandardHttpClientRequestPreparer;
+import com.zerodeplibs.webpush.key.PrivateKeySources;
+import com.zerodeplibs.webpush.key.PublicKeySources;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.Signature;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Envio de Web Push (RFC 8292 / VAPID) usando unicamente el JDK: firma ES256
- * sobre una clave ECDSA P-256 y POST "tickle" al endpoint del navegador. El
- * service worker descarga luego el contenido desde el centro de notificaciones,
- * por lo que no se requiere cifrado AES-GCM del payload ni librerias externas.
+ * Envio de Web Push con VAPID (RFC 8292) y cifrado de payload aes128gcm
+ * (RFC 8291) mediante zerodep-web-push-java. El mensaje viaja cifrado hasta
+ * el push service y el service worker lo muestra aunque la app este cerrada.
  */
 @Component
 public class WebPushSender {
@@ -40,8 +41,7 @@ public class WebPushSender {
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     private final String subject;
-    private final ECPrivateKey privateKey;
-    private final String publicKeyBase64Url;
+    private final VAPIDKeyPair vapidKeyPair;
 
     public WebPushSender(
             @Value("${powerzone.notifications.vapid-public-key:}") String configuredPublic,
@@ -52,8 +52,9 @@ public class WebPushSender {
 
     public WebPushSender(ECPrivateKey privateKey, String publicKeyBase64Url, String subject) {
         this.subject = subject;
-        this.privateKey = privateKey;
-        this.publicKeyBase64Url = publicKeyBase64Url;
+        this.vapidKeyPair = VAPIDKeyPairs.of(
+                PrivateKeySources.ofECPrivateKey(privateKey),
+                PublicKeySources.ofUncompressedBytes(B64D.decode(publicKeyBase64Url.trim())));
     }
 
     private record Keys(ECPrivateKey privateKey, String publicKeyBase64Url) {
@@ -62,10 +63,10 @@ public class WebPushSender {
     private static Keys resolveKeys(String configuredPublic, String configuredPrivate) {
         if (!configuredPublic.isBlank() && !configuredPrivate.isBlank()) {
             try {
-                KeyFactory factory = KeyFactory.getInstance("EC");
-                return new Keys((ECPrivateKey) factory.generatePrivate(
-                        new PKCS8EncodedKeySpec(B64D.decode(configuredPrivate))),
-                        normalizePublic(configuredPublic));
+                var factory = java.security.KeyFactory.getInstance("EC");
+                var privateKey = (ECPrivateKey) factory.generatePrivate(
+                        new PKCS8EncodedKeySpec(B64D.decode(configuredPrivate.trim())));
+                return new Keys(privateKey, normalizePublic(configuredPublic));
             } catch (Exception e) {
                 log.warn("Claves VAPID configuradas invalidas; se generan efimeras: {}", e.getMessage());
             }
@@ -84,25 +85,38 @@ public class WebPushSender {
 
     private WebPushSender(Keys keys, String subject) {
         this.subject = subject;
-        this.privateKey = keys.privateKey();
-        this.publicKeyBase64Url = keys.publicKeyBase64Url();
+        this.vapidKeyPair = VAPIDKeyPairs.of(
+                PrivateKeySources.ofECPrivateKey(keys.privateKey()),
+                PublicKeySources.ofUncompressedBytes(B64D.decode(keys.publicKeyBase64Url())));
     }
 
     public String publicKey() {
-        return publicKeyBase64Url;
+        return B64.encodeToString(vapidKeyPair.extractPublicKeyInUncompressedForm());
     }
 
-    public PushResult send(String endpoint, String p256dh, String auth) {
+    public PushResult send(String endpoint, String p256dh, String auth, String title, String body, String link) {
         try {
-            String origin = URI.create(endpoint).getScheme() + "://" + URI.create(endpoint).getAuthority();
-            String token = vapidJwt(origin);
-            HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint))
+            PushSubscription subscription = new PushSubscription();
+            subscription.setEndpoint(endpoint);
+            PushSubscription.Keys keys = new PushSubscription.Keys();
+            keys.setP256dh(p256dh);
+            keys.setAuth(auth);
+            subscription.setKeys(keys);
+
+            String payload = "{\"title\":" + json(title) + ",\"body\":" + json(body)
+                    + ",\"url\":" + json(link == null || link.isBlank() ? "/app/notifications" : link) + "}";
+            HttpRequest request = StandardHttpClientRequestPreparer.getBuilder()
+                    .pushSubscription(subscription)
+                    .vapidJWTExpiresAfter(15, TimeUnit.MINUTES)
+                    .vapidJWTSubject(subject)
+                    .pushMessage(payload)
+                    .ttl(1, TimeUnit.HOURS)
+                    .urgencyHigh()
+                    .build(vapidKeyPair)
+                    .toRequestBuilder()
                     .timeout(Duration.ofSeconds(5))
-                    .header("Authorization", "vapid t=" + token + ", k=" + publicKeyBase64Url)
-                    .header("TTL", "60")
-                    .header("Urgency", "high")
-                    .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
+
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             int code = response.statusCode();
             boolean stale = code == 404 || code == 410;
@@ -112,44 +126,28 @@ public class WebPushSender {
         }
     }
 
-    private String vapidJwt(String audience) throws Exception {
-        String header = B64.encodeToString("{\"typ\":\"JWT\",\"alg\":\"ES256\"}".getBytes(StandardCharsets.UTF_8));
-        String payload = B64.encodeToString(("{\"aud\":\"" + audience + "\",\"exp\":"
-                + (Instant.now().getEpochSecond() + 43200) + ",\"sub\":\"" + subject + "\"}")
-                .getBytes(StandardCharsets.UTF_8));
-        String signingInput = header + "." + payload;
-        Signature signature = Signature.getInstance("SHA256withECDSA");
-        signature.initSign(privateKey);
-        signature.update(signingInput.getBytes(StandardCharsets.US_ASCII));
-        byte[] der = signature.sign();
-        String rawSignature = B64.encodeToString(derToRaw(der));
-        return signingInput + "." + rawSignature;
-    }
-
-    /** Convierte la firma DER de JCA a R||S de 64 bytes exigido por ES256 (JWS). */
-    static byte[] derToRaw(byte[] der) {
-        byte[] raw = new byte[64];
-        int pos = 2; // SEQUENCE tag + length
-        if (pos >= der.length || der[pos] != 0x02) {
-            throw new IllegalArgumentException("Firma DER invalida");
+    private static String json(String value) {
+        StringBuilder out = new StringBuilder("\"");
+        if (value != null) {
+            for (int i = 0; i < value.length(); i++) {
+                char c = value.charAt(i);
+                switch (c) {
+                    case '"' -> out.append("\\\"");
+                    case '\\' -> out.append("\\\\");
+                    case '\n' -> out.append("\\n");
+                    case '\r' -> out.append("\\r");
+                    case '\t' -> out.append("\\t");
+                    default -> {
+                        if (c < 0x20) {
+                            out.append(String.format("\\u%04x", (int) c));
+                        } else {
+                            out.append(c);
+                        }
+                    }
+                }
+            }
         }
-        int rLen = der[pos + 1] & 0xFF;
-        byte[] r = java.util.Arrays.copyOfRange(der, pos + 2, pos + 2 + rLen);
-        pos += 2 + rLen;
-        if (pos >= der.length || der[pos] != 0x02) {
-            throw new IllegalArgumentException("Firma DER invalida");
-        }
-        int sLen = der[pos + 1] & 0xFF;
-        byte[] s = java.util.Arrays.copyOfRange(der, pos + 2, pos + 2 + sLen);
-        copyTrailing(new BigInteger(r), raw, 0);
-        copyTrailing(new BigInteger(s), raw, 32);
-        return raw;
-    }
-
-    private static void copyTrailing(BigInteger value, byte[] target, int offset) {
-        byte[] bytes = value.toByteArray();
-        int len = Math.min(32, bytes.length);
-        System.arraycopy(bytes, bytes.length - len, target, offset + (32 - len), len);
+        return out.append('"').toString();
     }
 
     private static String encodePublic(ECPublicKey key) {
@@ -160,7 +158,7 @@ public class WebPushSender {
         return B64.encodeToString(out);
     }
 
-    private static void copyFixed(BigInteger value, byte[] target, int offset) {
+    private static void copyFixed(java.math.BigInteger value, byte[] target, int offset) {
         byte[] bytes = value.toByteArray();
         int len = Math.min(32, bytes.length);
         System.arraycopy(bytes, bytes.length - len, target, offset + (32 - len), len);

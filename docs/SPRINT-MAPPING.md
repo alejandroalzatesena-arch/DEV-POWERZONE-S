@@ -159,15 +159,15 @@ nuevo calendario.
 | PPP-167 | Notificaciones a inscritos y lista de espera ante cambios/cancelación de sesión | PR #49; `GroupClassService` → `CLASS_UPDATED` / `CLASS_CANCELLED` |
 | PPP-175 | Confirmación de reserva y recordatorios automáticos 24 h / 1 h antes | PR #49; `ClassBookingService` + `ReminderScheduler` idempotente con dedup |
 | PPP-398 | Notificación inmediata al obtener cupo desde lista de espera + recordatorios | PR #49; `ClassWaitlistService` → `SPOT_ASSIGNED` |
-| PPP-126…134, PPP-135…145, PPP-453, PPP-454 | 22 subtareas de PPP-39/PPP-40 movidas al Sprint 9 y cerradas con evidencia | PRs #49/#50; suite backend 245 tests y frontend 141 tests |
+| PPP-126…134, PPP-135…145, PPP-453, PPP-454 | 22 subtareas de PPP-39/PPP-40 movidas al Sprint 9 y cerradas con evidencia | PRs #49/#50/#52; suite backend 246 tests y frontend 141 tests |
 
 Notas técnicas:
-- Web Push VAPID propio con JDK (ECDSA P-256 + `HttpClient`, sin librerías externas): envío *tickle*; el service worker `push-sw.js` muestra el último aviso cacheado por el canal WebSocket (o un aviso genérico) al recibir el pulso. Sin cuentas externas obligatorias.
+- Web Push con **VAPID (RFC 8292) + payload cifrado `aes128gcm` (RFC 8291)** mediante `com.zerodeplibs:zerodep-web-push-java:2.1.5` (MIT, sin dependencias transitivas) y `java.net.http.HttpClient`. El título, cuerpo y enlace viajan cifrados hasta el navegador, por lo que `push-sw.js` muestra el aviso real incluso con la app cerrada; el caché del WebSocket y el aviso genérico quedan como respaldo. Sin cuentas externas obligatorias.
 - WebSocket `/ws/notifications` autentica el JWT en el handshake (`?token=`); actualiza badges y bandeja en tiempo real.
 - Correo opcional por SMTP (`powerzone.notifications.smtp-enabled`, `false` por defecto → `LoggingMailService`).
 
 Evidencia de pruebas:
-- Backend `mvn -o test` con Docker/PostgreSQL 16: **245 tests, 0 failures, 0 errors, 0 skipped** (`NotificationsIntegrationTest` + `WebPushSenderTest` incluidos).
+- Backend `mvn -o test` con Docker/PostgreSQL 16: **246 tests, 0 failures, 0 errors, 0 skipped** (`NotificationsIntegrationTest` + `WebPushSenderTest` incluidos; `WebPushSenderTest` verifica cabecera `aes128gcm`, autorización VAPID, payload cifrado y `410 Gone`).
 - Frontend `npm test -- --watch=false`: **141 tests, 0 fallos** (15 nuevos); `npm run build` OK.
 
 El plan detallado PT-PP-03 de Notion (120 casos M01–M14) queda enmarcado en el Sprint 13 (`PPP-468`…`PPP-481`); no se cierran sprints históricos en masa.

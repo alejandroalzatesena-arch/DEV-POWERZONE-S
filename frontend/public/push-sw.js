@@ -1,5 +1,6 @@
-/* Service worker de Web Push (tickle VAPID): muestra el ultimo aviso
-   cacheado por la sesion activa o un aviso generico del centro. */
+/* Service worker de Web Push (VAPID + payload cifrado RFC 8291):
+   muestra el aviso recibido; si no trae datos, usa el cache de la sesion
+   activa o un aviso generico del centro. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 

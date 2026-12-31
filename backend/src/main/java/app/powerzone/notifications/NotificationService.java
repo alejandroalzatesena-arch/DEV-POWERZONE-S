@@ -230,7 +230,8 @@ public class NotificationService {
                 deliveries.insert(gymId, notificationId, userId, "PUSH", "SKIPPED_NO_SUBSCRIPTION", null);
             } else {
                 for (PushSubscriptionRepository.Subscription sub : subs) {
-                    WebPushSender.PushResult result = webPush.send(sub.endpoint(), sub.p256dh(), sub.auth());
+                    WebPushSender.PushResult result = webPush.send(
+                            sub.endpoint(), sub.p256dh(), sub.auth(), title, body, link);
                     deliveries.insert(gymId, notificationId, userId, "PUSH",
                             result.ok() ? "SENT" : "FAILED", result.detail());
                     if (result.stale()) {
