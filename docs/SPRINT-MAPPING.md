@@ -167,9 +167,10 @@ Notas técnicas:
 - Correo opcional por SMTP (`powerzone.notifications.smtp-enabled`, `false` por defecto → `LoggingMailService`).
 
 Evidencia de pruebas:
-- Backend `mvn -o test` con Docker/PostgreSQL 16: **246 tests, 0 failures, 0 errors, 0 skipped** (`NotificationsIntegrationTest` + `WebPushSenderTest` incluidos; `WebPushSenderTest` verifica cabecera `aes128gcm`, autorización VAPID, payload cifrado y `410 Gone`).
+- Backend `mvn -o test` con Docker/PostgreSQL 16: **247 tests, 0 failures, 0 errors, 0 skipped** (`NotificationsIntegrationTest` + `WebPushSenderTest` incluidos; `WebPushSenderTest` verifica cabecera `aes128gcm`, autorización VAPID, payload cifrado, `410 Gone` e instanciación del bean por Spring).
 - Frontend `npm test -- --watch=false`: **141 tests, 0 fallos** (15 nuevos); `npm run build` OK.
+- **E2E en Chrome real (2027-01-01)**: suscripción VAPID con endpoint FCM, `deliveries` `PUSH=SENT (HTTP 201)` con la pestaña de la app cerrada y `ServiceWorkerRegistration.getNotifications()` devolvió el aviso con título/cuerpo reales descifrados y `data.url`. Al cerrar por completo el proceso de Chrome, FCM respondió `410 Gone` y el backend retiró la suscripción obsoleta (comportamiento esperado).
 
-Release: PR `release/sprint-9` (#53) a `main`, tags `sprint-9`/`v0.11.0`, `develop` sincronizado con `main` (`dd58db1`).
+Release: PR `release/sprint-9` (#53) a `main`, tags `sprint-9`/`v0.11.0`; hotfix de arranque Spring de `WebPushSender` (#56 → `develop`, #57 → `main`, suite 247 tests). Sprint 9 cerrado en Jira (`state=closed`) y Sprint 10 activado (`2027-01-01 → 2027-02-05`).
 
 El plan detallado PT-PP-03 de Notion (120 casos M01–M14) queda enmarcado en el Sprint 13 (`PPP-468`…`PPP-481`); no se cierran sprints históricos en masa.
