@@ -21,6 +21,7 @@ import java.util.Base64;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -43,6 +44,7 @@ public class WebPushSender {
     private final String subject;
     private final VAPIDKeyPair vapidKeyPair;
 
+    @Autowired
     public WebPushSender(
             @Value("${powerzone.notifications.vapid-public-key:}") String configuredPublic,
             @Value("${powerzone.notifications.vapid-private-key:}") String configuredPrivate,

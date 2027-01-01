@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 class WebPushSenderTest {
 
@@ -49,6 +50,14 @@ class WebPushSenderTest {
         byte[] decoded = Base64.getUrlDecoder().decode(sender.publicKey());
         assertThat(decoded).hasSize(65);
         assertThat(decoded[0]).isEqualTo((byte) 0x04);
+    }
+
+    @Test
+    @DisplayName("Spring instancia WebPushSender como bean con multiples constructores")
+    void beanSpring() {
+        try (var context = new AnnotationConfigApplicationContext(WebPushSender.class)) {
+            assertThat(context.getBean(WebPushSender.class).publicKey()).isNotBlank();
+        }
     }
 
     @Test
