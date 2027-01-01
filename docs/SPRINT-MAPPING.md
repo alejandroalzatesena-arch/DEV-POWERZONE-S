@@ -142,6 +142,7 @@ Notas:
 - Suite backend final con Docker activo: **238 tests, 0 fallos, 0 errores, 0 omitidos** (incluye los 10 tests de integración Testcontainers).
 - Release: PR `release/sprint-8` (#46) a `main`, tags `sprint-8`/`v0.10.0`, `develop` sincronizado con `main` (`main`=`ec43af0`).
 - PPP-167/175/398 (notificaciones/push) quedaron para Sprint 9; Sprint 8 entregó notificación in-app de cupo asignado/expiración.
+- Saneamiento de Jira (2027-01-01): las 24 subtareas abiertas de PPP-47/48/49 se cerraron en `Done` con evidencia issue por issue sin reabrir Sprint 8, y el épico `PPP-13` (M12) pasó a `Done`. Detalle en `docs/JIRA-HISTORICAL-AUDIT.md`. `PPP-479` (QA M12) sigue `To Do` en Sprint 13.
 
 El calendario ya no tiene fechas solapadas; el ajuste de PPP-302 queda resuelto con
 esta replanificación. El estado verificable de las subtareas está en
