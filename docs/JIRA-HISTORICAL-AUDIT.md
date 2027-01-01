@@ -189,3 +189,30 @@ cerraron para no registrar el 2026-12-04 como fecha real de cierre.
   `2026-12-04` como fecha de cierre y falsearia el historico. Si se decide
   cerrarlos, las 16 abiertas deben moverse al Backlog con la etiqueta
   `deuda-historica` antes de completar el cierre.
+
+## Saneamiento de M12 / Sprint 8 (2027-01-01)
+
+El epico **PPP-13 «M12: Gestión de Clases y Reservas»** y sus 3 historias
+(PPP-47, PPP-48, PPP-49) estaban cerradas funcionalmente en Sprint 8
+(`sprint-8` / `v0.10.0`), pero **24 de sus 27 subtareas** seguian `To Do` o
+`In Progress` dentro del Sprint 8 ya `closed` (solo PPP-167, PPP-175 y PPP-398
+se habian movido y cerrado en Sprint 9).
+
+Se realizo una reconciliacion **issue por issue**, sin reabrir el Sprint 8 ni
+mover issues de sprint:
+
+| Historia | Subtareas cerradas | Evidencia de codigo y pruebas |
+|---|---|---|
+| PPP-47 | 8 (`PPP-161…166`, `PPP-168`, `PPP-457`; `PPP-167` ya Done) | `V9__group_classes_sessions.sql`, `GroupClass{Controller,Service,Repository}`, `pz-classes.{ts,html,scss}`, `GroupClassServiceTest`, `GroupClassIntegrationTest`, `pz-classes.spec.ts` |
+| PPP-48 | 8 (`PPP-169…174`, `PPP-176`, `PPP-458`; `PPP-175` ya Done) | `V10__class_bookings.sql`, `ClassBooking{Controller,Service,Repository}`, `ClassWaitlist{Service,Repository}`, `ClassBookingServiceTest`, `ClassBookingConcurrencyIntegrationTest`, `pz-classes.spec.ts` |
+| PPP-49 | 8 (`PPP-177`, `PPP-394…397`, `PPP-399…401`; `PPP-398` ya Done) | `V11__class_waitlist_cancellation_policy.sql`, `ClassWaitlist{Controller,Service,Repository}`, `class_cancellation_hours`, `ClassWaitlistServiceTest`, `ClassWaitlistIntegrationTest`, `pz-classes.spec.ts` |
+
+- Cada subtarea recibio un **comentario individual de evidencia** en la
+  transicion a `Done` (PRs #38-#43/#47 y archivos/tests concretos).
+- Certificacion sobre el HEAD actual: backend **247 tests, 0 fallos, 0 errores**
+  y frontend **141 tests, 0 fallos**.
+- **PPP-13 paso a `Done`**. Verificacion:
+  `parent in (PPP-47, PPP-48, PPP-49) AND status != Done` → **0 resultados**.
+- **PPP-479 (QA M12, 9 casos PT-PP-03) permanece `To Do` en Sprint 13**; no se
+  cierra sin ejecutar los casos de prueba.
+- El resto de epicos M01-M14 y las 16 subtareas abiertas de S1-S6 no se tocaron.
