@@ -157,6 +157,13 @@ export class PzShell implements OnInit {
       icon: 'progress',
     },
     ...this.memberNavItems.slice(8),
+    {
+      label: 'Inventario',
+      path: '/app/inventory',
+      exact: false,
+      hint: 'Máquinas, QR y guías',
+      icon: 'inventory',
+    },
   ];
 
   private readonly superAdminNavItems: NavItem[] = [

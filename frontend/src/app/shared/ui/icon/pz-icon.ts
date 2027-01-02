@@ -15,7 +15,8 @@ export type PzIconName =
   | 'attendance'
   | 'classes'
   | 'notifications'
-  | 'messages';
+  | 'messages'
+  | 'inventory';
 
 /** Iconos de linea del design system. Uso: `<pz-icon name="routines" />`. */
 @Component({
@@ -103,6 +104,10 @@ export type PzIconName =
         @case ('messages') {
           <path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3V7a2 2 0 0 1 2-2Z" />
           <path d="M8 10h8M8 13h5" />
+        }
+        @case ('inventory') {
+          <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" />
+          <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
         }
       }
     </svg>

@@ -34,7 +34,7 @@ Entrega objetivo: **5 de marzo de 2027** (Sprint 13, QA M01-M14 del plan PT-PP-0
 | 7 - Control de acceso | 2026-11-30 → 2026-12-16 | Acceso, asistencia, aforo y cierre anual | Cerrado (`sprint-7` / `v0.9.0`) |
 | 8 - Clases y reservas | 2026-12-17 → 2027-01-06 | Clases, reservas y lista de espera | Cerrado (`sprint-8` / `v0.10.0`) |
 | 9 - Notificaciones | 2026-12-31 → 2027-01-16 | Centro unificado, push, recordatorios y mensajeria | Cerrado (`sprint-9` / `v0.11.0`) |
-| 10 - Inventario y guias | 2027-01-17 → 2027-02-05 | Inventario y mantenimiento | Planificado |
+| 10 - Inventario y guias | 2027-01-01 → 2027-02-05 | Inventario, mantenimiento, QR y guía de máquina | En curso |
 | 11 - IA y marketing | 2027-02-06 → 2027-02-19 | Recomendaciones, campanas y segmentacion | Planificado |
 | 12 - Reportes y cierre | 2027-02-20 → 2027-02-26 | Reportes avanzados y dashboard | Planificado |
 | 13 - QA M01-M14 | 2027-02-27 → 2027-03-05 | Plan PT-PP-03 de Notion (120 casos) | Planificado (14 `Task` PPP-468…PPP-481) |
@@ -175,3 +175,23 @@ Evidencia de pruebas:
 Release: PR `release/sprint-9` (#53) a `main`, tags `sprint-9`/`v0.11.0`; hotfix de arranque Spring de `WebPushSender` (#56 → `develop`, #57 → `main`, suite 247 tests). Sprint 9 cerrado en Jira (`state=closed`) y Sprint 10 activado (`2027-01-01 → 2027-02-05`).
 
 El plan detallado PT-PP-03 de Notion (120 casos M01–M14) queda enmarcado en el Sprint 13 (`PPP-468`…`PPP-481`); no se cierran sprints históricos en masa.
+
+## Sprint 10 - Inventario y guías (en curso)
+
+| Jira | Entregable | Evidencia |
+|---|---|---|
+| PPP-37 | Inventario de máquinas con `code` único por sede, QR real, ficha, filtros y puente ligero de guía de máquina | V14 `gym_equipment`, `equipment_guides`, `equipment_exercises`; `/api/v1/inventory`; `/app/inventory` |
+| PPP-482…485 | 4 subtareas de PPP-37 (modelo/RLS, API+QR+guía, frontend, pruebas) | `InventoryIntegrationTest`, `InventoryControllerTest`, `pz-inventory.spec.ts` |
+| PPP-38 | Historial de mantenimiento, estados de máquina, panel de alertas preventivas y notificación automática idempotente | V14 `equipment_maintenance_logs`; `MaintenanceAlertJob`; `NotificationService` (`MAINTENANCE_ALERT`, dedup `MAINT_DUE:<equipmentId>:<fecha>`) |
+| PPP-486…489 | 4 subtareas de PPP-38 (modelo, API, alertas, pruebas) | `InventoryIntegrationTest`, `pz-inventory.spec.ts` |
+
+Decisiones técnicas:
+- **RLS + FORCE RLS por `gym_id`** en las cuatro tablas nuevas de V14; `qr_token` único global y `code` único por sede (`UPPER(code)`), QR real generado con `QRCode.toDataURL` y leído con `@zxing/browser` (`BrowserQRCodeReader`).
+- RBAC: lectura `ADMIN`/`SUPER_ADMIN`/`TRAINER`, escritura `ADMIN`/`SUPER_ADMIN`; ruta `/app/inventory` protegida con `roleGuard` equivalente.
+- Alertas: `GET /api/v1/inventory/alerts?days=7` (vencidas y próximas) y `MaintenanceAlertJob` `@Scheduled` que recorre sedes fijando `TenantContext` y notifica a administradores activos reutilizando `NotificationService` (sin SMTP: `LoggingMailService` mientras no haya SMTP real o Mailpit).
+- El puente de guía de máquina (`instructions`, `settings_recommended`, `safety_tips`, `common_mistakes`, `video_url` y relación con `exercises`) no reabre PPP-431/432 ni sustituye el formulario multimedia de Sprint 5.
+
+Evidencia de pruebas:
+- Backend `mvn -o test` con Docker/PostgreSQL 16: **252 tests, 0 fallos, 0 errores** (5 nuevos: 3 integración Testcontainers sobre V14 + 2 de controlador/RBAC).
+- Frontend `npm test -- --watch=false`: **147 tests, 0 fallos** (6 nuevos de `/app/inventory`); `npm run build` OK.
+- Verificación en vivo (API arrancada contra PostgreSQL 16 con V14 aplicada): alta de máquina con `code` único → `PZ-EQ:<uuid>`, consulta por QR, alta de guía y de mantenimiento, alertas `GET /api/v1/inventory/alerts?days=7` y `MaintenanceAlertJob` (intervalo reducido a 4 s para la prueba) emitiendo 2 `MAINTENANCE_ALERT` con `dedup_key=MAINT_DUE:2:2026-12-25` visibles en el buzón de notificaciones con `link=/app/inventory`. SMTP apagado (`LoggingMailService`).
