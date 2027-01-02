@@ -37,7 +37,7 @@ public class NotificationService {
     public static final Set<String> EVENT_TYPES = Set.of(
             "BOOKING_CONFIRMED", "BOOKING_REMINDER", "CLASS_UPDATED", "CLASS_CANCELLED",
             "SPOT_ASSIGNED", "WAITLIST_EXPIRED", "PAYMENT", "ROUTINE", "PROMOTION",
-            "INTERNAL_MESSAGE", "OCCUPANCY_ALERT", "GENERAL");
+            "INTERNAL_MESSAGE", "OCCUPANCY_ALERT", "MAINTENANCE_ALERT", "GENERAL");
 
     private final NotificationRepository repository;
     private final NotificationPreferenceRepository preferences;
