@@ -164,6 +164,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/classes/pz-classes').then((m) => m.PzClasses),
       },
       {
+        path: 'inventory',
+        title: 'Inventario y guías | PowerZone',
+        canActivate: [roleGuard(['TRAINER', 'ADMIN', 'SUPER_ADMIN'])],
+        loadComponent: () => import('./pages/inventory/pz-inventory').then((m) => m.PzInventory),
+      },
+      {
         path: 'notifications',
         title: 'Notificaciones | PowerZone',
         loadComponent: () =>

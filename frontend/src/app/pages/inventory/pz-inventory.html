@@ -1,0 +1,242 @@
+<div class="pz-page pz-inventory-page">
+  <header class="pz-page__header">
+    <div>
+      <p class="pz-eyebrow">Inventario y mantenimiento</p>
+      <h1>Máquinas y equipos</h1>
+      <p>Código único por sede, QR verificable, historial de mantenimiento, alertas preventivas y guía de uso.</p>
+    </div>
+    <div class="pz-actions">
+      @if (canWrite()) {
+        <button pz-button variant="ghost" type="button" (click)="newEquipment()">Nueva máquina</button>
+      }
+      <button pz-button variant="ghost" type="button" (click)="startScanner()">Escanear QR</button>
+    </div>
+  </header>
+
+  <div class="pz-tabs" role="tablist">
+    <button type="button" role="tab" [class.pz-tabs__item--active]="activeTab() === 'equipment'" (click)="setTab('equipment')">Equipos</button>
+    <button type="button" role="tab" [class.pz-tabs__item--active]="activeTab() === 'alerts'" (click)="setTab('alerts')">
+      Alertas de mantenimiento ({{ alerts().length }})
+    </button>
+    <button type="button" role="tab" [class.pz-tabs__item--active]="activeTab() === 'guide'" (click)="setTab('guide')">Guía de uso</button>
+  </div>
+
+  @if (scanning()) {
+    <pz-card title="Lectura de QR" subtitle="Apunta la cámara al código impreso en la máquina">
+      <div class="pz-scanner">
+        <video id="pz-inventory-scan-video" autoplay playsinline muted></video>
+        <button pz-button variant="ghost" type="button" (click)="stopScanner()">Detener cámara</button>
+      </div>
+    </pz-card>
+  }
+  @if (cameraError()) {
+    <p class="pz-error">{{ cameraError() }}</p>
+  }
+
+  @if (activeTab() === 'equipment') {
+    <div class="pz-inventory-layout">
+      <pz-card title="Filtros" subtitle="Busca por código, nombre o ubicación">
+        <div class="pz-form pz-form--one">
+          <label class="pz-field"><span>Búsqueda</span><input type="search" [value]="filterQ()" (input)="filterQ.set($any($event.target).value)" placeholder="EQ-01, Prensa..." /></label>
+          <label class="pz-field"><span>Estado</span>
+            <select [value]="filterStatus()" (change)="filterStatus.set($any($event.target).value)">
+              <option value="">Todos</option>
+              <option value="OPERATIVE">Operativa</option>
+              <option value="MAINTENANCE">En mantenimiento</option>
+              <option value="OUT_OF_SERVICE">Fuera de servicio</option>
+            </select>
+          </label>
+          <label class="pz-field"><span>Tipo</span>
+            <select [value]="filterType()" (change)="filterType.set($any($event.target).value)">
+              <option value="">Todos</option>
+              @for (entry of typeLabels | keyvalue; track entry.key) {
+                <option [value]="entry.key">{{ entry.value }}</option>
+              }
+            </select>
+          </label>
+          <div class="pz-actions">
+            <button pz-button type="button" (click)="applyFilters()">Filtrar</button>
+            <button pz-button variant="ghost" type="button" (click)="clearFilters()">Limpiar</button>
+          </div>
+        </div>
+      </pz-card>
+
+      <pz-card title="Máquinas de la sede" subtitle="Selecciona una para ver su QR y ficha">
+        @if (loading()) {
+          <p class="pz-muted">Cargando inventario...</p>
+        } @else if (equipment().length === 0) {
+          <pz-empty-state heading="Sin máquinas" description="Registra el primer equipo para generar su código QR." mark="Q" />
+        } @else {
+          <div class="pz-table-wrap">
+            <table class="pz-table">
+              <thead><tr><th>Código</th><th>Máquina</th><th>Tipo</th><th>Ubicación</th><th>Estado</th><th>Próx. mant.</th><th></th></tr></thead>
+              <tbody>
+                @for (eq of equipment(); track eq.id) {
+                  <tr [class.pz-row--active]="selectedId() === eq.id">
+                    <td><strong>{{ eq.code }}</strong></td>
+                    <td>{{ eq.name }}</td>
+                    <td>{{ typeLabels[eq.type] }}</td>
+                    <td>{{ eq.location }}</td>
+                    <td><pz-badge [tone]="statusTones[eq.status]">{{ statusLabels[eq.status] }}</pz-badge></td>
+                    <td>{{ eq.nextMaintenanceDate || '—' }}</td>
+                    <td><button pz-button variant="ghost" type="button" (click)="select(eq.id)">Ver QR</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </pz-card>
+
+      @if (canWrite()) {
+        <pz-card [title]="selected() ? 'Editar ' + selected()!.code : 'Nueva máquina'" subtitle="El código se valida como único dentro de la sede">
+          <form class="pz-form" [formGroup]="equipmentForm" (ngSubmit)="saveEquipment()">
+            <label class="pz-field"><span>Código</span><input type="text" formControlName="code" placeholder="EQ-01" /></label>
+            <label class="pz-field"><span>Nombre</span><input type="text" formControlName="name" placeholder="Prensa pierna" /></label>
+            <label class="pz-field"><span>Tipo</span>
+              <select formControlName="type">
+                @for (entry of typeLabels | keyvalue; track entry.key) {
+                  <option [value]="entry.key">{{ entry.value }}</option>
+                }
+              </select>
+            </label>
+            <label class="pz-field"><span>Ubicación</span><input type="text" formControlName="location" placeholder="Sala de peso" /></label>
+            <label class="pz-field"><span>Estado</span>
+              <select formControlName="status">
+                <option value="OPERATIVE">Operativa</option>
+                <option value="MAINTENANCE">En mantenimiento</option>
+                <option value="OUT_OF_SERVICE">Fuera de servicio</option>
+              </select>
+            </label>
+            <label class="pz-field"><span>Próximo mantenimiento</span><input type="date" formControlName="nextMaintenanceDate" /></label>
+            <label class="pz-field pz-field--full"><span>Notas</span><textarea rows="2" formControlName="notes"></textarea></label>
+            <div class="pz-form__actions">
+              @if (selected()) {
+                <button pz-button variant="ghost" type="button" (click)="removeEquipment()">Eliminar</button>
+              }
+              <button pz-button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar máquina' }}</button>
+            </div>
+          </form>
+        </pz-card>
+      }
+
+      @if (selected(); as eq) {
+        <div class="pz-inventory-detail">
+          <pz-card title="QR de la máquina" subtitle="Código verificable desde recepción o instrucciones de uso">
+            @if (qrDataUrl()) {
+              <img class="pz-qr" [src]="qrDataUrl()!" [alt]="'QR de ' + eq.code" />
+            } @else {
+              <p class="pz-muted">Generando QR...</p>
+            }
+            <p class="pz-qr-payload">{{ eq.qrPayload }}</p>
+            @if (canWrite()) {
+              <div class="pz-actions">
+                <button pz-button variant="ghost" type="button" (click)="changeStatus('OPERATIVE')">Marcar operativa</button>
+                <button pz-button variant="ghost" type="button" (click)="changeStatus('MAINTENANCE')">En mantenimiento</button>
+              </div>
+            }
+          </pz-card>
+
+          <pz-card title="Historial de mantenimiento" subtitle="Registro de intervenciones y costos">
+            @if (maintenance().length === 0) {
+              <p class="pz-muted">Sin mantenimientos registrados.</p>
+            } @else {
+              <div class="pz-table-wrap">
+                <table class="pz-table">
+                  <thead><tr><th>Fecha</th><th>Técnico</th><th>Descripción</th><th>Costo</th></tr></thead>
+                  <tbody>
+                    @for (log of maintenance(); track log.id) {
+                      <tr><td>{{ log.maintenanceDate }}</td><td>{{ log.technician }}</td><td>{{ log.description }}</td><td>{{ log.cost }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (canWrite()) {
+              <form class="pz-form" [formGroup]="maintenanceForm" (ngSubmit)="saveMaintenance()">
+                <label class="pz-field"><span>Técnico</span><input type="text" formControlName="technician" /></label>
+                <label class="pz-field"><span>Costo</span><input type="number" min="0" step="0.01" formControlName="cost" /></label>
+                <label class="pz-field"><span>Estado tras revisión</span>
+                  <select formControlName="status">
+                    <option value="OPERATIVE">Operativa</option>
+                    <option value="MAINTENANCE">En mantenimiento</option>
+                    <option value="OUT_OF_SERVICE">Fuera de servicio</option>
+                  </select>
+                </label>
+                <label class="pz-field"><span>Próxima fecha</span><input type="date" formControlName="nextMaintenanceDate" /></label>
+                <label class="pz-field pz-field--full"><span>Descripción</span><textarea rows="2" formControlName="description"></textarea></label>
+                <div class="pz-form__actions">
+                  <button pz-button type="submit" [disabled]="saving()">Registrar mantenimiento</button>
+                </div>
+              </form>
+            }
+          </pz-card>
+        </div>
+      }
+    </div>
+  }
+
+  @if (activeTab() === 'alerts') {
+    <pz-card title="Alertas de mantenimiento" subtitle="Vencidas y próximas en los próximos 7 días">
+      @if (alerts().length === 0) {
+        <pz-empty-state heading="Todo al día" description="No hay máquinas con mantenimiento vencido o próximo." mark="✓" />
+      } @else {
+        <div class="pz-alert-list">
+          @for (alert of alerts(); track alert.equipmentId) {
+            <div class="pz-alert-item" [class.pz-alert-item--overdue]="alert.daysUntilDue < 0">
+              <div>
+                <strong>{{ alert.code }} · {{ alert.name }}</strong>
+                <p class="pz-muted">{{ alert.location }} · {{ alert.reason }} ({{ alert.nextMaintenanceDate }})</p>
+              </div>
+              <pz-badge [tone]="alert.daysUntilDue < 0 ? 'danger' : 'warning'">
+                {{ alert.daysUntilDue < 0 ? 'Vencida' : 'Próxima' }}
+              </pz-badge>
+              <button pz-button variant="ghost" type="button" (click)="openAlert(alert)">Ver máquina</button>
+            </div>
+          }
+        </div>
+      }
+    </pz-card>
+  }
+
+  @if (activeTab() === 'guide') {
+    <pz-card title="Guía de uso" subtitle="Instrucciones, seguridad y ejercicios asociados a la máquina seleccionada">
+      @if (!selected()) {
+        <pz-empty-state heading="Selecciona una máquina" description="Elige un equipo en la pestaña Equipos para consultar o editar su guía." mark="G" />
+      } @else {
+        <p class="pz-eyebrow">{{ selected()!.code }} · {{ selected()!.name }}</p>
+        @if (guide(); as g) {
+          <div class="pz-guide-view">
+            <div><h3>Instrucciones</h3><p>{{ g.instructions }}</p></div>
+            <div><h3>Configuración recomendada</h3><p>{{ g.settingsRecommended || '—' }}</p></div>
+            <div><h3>Seguridad</h3><p>{{ g.safetyTips }}</p></div>
+            <div><h3>Errores comunes</h3><p>{{ g.commonMistakes || '—' }}</p></div>
+            @if (g.videoUrl) {
+              <div><h3>Video</h3><a [href]="g.videoUrl" target="_blank" rel="noopener noreferrer">Abrir video de la guía</a></div>
+            }
+            <div><pz-badge [tone]="g.status === 'PUBLISHED' ? 'success' : 'warning'">{{ g.status === 'PUBLISHED' ? 'Publicada' : 'Borrador' }}</pz-badge></div>
+            @if (g.exerciseIds.length > 0) {
+              <p class="pz-muted">Ejercicios vinculados: {{ g.exerciseIds.join(', ') }}</p>
+            }
+          </div>
+        } @else {
+          <p class="pz-muted">Esta máquina todavía no tiene guía de uso.</p>
+        }
+        @if (canWrite()) {
+          <form class="pz-form" [formGroup]="guideForm" (ngSubmit)="saveGuide()">
+            <label class="pz-field pz-field--full"><span>Instrucciones</span><textarea rows="3" formControlName="instructions"></textarea></label>
+            <label class="pz-field"><span>Configuración recomendada</span><input type="text" formControlName="settingsRecommended" /></label>
+            <label class="pz-field"><span>Estado</span>
+              <select formControlName="status"><option value="PUBLISHED">Publicada</option><option value="DRAFT">Borrador</option></select>
+            </label>
+            <label class="pz-field pz-field--full"><span>Consejos de seguridad</span><textarea rows="2" formControlName="safetyTips"></textarea></label>
+            <label class="pz-field"><span>Errores comunes</span><input type="text" formControlName="commonMistakes" /></label>
+            <label class="pz-field"><span>URL de video</span><input type="url" formControlName="videoUrl" placeholder="https://..." /></label>
+            <label class="pz-field pz-field--full"><span>IDs de ejercicios (separados por coma)</span><input type="text" formControlName="exerciseIds" placeholder="1, 4, 9" /></label>
+            <div class="pz-form__actions"><button pz-button type="submit" [disabled]="saving()">Guardar guía</button></div>
+          </form>
+        }
+      }
+    </pz-card>
+  }
+</div>
